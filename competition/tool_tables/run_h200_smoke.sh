@@ -22,7 +22,7 @@ fi
 mkdir -p "$OUT_DIR"
 
 echo "== two-step LoRA SFT =="
-python3 scripts/training/sft.py competition/tool_tables/sft_smoke.yaml --output_dir "$TRAIN_DIR"
+python3 scripts/training/sft.py competition/tool_tables/sft_smoke.yaml --output_dir="$TRAIN_DIR"
 
 if [[ ! -d "$ADAPTER" ]]; then
   echo "expected the two-step adapter at $ADAPTER; the training run did not save it" >&2
