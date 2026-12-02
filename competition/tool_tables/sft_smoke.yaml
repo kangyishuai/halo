@@ -1,0 +1,48 @@
+# Two-step LoRA smoke on Inkling-2-Mini, one H200. This is the runnable training hook behind the comparison:
+# it saves checkpoints/tool-tables-inkling2-smoke/checkpoint-2, which run_h200_smoke.sh compares against the base.
+# It is a plumbing check, not a quality run; use sft.yaml for the one-epoch recipe.
+# Launch from the repository root:
+#   python3 scripts/training/sft.py competition/tool_tables/sft_smoke.yaml
+
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+model_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
+pad_token: "<|endoftext|>"
+moe_balancing: none
+
+dataset: competition/tool_tables/data/sft/train.jsonl
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "<|message_model|>"
+train_on_completions_only: true
+test_size: 0.02
+dataset_num_proc: 1
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+packing: true
+max_length: 4096
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 1
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+max_steps: 2
+seed: 42
+data_seed: 42
+learning_rate: 5.0e-5
+lr_scheduler_type: cosine
+warmup_steps: 1
+
+output_dir: checkpoints/tool-tables-inkling2-smoke
+eval_strategy: "no"
+save_strategy: steps
+save_steps: 2
+save_total_limit: 1
+save_only_model: true
+logging_steps: 1
+dataloader_num_workers: 0
+report_to: none

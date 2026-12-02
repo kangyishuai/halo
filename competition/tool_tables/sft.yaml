@@ -1,16 +1,18 @@
 # Inkling-2-Mini LoRA SFT on the synthetic tool-table train split. One H200, EP1, attention adapters only.
-# This is the training hook for the data; the local audit does not load the model.
+# The official one-GPU shape is examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml; this config pins the same
+# checkpoint and template, and adds the conversation/tools fields this dataset uses.
 # Launch from the repository root:
-#   python scripts/training/sft.py competition/tool_tables/sft.yaml --output_dir=/tmp/tool-tables-inkling2
+#   python3 scripts/training/sft.py competition/tool_tables/sft.yaml --output_dir=/tmp/tool-tables-inkling2
 
 model_name_or_path: thinkingmachines/Inkling-2-Mini
+model_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
 pad_token: "<|endoftext|>"
 moe_balancing: none
 
 dataset: competition/tool_tables/data/sft/train.jsonl
 conversation_field: messages
 tools_field: tools
-assistant_message_template: "<|message_model|>"
+assistant_message_template: "<|message_model|>"  # the pinned chat template's assistant-turn prefix
 train_on_completions_only: true
 test_size: 0.02
 dataset_num_proc: 4

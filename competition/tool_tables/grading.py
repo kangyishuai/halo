@@ -63,7 +63,10 @@ def _calls(messages: Sequence[Any]) -> list[tuple[str, dict[str, Any]]]:
             name = function.get("name")
             arguments = function.get("arguments", {})
             if isinstance(arguments, str):
-                arguments = json.loads(arguments) if arguments.strip() else {}
+                try:
+                    arguments = json.loads(arguments) if arguments.strip() else {}
+                except (ValueError, RecursionError):
+                    continue
             if isinstance(name, str) and isinstance(arguments, dict):
                 calls.append((name, arguments))
     return calls
