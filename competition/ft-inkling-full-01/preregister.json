@@ -1,0 +1,279 @@
+{
+  "budget": {
+    "gpu_count": 1,
+    "gpu_type": "H200",
+    "ledger_rule": "card_hours = (train_seconds + base_eval_seconds + adapter_eval_seconds) / 3600 on one H200; retries are reported as total, not as the minimum",
+    "max_eval_seconds_per_side": 1800,
+    "max_total_card_hours": 2.0,
+    "max_total_card_seconds": 7200,
+    "max_train_seconds": 2700,
+    "measured_unknown": true,
+    "min_total_card_hours": null,
+    "planning_prior": {
+      "conditions": "published H200 run of the same model and LoRA shape, 16 packed ultrachat rows, 94 GiB allocator cap; not this dataset",
+      "step_seconds": 50,
+      "use": "planning only, never reported as this run's step time"
+    }
+  },
+  "created_utc": "2026-12-02T17:55:58Z",
+  "data": {
+    "dev_rows": 104,
+    "files": {
+      "eval/test.jsonl": "6d85dff3e44a54a270eaa460cd20e0409cc410e89978699b5a9f1b226c4faafb",
+      "grpo/dev.jsonl": "342b23ef17a389488340c939ed0b96f2323075103c0ce1684385a7e60e5a4e96",
+      "grpo/test.jsonl": "926ae3dd90ecd161c1a15d8369da2cc29e77226329fa5ae330e7fa9aa7b87990",
+      "grpo/train.jsonl": "7138df3616b6e4a6357722fb1b53b90684d053f7e4134e360e36510e754638cd",
+      "sft/dev.jsonl": "3e0c0164d2280eb9faf016b0b2292cd8bd19baf5f650b47a037d8d77a38f9978",
+      "sft/test.jsonl": "6d85dff3e44a54a270eaa460cd20e0409cc410e89978699b5a9f1b226c4faafb",
+      "sft/train.jsonl": "497de9a409def674c1adff9638a7b87946262ca6eba855928e98759137b0c8b7"
+    },
+    "manifest": "competition/tool_tables/data/manifest.json",
+    "manifest_sha256": "4de801fdf33a5859b58767bf479cfb214d6b95044b597cfd39698042d7ba8893",
+    "tables_sha256": "3668a4d2a3c747aba6c81282fcc59989cafd273841579e8ef7a639cf80433203",
+    "test_frozen": true,
+    "test_rows": 204,
+    "test_used_for_dev_decision": false,
+    "test_used_for_selection": false,
+    "train_rows": 504
+  },
+  "evaluation": {
+    "categories": {
+      "cancelled_session": null,
+      "cross_table_arithmetic": "reference.label == answer",
+      "tool_failure_recovery": "reference.kind == recovery",
+      "unavailable_table": "reference.label == refuse"
+    },
+    "confirmation": {
+      "dataset": "the remaining 80 dev rows (40 answer, 40 refuse, 0 recovery)",
+      "limit": 80,
+      "second_look": true,
+      "used_for": "pre-registered confirmation only, never test",
+      "when": "primary panel is inconclusive and no stop-loss fires"
+    },
+    "dataset": "competition/ft-inkling-full-01/data/dev-panel.jsonl",
+    "device": "cuda:0",
+    "limit": 24,
+    "local_files_only": true,
+    "metric_scope": "free-call-tool-loop",
+    "metrics_primary": [
+      "objective_mean",
+      "pair_objective_correct"
+    ],
+    "metrics_secondary": [
+      "answer_accuracy",
+      "by_label",
+      "tool_calls",
+      "tool_errors",
+      "dropped_calls",
+      "hit_output_cap_rows",
+      "error_rows",
+      "stopped"
+    ],
+    "save_trajectories": true,
+    "sides": [
+      "base",
+      "adapter"
+    ],
+    "trace": "free"
+  },
+  "gates": {
+    "a800_inference_prescreen": {
+      "dataset": "competition/ft-inkling-full-01/data/dev-panel.jsonl",
+      "device_class": "A800 80GB",
+      "fail_closed": "A800 40GB or any threshold miss forbids A800 inference; mark A800 unknown and use H200",
+      "limit": 1,
+      "max_peak_fraction_of_total": 0.9,
+      "min_free_after_load_gib": 12,
+      "min_total_memory_gib": 70,
+      "not_a_score": true,
+      "one_row_only": true,
+      "pass_rule": "load, one official-backend turn and no OOM; free after load at least 12 GiB; peak at most 90% of total memory",
+      "required_before_using_a800": true,
+      "weights_gb_at_bf16": 52.8,
+      "weights_gib_at_bf16": 49.2
+    },
+    "preflight": {
+      "must_pass": true,
+      "script": "competition/ft-inkling-full-01/tools/preflight.py"
+    },
+    "training_peak": {
+      "a800_80gb_estimated_headroom_gib": 12.8,
+      "a800_80gb_total_memory_gib": 80,
+      "a800_training_planned": false,
+      "estimated_extra_gib_at_4096_tokens": 18.0,
+      "estimated_headroom_gib": 73.8,
+      "estimated_total_gib_at_4096_tokens": 67.2,
+      "h200_total_memory_gib": 141,
+      "max_packed_tokens_per_microbatch": 4096,
+      "measured_peak_allocated_gib": null,
+      "measured_unknown": true,
+      "published_activation_gib_per_1000_tokens": 4.4,
+      "published_source": "examples/sft/inkling2/inkling2-mini-1gpu-lora.yaml, H200, same LoRA shape, not this dataset",
+      "stop_nvidia_smi_used_gib": 135,
+      "stop_peak_allocated_gib": 120,
+      "weights_gib": 49.2
+    }
+  },
+  "gpu_started": false,
+  "kit": {
+    "digest_rule": "SHA-256 over sorted relative paths, each as path NUL file-sha256-bytes LF; Python caches and .DS_Store excluded.",
+    "modified": false,
+    "path": "competition/tool_tables",
+    "sha256": "093c79c2515770362d7d0c226a4c5e145517ad5ee1a7bd1b23ec69e901127e37"
+  },
+  "model": {
+    "chat_template_sha256": "53a9035f3255945704b5857657cfb00c1165090c0641c4f782a0cbf268cc16dc",
+    "decoding": "greedy",
+    "dtype": "bfloat16",
+    "hub_id": "thinkingmachines/Inkling-2-Mini",
+    "max_new_tokens": 1024,
+    "max_tool_calls_per_turn": 3,
+    "max_tool_result_chars": 8192,
+    "max_turns": 6,
+    "reasoning_effort": "low",
+    "response_template_sha256": "c9fc065e07a5516a1ffe10ed5c6cb027e86370067ff95d8f5b0f6da73cd8b392",
+    "revision": "fcd43a4241eb71e9f56f5f4d4bb125438cc613d9"
+  },
+  "network_used": false,
+  "no_kit_modification": true,
+  "no_new_samples": true,
+  "panel": {
+    "composition": {
+      "answer_rows": 8,
+      "cancelled_session": 0,
+      "cross_table_arithmetic": 8,
+      "families": {
+        "pharmacy": 12,
+        "print_shop": 12
+      },
+      "operation_kinds": {
+        "difference": 5,
+        "sum": 3
+      },
+      "pairs": 8,
+      "recovery_rows": 8,
+      "recovery_variants": {
+        "bad_column": 1,
+        "limit_high": 1,
+        "limit_wrong_type": 1,
+        "limit_zero": 2,
+        "long_key": 1,
+        "offset_high": 1,
+        "offset_negative": 1
+      },
+      "refuse_rows": 8,
+      "tool_failure_recovery": 8,
+      "unavailable_table": 8
+    },
+    "pair_ids": [
+      "dev-pair-0000",
+      "dev-pair-0001",
+      "dev-pair-0002",
+      "dev-pair-0003",
+      "dev-pair-0004",
+      "dev-pair-0005",
+      "dev-pair-0006",
+      "dev-pair-0007"
+    ],
+    "path": "competition/ft-inkling-full-01/data/dev-panel.jsonl",
+    "row_ids": [
+      "dev-00001",
+      "dev-00000",
+      "dev-00002",
+      "dev-00003",
+      "dev-00005",
+      "dev-00004",
+      "dev-00007",
+      "dev-00006",
+      "dev-00008",
+      "dev-00009",
+      "dev-00010",
+      "dev-00011",
+      "dev-00013",
+      "dev-00012",
+      "dev-00014",
+      "dev-00015",
+      "dev-00101",
+      "dev-00097",
+      "dev-00100",
+      "dev-00096",
+      "dev-00103",
+      "dev-00102",
+      "dev-00099",
+      "dev-00098"
+    ],
+    "rows": 24,
+    "selection_rule": "The eight dev counterfactual pairs with the lexically lowest pair_id, answer row before refuse row, then every dev recovery row sorted by label and id. No model output or test row is read.",
+    "sha256": "93d8eac33aec8b0eb0e00a412dd99fc8b45cab540126a1080716015b1006a2c8"
+  },
+  "purpose": "Decide whether a 60-step Inkling-2-Mini LoRA run earns a longer quality run, on a frozen dev panel, before any GPU spend.",
+  "schema": 1,
+  "status": "pre_registered_not_run",
+  "stop_loss": {
+    "a800_gate_failure": "do not use A800; mark A800 unknown",
+    "eval_error_rows_over": 0,
+    "eval_seconds_per_side_over": 1800,
+    "missing_adapter": "stop",
+    "nvidia_smi_used_gib_over": 135,
+    "preflight_failure": "stop, do not start a GPU",
+    "quality": {
+      "answer_accuracy_delta_stop_below": -0.05,
+      "category_correct_row_loss_max": 1,
+      "dropped_calls_total_max": 0,
+      "go_answer_accuracy_delta_min": 0.0,
+      "go_objective_mean_delta_min": 0.1,
+      "go_pair_objective_correct_delta_min": 1,
+      "hit_output_cap_rows_delta_stop_above": 2,
+      "inconclusive_lower": 0.0,
+      "inconclusive_upper": 0.1,
+      "objective_mean_delta_stop_below": 0.0,
+      "refusal_correct_delta_stop_below": 0.0,
+      "tool_errors_delta_stop_above": 4
+    },
+    "steady_step_seconds_over": 90,
+    "test_rule": "Read the frozen test split once, only after a go decision and an adapter digest freeze. Never tune on test, never use test to pick a checkpoint or a panel row.",
+    "total_card_hours_over": 2.0,
+    "training_nonfinite": "stop, do not evaluate",
+    "training_peak_allocated_gib_over": 120,
+    "training_seconds_over": 2700
+  },
+  "task": "FT-INKLING-FULL-01",
+  "track": "ft-inkling",
+  "training": {
+    "checkpoint_selection": "fixed at 60 steps before the run; no dev score selects a checkpoint",
+    "config": "competition/tool_tables/sft.yaml",
+    "data_seed": 42,
+    "enable_efficiency_metrics": true,
+    "gradient_accumulation_steps": 8,
+    "launcher": "python3 scripts/training/sft.py",
+    "learning_rate": 5e-05,
+    "lr_scheduler_type": "cosine",
+    "max_length": 4096,
+    "max_optimizer_step_tokens_upper_bound": 32768,
+    "microbatches": 480,
+    "num_train_epochs": 1.0,
+    "optimizer_steps": 60,
+    "packing": true,
+    "peak_log": "<output_dir>/log/run.log",
+    "per_device_train_batch_size": 1,
+    "save_only_model": true,
+    "save_steps": 30,
+    "save_total_limit": 2,
+    "seed": 42,
+    "selected_checkpoint": "checkpoint-60",
+    "test_size": 0.02,
+    "warmup_steps": 8
+  },
+  "unsupported_categories": [
+    {
+      "category": "cancelled_session",
+      "reason": "The generator, tools and grader carry no cancel turn, abort signal, partial-result state or cancellation-aware reward. Adding them would change the official kit and would create unvalidated samples, so this run reports the category as unsupported.",
+      "rows": 0
+    },
+    {
+      "category": "unavailable_table_via_tool_error",
+      "reason": "An out-of-scope table is refused before execution by the tool's active-set check (inactive_table); it is not an unavailable service or timeout. The refuse rows cover the scope decision, not transport unavailability.",
+      "rows": 0
+    }
+  ]
+}
