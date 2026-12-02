@@ -1,0 +1,46 @@
+# Inkling-2-Mini LoRA SFT on the synthetic tool-table train split. One H200, EP1, attention adapters only.
+# This is the training hook for the data; the local audit does not load the model.
+# Launch from the repository root:
+#   python scripts/training/sft.py competition/tool_tables/sft.yaml --output_dir=/tmp/tool-tables-inkling2
+
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+pad_token: "<|endoftext|>"
+moe_balancing: none
+
+dataset: competition/tool_tables/data/sft/train.jsonl
+conversation_field: messages
+tools_field: tools
+assistant_message_template: "<|message_model|>"
+train_on_completions_only: true
+test_size: 0.02
+dataset_num_proc: 4
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear'
+
+packing: true
+max_length: 4096
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+
+seed: 42
+data_seed: 42
+learning_rate: 5.0e-5
+lr_scheduler_type: cosine
+warmup_steps: 8
+num_train_epochs: 1.0
+
+output_dir: checkpoints/tool-tables-inkling2
+eval_strategy: "no"
+save_strategy: steps
+save_steps: 30
+save_total_limit: 2
+save_only_model: true
+logging_steps: 5
+dataloader_num_workers: 2
+report_to: none

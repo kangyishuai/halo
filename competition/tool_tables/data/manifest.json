@@ -1,0 +1,37 @@
+{
+  "counts": {
+    "dev": {
+      "answer_rows": 56,
+      "pairs": 48,
+      "recoveries": 8,
+      "refusal_rows": 48,
+      "rows": 104
+    },
+    "test": {
+      "answer_rows": 108,
+      "pairs": 96,
+      "recoveries": 12,
+      "refusal_rows": 96,
+      "rows": 204
+    },
+    "train": {
+      "answer_rows": 264,
+      "pairs": 240,
+      "recoveries": 24,
+      "refusal_rows": 240,
+      "rows": 504
+    }
+  },
+  "files": {
+    "eval/test.jsonl": "6d85dff3e44a54a270eaa460cd20e0409cc410e89978699b5a9f1b226c4faafb",
+    "grpo/dev.jsonl": "342b23ef17a389488340c939ed0b96f2323075103c0ce1684385a7e60e5a4e96",
+    "grpo/test.jsonl": "926ae3dd90ecd161c1a15d8369da2cc29e77226329fa5ae330e7fa9aa7b87990",
+    "grpo/train.jsonl": "7138df3616b6e4a6357722fb1b53b90684d053f7e4134e360e36510e754638cd",
+    "sft/dev.jsonl": "3e0c0164d2280eb9faf016b0b2292cd8bd19baf5f650b47a037d8d77a38f9978",
+    "sft/test.jsonl": "6d85dff3e44a54a270eaa460cd20e0409cc410e89978699b5a9f1b226c4faafb",
+    "sft/train.jsonl": "497de9a409def674c1adff9638a7b87946262ca6eba855928e98759137b0c8b7"
+  },
+  "generator": "competition/tool_tables/generator.py",
+  "schema": 1,
+  "tables_sha256": "3668a4d2a3c747aba6c81282fcc59989cafd273841579e8ef7a639cf80433203"
+}
