@@ -35,6 +35,7 @@ EOF
 }
 
 require_execute() {
+  local expected_gpu="$1" gpu
   if [[ "${FT_INKLING_EXECUTE:-0}" != "1" ]]; then
     cat >&2 <<'EOF'
 Refusing to start a GPU job: set FT_INKLING_EXECUTE=1 after the CPU preflight and the cache check.
@@ -48,6 +49,11 @@ EOF
   fi
   if ! command -v nvidia-smi >/dev/null 2>&1; then
     echo "nvidia-smi is not on PATH; the GPU contract cannot be checked" >&2
+    exit 64
+  fi
+  gpu=$(nvidia-smi -i "$CUDA_VISIBLE_DEVICES" --query-gpu=name --format=csv,noheader)
+  if [[ "$gpu" == *$'\n'* || "$gpu" != *"$expected_gpu"* ]]; then
+    echo "Expected one selected $expected_gpu; observed: $gpu" >&2
     exit 64
   fi
   if ! command -v timeout >/dev/null 2>&1; then
@@ -151,7 +157,7 @@ cmd_panel() {
 }
 
 cmd_train() {
-  require_execute
+  require_execute H200
   preflight_guard
   if [[ -e "$TRAIN_DIR" ]]; then
     echo "training output $TRAIN_DIR already exists; remove it or set FT_TRAIN_DIR to a fresh directory" >&2
@@ -208,7 +214,7 @@ run_eval_side() {
 }
 
 cmd_eval() {
-  require_execute
+  require_execute H200
   preflight_guard
   if [[ ! -f "$ADAPTER/adapter_config.json" ]]; then
     echo "adapter $ADAPTER is missing; run the training step first" >&2
@@ -246,7 +252,7 @@ cmd_ledger() {
 }
 
 cmd_a800() {
-  require_execute
+  require_execute A800
   preflight_guard
   python3 "$TOOLS/a800_gate.py" --execute --output "$OUT/a800-gate.json"
 }

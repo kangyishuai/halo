@@ -90,7 +90,8 @@ training fallback if the last steps fail; it is not a model-selection arm.
 ## Commands
 
 The default command is CPU only. GPU commands refuse unless `FT_INKLING_EXECUTE=1` is set, and nothing starts on
-its own.
+its own. The training and evaluation commands check that the selected device is one H200. The A800 check
+has a separate command.
 
 ```bash
 # CPU: preflight, panel rebuild, existing audit, existing unit fixtures
@@ -174,6 +175,12 @@ plus two model loads, and none of those three durations has been measured on thi
 value `null` instead of inventing one. Retries appear in the total only. The ceiling is 2.0 H200 card-hours; the training cap is 2700 s, each evaluation cap is
 1800 s. The published 50 s per optimizer step on the same model and LoRA shape is a planning prior for 16 packed
 UltraChat rows at a 94 GiB allocator cap. This run's step time is unmeasured.
+
+The 2700 s training cap gives at most 45 s per optimizer step before model
+loading and saving. At the published planning rate of 50 s per step, 60 steps
+would consume 3000 s. On the first H200 run, use the actual steady steps and
+remaining time to check whether the fixed 60-step recipe fits. Preserve early
+measurements on an abort.
 
 ## Stop-loss
 
