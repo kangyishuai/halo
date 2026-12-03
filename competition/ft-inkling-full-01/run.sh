@@ -23,6 +23,7 @@ Usage: bash run.sh <command>
   selftest   CPU only: preflight, existing audit and existing unit fixtures (default)
   print      print the GPU commands and exit; starts nothing
   panel      rebuild the frozen dev panel in memory and check it byte for byte
+  base       guarded GPU: run only the unchanged base on the 24-row dev panel
   train      guarded GPU: 60-step LoRA SFT, writes the adapter at checkpoint-60
   eval       guarded GPU: base and adapter free-call comparison on the 24-row panel
   report     CPU: join the two summaries
@@ -121,6 +122,9 @@ cmd_print() {
   cat <<EOF
 # CPU, no GPU
 bash run.sh selftest
+
+# Base-only 24-row dev screen, one H200 (guarded; use a new FT_OUT)
+FT_INKLING_EXECUTE=1 CUDA_VISIBLE_DEVICES=0 bash run.sh base
 
 # 60-step LoRA SFT, one H200 (guarded)
 FT_INKLING_EXECUTE=1 CUDA_VISIBLE_DEVICES=0 bash run.sh train
@@ -225,6 +229,16 @@ cmd_eval() {
   cmd_report
 }
 
+cmd_base() {
+  require_execute H200
+  preflight_guard
+  if [[ -e "$OUT/base.jsonl" || -e "$OUT/base.summary.json" || -e "$OUT/base.seconds" ]]; then
+    echo "Set FT_OUT to a new directory for the base-only screen" >&2
+    exit 64
+  fi
+  run_eval_side base
+}
+
 cmd_report() {
   python3 "$ROOT/competition/tool_tables/cuda_compare.py" report \
     --base-summary "$OUT/base.summary.json" \
@@ -261,6 +275,7 @@ case "${1:-selftest}" in
   selftest) cmd_selftest ;;
   print) cmd_print ;;
   panel) cmd_panel ;;
+  base) cmd_base ;;
   train) cmd_train ;;
   eval) cmd_eval ;;
   report) cmd_report ;;
