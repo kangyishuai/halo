@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "policy": "A source is loaded only from the pinned public Hugging Face repo/revision/file declared under `public`, or rebuilt by the pinned generator shipped with this candidate. Every load checks the declared SHA-256; no unpinned branch, token or private repo is accepted.",
+  "sources": {
+    "gptoss_train": {
+      "role": "training",
+      "rows": 480,
+      "pairs": 240,
+      "sha256": "a78b911b614e755e29307b7d374ff2d95af4164569b6778f36ebce187f88e8c3",
+      "generator": "dataset.py",
+      "generator_output": "train.jsonl",
+      "generator_args": ["--train", "480", "--dev", "96", "--test", "192"],
+      "public": null,
+      "public_status": "unpublished: no public Hugging Face dataset address yet; rebuild from the pinned generator",
+      "pair_note": "training rows carry no id; the pair count is rows/2 and the audit checks the pair structure"
+    },
+    "gptoss_dev": {
+      "role": "diagnostic",
+      "rows": 96,
+      "pairs": 48,
+      "sha256": "5ca0f2f9361bad712f4e9364346c104fbc764e30f2274e3bf11497afeb1148b2",
+      "generator": "dataset.py",
+      "generator_output": "dev.jsonl",
+      "generator_args": ["--train", "480", "--dev", "96", "--test", "192"],
+      "public": null,
+      "public_status": "unpublished: the dev diagnostic is rebuilt from the pinned generator and is never part of the headline"
+    },
+    "gptoss_test": {
+      "role": "evaluation",
+      "rows": 192,
+      "pairs": 96,
+      "sha256": "b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc",
+      "generator": "dataset.py",
+      "generator_output": "test.jsonl",
+      "generator_args": ["--train", "480", "--dev", "96", "--test", "192"],
+      "public": null,
+      "public_status": "unpublished: rebuild from the pinned generator and check this SHA-256",
+      "shared_eval": "byte-identical to the ft-hf R3 test because both entries use this same pinned generator; disclosed as a shared harness, not an independent dataset"
+    }
+  }
+}

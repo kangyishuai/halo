@@ -1,0 +1,68 @@
+{
+  "scope": "one fixed training checkpoint, three H100 evaluation seeds",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "measured_source_commit": "7e55572d31647a54bcf0768c972cbac5b89078fc",
+  "base_revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "adapter_sha256": {
+    "adapter_config.json": "67428df7d977174e1c1f7be1b8559ecd8f4dd97149a96ed231d2fefe24c24064",
+    "adapter_model.safetensors": "cf9af4fe7294a6f574d07b66a0c60b9a83b3b30f915c6de842fb6f4b7b289515"
+  },
+  "test_sha256": "b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc",
+  "test_items": 192,
+  "evaluation_seeds": {
+    "0": {
+      "base": {
+        "pair_correct": 14,
+        "answerable_correct": 94,
+        "refusal_correct": 14,
+        "truncated": 0,
+        "summary_sha256": "674b6de5c6c217a9b3ca2b39d62dc38fa04c18d5d18235b2868f5c34f16e5e97",
+        "raw_output_sha256": "11c33b89513a7627008fa8dcf29781a40c51a8490f3f2319c28590d47c716547"
+      },
+      "adapter": {
+        "pair_correct": 95,
+        "answerable_correct": 95,
+        "refusal_correct": 96,
+        "truncated": 0,
+        "summary_sha256": "512a48f433982fcc370248e156386af617c0c3b4a86fe8f5420f4633bbb6632c",
+        "raw_output_sha256": "ee5328470f6bded8d4847cce2c30ddc65cf5e57c1b3b6f25cf9497aeb327899b"
+      }
+    },
+    "1": {
+      "base": {
+        "pair_correct": 18,
+        "answerable_correct": 95,
+        "refusal_correct": 18,
+        "truncated": 0,
+        "summary_sha256": "e9ece895db3201b6ab55c1f8f7066c9260d59de280faf846cf7f3e67ff95b1f9",
+        "raw_output_sha256": "e5a3ff9c361747d90eb7fd6b1c42beed9cadfc0a1a88ea12531753ef68228ae5"
+      },
+      "adapter": {
+        "pair_correct": 95,
+        "answerable_correct": 95,
+        "refusal_correct": 96,
+        "truncated": 0,
+        "summary_sha256": "f7d8dbf0e8a50f3a83047217d36519a1f0c988c203a0e64aa7b7f6efde0abf77",
+        "raw_output_sha256": "f41a581a9e9eef900f24bb9d197ab8e15d8956431c049ecb25ec266c185d33d6"
+      }
+    },
+    "2": {
+      "base": {
+        "pair_correct": 14,
+        "answerable_correct": 96,
+        "refusal_correct": 14,
+        "truncated": 0,
+        "summary_sha256": "9a90a1d05242577efd6333f863d5a695071d26c3185edcdefac37cafd1bc6825",
+        "raw_output_sha256": "19a9d9b7e0beff667dd3beb46bbd1354a4172b44da40aa89736b9394e5ba2e13"
+      },
+      "adapter": {
+        "pair_correct": 94,
+        "answerable_correct": 96,
+        "refusal_correct": 94,
+        "truncated": 0,
+        "summary_sha256": "49ad362aef334b8bffb39c70ca6219f692bd618d826b50d22e4222114010a1dc",
+        "raw_output_sha256": "c2ddd0095fe481941249535102cdecb9535b0d0280b320a4484b664b7e8c4552"
+      }
+    }
+  }
+}

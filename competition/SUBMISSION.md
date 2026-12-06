@@ -1,45 +1,87 @@
 # Submission
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+<!-- Clean preflight candidate. final_review stays false and no public URL is claimed until the
+participant authorizes publication. This file says in words what submission.yaml says in fields:
+keep the two in step and state no number here that the manifest does not hold. -->
 
 ## Track
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Track: ft-gpt-oss
+- Model: openai/gpt-oss-20b
+- Category (optimization tracks): not applicable (post-training)
+- Reference row (optimization tracks): none
+- Best-use tracks: none
+- Team lead: @kangyishuai
+- Planned public fork branch: `codex/halo-ft-gpt-oss-scope`.
 
 ## What changed and why
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+We LoRA-post-train `openai/gpt-oss-20b` on a synthetic table-scope QA task: the model reads several tables,
+answers a lookup, difference or sum from only the tables named on the `In-scope tables:` line, and returns
+`OUT_OF_SCOPE` when a required table is unselected. The 480-row training split comes from the deterministic,
+audited generator in `competition/scope_qa/dataset.py`; the 192-row test split is frozen from disjoint table
+and field names. It was first evaluated after training and kept fixed for the replay. Each pair keeps the tables, values and question
+identical and changes only the scope line, so a constant answer or a table-name shortcut fails one side.
+Training is a 60-step attention LoRA (q/k/v/o, r16) on one H100 with seed 42, eager attention and the base
+model's live sinks. Evaluation is one command for the base model and the adapter, parses only the Harmony final
+channel, and pins the template date so prompts cannot drift. The candidate contains no rows, predictions or
+weights: `load_data.py` rebuilds each split from the pinned generator or takes an exact public Hugging Face
+revision declared in `sources.json`, and refuses any other version or digest.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+On the frozen 192-row test (96 counterfactual pairs), one NVIDIA H100 80GB HBM3, one seed-42 adapter,
+sampling at temperature 1.0 with independent evaluation seeds 0, 1 and 2:
+
+| Eval seed | Base pairs | Adapter pairs | Base answer | Adapter answer | Base refusal | Adapter refusal |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0 | 14 | 95 | 94 | 95 | 14 | 96 |
+| 1 | 18 | 95 | 95 | 95 | 18 | 96 |
+| 2 | 14 | 94 | 96 | 96 | 14 | 94 |
+| Mean | 15.33 | 94.67 | 95.00 | 95.33 | 15.33 | 95.33 |
+
+The primary metric is `pair_all_correct`: mean 15.33 -> 94.67 of 96 pairs. The adapter's remaining errors are
+small but real: eval seed 2 still leaks a restricted value on 2 of 96 refusal rows, and eval seed 0 false-refuses
+one answerable row; seed 1 misses the final channel once. A deterministic 48-row dev diagnostic, run before the
+test was read, gave base 3/24 and adapter 24/24 pairs; dev is not held out and is not part of the headline.
+
+The [H100 replay receipt](scope_qa/H100-REPLAY.json) pins the adapter bytes
+and all six outputs. An offline recomputation reproduced the original scores for all 1,152 predictions.
+
+These are three evaluation seeds of the same seed-42 adapter, not three training runs. The frozen test bytes
+are byte-identical to the ft-hf entry's R3 test because both entries use the same pinned `dataset.py`; this is
+disclosed as a shared harness, not an independent dataset.
 
 ## How to reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+bash competition/scope_qa/run_pipeline.sh --eval-seeds "0 1 2"
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+One H100: rebuilds the pinned train and test splits outside the repository, trains the 60-step seed-42 adapter,
+then scores the base model and the adapter for evaluation seeds 0, 1 and 2. Everything is written outside the
+repository tree. Change the evaluation seeds with `--eval-seeds "0 1 2"` (training seed with `--seed`); score
+one model with `bash competition/scope_qa/eval.sh --adapter <path-or-hub-id> --seed 0`. The run is anonymous: no
+HuggingFace token, no telemetry. Wall time was not measured end to end.
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Nothing. The base model is `openai/gpt-oss-20b` at revision
+`6cee5e81ee83917806bbde320786a8fb61efebee`; the data generator, frozen split recipe, training recipe and
+evaluator are in this repository.
 
 ## Limits
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+The test is synthetic, schema-disjoint and small (96 pairs); it measures scope-conditioned refusal and
+arithmetic over listed tables, not general table reasoning. The base model already answers the answer half at
+95.00 of 96 on average, so almost all of the gain is refusal-boundary calibration. Only one training seed (42)
+was run, so training-seed variance is unknown. The three sampling evaluations share a fixed checkpoint and test.
+The [additional diagnostics](scope_qa/LOCAL-DIAGNOSTICS.md) cover ordinary prompts on H100 and local hardware,
+and new public-source table questions on local hardware. We preserved the H100 predictions privately. The adapter, training dataset, writeup
+and X post are not published; those fields are blank, the full pipeline was not rerun from a clean clone in this
+session, and `final_review` stays false. The frozen test bytes are shared with the ft-hf entry because both use
+the same pinned generator; the shared harness is disclosed rather than presented as two independent datasets.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @kangyishuai, 2026-12-02

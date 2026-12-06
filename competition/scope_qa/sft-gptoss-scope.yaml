@@ -1,0 +1,53 @@
+# Short scope-QA LoRA: one epoch (60 steps) over the frozen 480-row train split.
+# Keeps the GPT-OSS-SMOKE-01 plumbing: eager (sink-carrying), live frozen sinks, and the
+# multiturn completion marker the shipped gpt-oss SFT recipes use. Labels start at the
+# final header; the eval opens at <|start|>assistant, so the adapter must emit the header
+# itself and format.missing_final measures a failure to do so.
+model_name_or_path: openai/gpt-oss-20b
+model_revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+model_init_kwargs:
+  output_router_logits: true
+  router_aux_loss_coef: 0.001
+
+dataset: competition/scope_qa/data/train.jsonl
+conversation_field: messages
+chat_template: jinja-templates/gpt-oss/gpt-oss-multiturn.jinja
+force_chat_template: true
+train_on_completions_only: true
+assistant_message_template: <|start|>assistant<|channel|>final<|message|>
+
+reset_sinks: false
+attn_implementation: eager
+use_liger_kernel: false
+
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+packing: false
+max_length: 768
+
+per_device_train_batch_size: 2
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+warmup_steps: 4
+seed: 42
+data_seed: 42
+max_steps: 60
+
+save_strategy: steps
+save_steps: 60
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 5
+report_to: none
+dataloader_num_workers: 2
+output_dir: checkpoints/scope-qa-gptoss

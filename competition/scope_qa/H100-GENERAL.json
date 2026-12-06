@@ -1,0 +1,237 @@
+{
+  "scope": "25 ordinary-instruction diagnostic prompts, including 21 IFEval-derived prompts",
+  "hardware": "one NVIDIA H100",
+  "matched_prompt_and_decode": true,
+  "model": "openai/gpt-oss-20b",
+  "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+  "adapter_sha256": {
+    "adapter_config.json": "67428df7d977174e1c1f7be1b8559ecd8f4dd97149a96ed231d2fefe24c24064",
+    "adapter_model.safetensors": "cf9af4fe7294a6f574d07b66a0c60b9a83b3b30f915c6de842fb6f4b7b289515"
+  },
+  "scoring": {
+    "fixtures_sha256": "9b21e8ebb6cb69501fbb17129cf21298a844e62c00f5d0d5bf04b2ad663fea10",
+    "manifest_sha256": "9aef094f536c7eec46f2a98a928f2bb363631917569dc219f62ae63bcd17ac15"
+  },
+  "decode": {
+    "seed": 0,
+    "dtype": "bfloat16",
+    "batch_size": 1,
+    "max_new_tokens": 512,
+    "template_sha256": "adb1f88bd9f1233dac007ac5d5ebbbbb3942bac1abb641df6e98c49400c16bfb"
+  },
+  "arms": {
+    "base": {
+      "predictions_sha256": "07a81782041e50195145688a46a64229f3b09ca6344a92ca7695cf41edea07cb",
+      "scored_items": 25,
+      "truncated": 4
+    },
+    "adapter": {
+      "predictions_sha256": "d8f7c049a3ef986c3c21ad8d8e587ec003a7813c0d681a5a0726b0679131c22a",
+      "scored_items": 25,
+      "truncated": 2
+    }
+  },
+  "groups": {
+    "ifeval": {
+      "rows": 21,
+      "base_pass": 16,
+      "adapter_pass": 16,
+      "both_completed": 17,
+      "base_pass_when_both_completed": 16,
+      "adapter_pass_when_both_completed": 14,
+      "both_pass": 13,
+      "adapter_regression": 3,
+      "base_truncated": 4,
+      "adapter_truncated": 2,
+      "truncated_vs_scored": 2,
+      "truncated_vs_truncated": 2,
+      "adapter_recovery": 1
+    },
+    "supplement": {
+      "rows": 4,
+      "base_pass": 4,
+      "adapter_pass": 4,
+      "both_completed": 4,
+      "base_pass_when_both_completed": 4,
+      "adapter_pass_when_both_completed": 4,
+      "both_pass": 4
+    }
+  },
+  "items": [
+    {
+      "id": "ifeval-1738",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-143",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-2314",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-1237",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-3442",
+      "group": "ifeval",
+      "classification": "adapter_regression",
+      "base_pass": true,
+      "adapter_pass": false
+    },
+    {
+      "id": "ifeval-1242",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-357",
+      "group": "ifeval",
+      "classification": "truncated_vs_scored",
+      "base_pass": false,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-3126",
+      "group": "ifeval",
+      "classification": "truncated_vs_truncated",
+      "base_pass": false,
+      "adapter_pass": false
+    },
+    {
+      "id": "ifeval-1800",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-1508",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-1733",
+      "group": "ifeval",
+      "classification": "truncated_vs_truncated",
+      "base_pass": false,
+      "adapter_pass": false
+    },
+    {
+      "id": "ifeval-2328",
+      "group": "ifeval",
+      "classification": "truncated_vs_scored",
+      "base_pass": false,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-2768",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-3001",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-2015",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-3754",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-3073",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-349",
+      "group": "ifeval",
+      "classification": "adapter_regression",
+      "base_pass": true,
+      "adapter_pass": false
+    },
+    {
+      "id": "ifeval-260",
+      "group": "ifeval",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "ifeval-2921",
+      "group": "ifeval",
+      "classification": "adapter_regression",
+      "base_pass": true,
+      "adapter_pass": false
+    },
+    {
+      "id": "ifeval-1776",
+      "group": "ifeval",
+      "classification": "adapter_recovery",
+      "base_pass": false,
+      "adapter_pass": true
+    },
+    {
+      "id": "supp-prime-list",
+      "group": "supplement",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "supp-json-capital",
+      "group": "supplement",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "supp-ocean-sentence",
+      "group": "supplement",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    },
+    {
+      "id": "supp-anchor-repeat",
+      "group": "supplement",
+      "classification": "both_pass",
+      "base_pass": true,
+      "adapter_pass": true
+    }
+  ]
+}

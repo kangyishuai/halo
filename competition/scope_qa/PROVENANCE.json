@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "base_commit": "6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2",
+  "model": {
+    "hub_id": "openai/gpt-oss-20b",
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+  },
+  "datasets": {
+    "train": {
+      "rows": 480,
+      "pairs": 240,
+      "sha256": "a78b911b614e755e29307b7d374ff2d95af4164569b6778f36ebce187f88e8c3",
+      "generator": "competition/scope_qa/dataset.py"
+    },
+    "dev": {
+      "rows": 96,
+      "pairs": 48,
+      "sha256": "5ca0f2f9361bad712f4e9364346c104fbc764e30f2274e3bf11497afeb1148b2",
+      "generator": "competition/scope_qa/dataset.py"
+    },
+    "test": {
+      "rows": 192,
+      "pairs": 96,
+      "sha256": "b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc",
+      "generator": "competition/scope_qa/dataset.py"
+    }
+  },
+  "template": {
+    "path": "competition/scope_qa/gpt-oss-harmony-2030-01-01.jinja",
+    "sha256": "adb1f88bd9f1233dac007ac5d5ebbbbb3942bac1abb641df6e98c49400c16bfb",
+    "note": "The upstream gpt-oss-harmony.jinja with one line changed: the live date is pinned to 2030-01-01."
+  },
+  "training": {
+    "recipe": "competition/scope_qa/sft-gptoss-scope.yaml",
+    "recipe_sha256": "6ff573c0debac5472ba2ddf1c780d23051b77626b75c5d3d5a461b42e0e99b8b",
+    "training_seed": 42,
+    "data_seed": 42,
+    "max_steps": 60,
+    "batch_geometry": "per_device_train_batch_size 2 x gradient_accumulation_steps 4",
+    "lora": "r16, alpha 32, q_proj/k_proj/v_proj/o_proj",
+    "attn_implementation": "eager",
+    "reset_sinks": false,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "adapter_step": 60,
+    "adapter_published": false,
+    "train_log_preserved": false
+  },
+  "evaluation": {
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "attn_implementation": "eager",
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "max_new_tokens": 512,
+    "batch_size": 8,
+    "eval_seeds": [0, 1, 2],
+    "measurements_per_arm": 3,
+    "training_runs": 1,
+    "note": "Three evaluation seeds over one seed-42 adapter, not three training runs.",
+    "source_summaries_sha256": {
+      "seed0/base-summary.json": "c9925afcca5aef1a457c0af8ee847772d6ad0561012f44efcfd6b4ab952bf7f2",
+      "seed0/summary.json": "c40ffbd52515c413b0d6213ec6b3b6244013101ab92c2a01e2d038fd84af663a",
+      "seed0/tuned-summary.json": "74b025ad2efcbf049a28e15315c01c68b805bf47c123a964dd155b57b9ac7a9a",
+      "seed1/base-summary.json": "7549aa8ef02560edb212dbdff3993699a77928d0d184c087a5c6dfa407029199",
+      "seed1/summary.json": "16c2a80d90b833dd6a462f499b9ca7b1e247ac68396ab3f042fffcb3b8be1fe3",
+      "seed1/tuned-summary.json": "a73dec3cff043f12fc86e8d89e38b413444e80ded5a8a0c87818eab1451df318",
+      "seed2/base-summary.json": "13de7878260d3940e7761b4706fa19b6dc6252ef014de5bd4950367d9cea3b49",
+      "seed2/summary.json": "8a8e7ce9027a3759c9ccaf4d00406e1f2d4fe41982a2fbd83fd93b7a7c5cb981",
+      "seed2/tuned-summary.json": "57c0deb4297d41e7ccc7e9324afc4dfd1d071eb480220162c375700441f4d0c2"
+    }
+  },
+  "shared_eval": {
+    "with": "ft-hf R3",
+    "sha256": "b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc",
+    "byte_identical": true,
+    "note": "Both entries use the same pinned dataset.py. The shared frozen question bytes are disclosed; the entries are not independent datasets."
+  },
+  "missing_before_publication": [
+    "public Hugging Face adapter card (finetune.checkpoint)",
+    "public Hugging Face training dataset card or a written generator-only decision (finetune.dataset)",
+    "public Hugging Face eval dataset card or a written generator-only decision (finetune.eval_data)",
+    "writeup on a Hugging Face Space or Lovable (writeup)",
+    "X post about the post-training result (finetune.post)",
+    "scanned and redacted trajectory archive if the trajectory-judged tracks are entered",
+    "general-capability regression check such as GSM8K",
+    "clean-clone GPU rerun and end-to-end wall time (run.minutes)",
+    "participant authorization to set final_review: true",
+    "participant decision on keeping the shared ft-hf eval bytes or separating the tracks' data"
+  ],
+  "note": "The three heldout summaries were read before this candidate changed any result. The counts in results.json are copied from them, and their SHA-256 values are recorded above. The candidate contains no rows, predictions, weights, partner records or raw job logs."
+}

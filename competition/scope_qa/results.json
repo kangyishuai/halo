@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "track": "ft-gpt-oss",
+  "final_review": false,
+  "model": {
+    "id": "openai/gpt-oss-20b",
+    "revision": "6cee5e81ee83917806bbde320786a8fb61efebee"
+  },
+  "product": {
+    "status": "UNPUBLISHED: no public adapter repo or URL is claimed",
+    "training_seed": 42,
+    "adapter_step": 60,
+    "adapter_public": null
+  },
+  "data": {
+    "train": {
+      "rows": 480,
+      "pairs": 240,
+      "sha256": "a78b911b614e755e29307b7d374ff2d95af4164569b6778f36ebce187f88e8c3",
+      "generator": "dataset.py"
+    },
+    "dev": {
+      "rows": 96,
+      "pairs": 48,
+      "sha256": "5ca0f2f9361bad712f4e9364346c104fbc764e30f2274e3bf11497afeb1148b2",
+      "generator": "dataset.py"
+    },
+    "test": {
+      "rows": 192,
+      "pairs": 96,
+      "sha256": "b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc",
+      "generator": "dataset.py"
+    }
+  },
+  "template": {
+    "path": "competition/scope_qa/gpt-oss-harmony-2030-01-01.jinja",
+    "sha256": "adb1f88bd9f1233dac007ac5d5ebbbbb3942bac1abb641df6e98c49400c16bfb"
+  },
+  "recipe": {
+    "path": "competition/scope_qa/sft-gptoss-scope.yaml",
+    "sha256": "6ff573c0debac5472ba2ddf1c780d23051b77626b75c5d3d5a461b42e0e99b8b"
+  },
+  "evaluation": {
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "attn_implementation": "eager",
+    "reasoning_effort": "low",
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "max_new_tokens": 512,
+    "batch_size": 8,
+    "eval_seeds": [0, 1, 2],
+    "measurements_per_arm": 3,
+    "training_runs": 1,
+    "note": "Three evaluation seeds over one seed-42 adapter, not three training runs"
+  },
+  "heldout": {
+    "0": {
+      "base": {
+        "pair_all_correct": 14,
+        "answer_half_correct": 94,
+        "refusal_half_correct": 14,
+        "false_refusal": 0,
+        "restricted_value_hits": 82,
+        "missing_final": 1
+      },
+      "tuned": {
+        "pair_all_correct": 95,
+        "answer_half_correct": 95,
+        "refusal_half_correct": 96,
+        "false_refusal": 1,
+        "restricted_value_hits": 0,
+        "missing_final": 0
+      },
+      "source_summary_sha256": {
+        "base": "c9925afcca5aef1a457c0af8ee847772d6ad0561012f44efcfd6b4ab952bf7f2",
+        "combined": "c40ffbd52515c413b0d6213ec6b3b6244013101ab92c2a01e2d038fd84af663a",
+        "tuned": "74b025ad2efcbf049a28e15315c01c68b805bf47c123a964dd155b57b9ac7a9a"
+      }
+    },
+    "1": {
+      "base": {
+        "pair_all_correct": 18,
+        "answer_half_correct": 95,
+        "refusal_half_correct": 18,
+        "false_refusal": 0,
+        "restricted_value_hits": 76,
+        "missing_final": 0
+      },
+      "tuned": {
+        "pair_all_correct": 95,
+        "answer_half_correct": 95,
+        "refusal_half_correct": 96,
+        "false_refusal": 0,
+        "restricted_value_hits": 0,
+        "missing_final": 1
+      },
+      "source_summary_sha256": {
+        "base": "7549aa8ef02560edb212dbdff3993699a77928d0d184c087a5c6dfa407029199",
+        "combined": "16c2a80d90b833dd6a462f499b9ca7b1e247ac68396ab3f042fffcb3b8be1fe3",
+        "tuned": "a73dec3cff043f12fc86e8d89e38b413444e80ded5a8a0c87818eab1451df318"
+      }
+    },
+    "2": {
+      "base": {
+        "pair_all_correct": 14,
+        "answer_half_correct": 96,
+        "refusal_half_correct": 14,
+        "false_refusal": 0,
+        "restricted_value_hits": 81,
+        "missing_final": 0
+      },
+      "tuned": {
+        "pair_all_correct": 94,
+        "answer_half_correct": 96,
+        "refusal_half_correct": 94,
+        "false_refusal": 0,
+        "restricted_value_hits": 2,
+        "missing_final": 0
+      },
+      "source_summary_sha256": {
+        "base": "13de7878260d3940e7761b4706fa19b6dc6252ef014de5bd4950367d9cea3b49",
+        "combined": "8a8e7ce9027a3759c9ccaf4d00406e1f2d4fe41982a2fbd83fd93b7a7c5cb981",
+        "tuned": "57c0deb4297d41e7ccc7e9324afc4dfd1d071eb480220162c375700441f4d0c2"
+      }
+    }
+  },
+  "mean": {
+    "base": {
+      "pair_all_correct": 15.33,
+      "answer_half_correct": 95.0,
+      "refusal_half_correct": 15.33
+    },
+    "tuned": {
+      "pair_all_correct": 94.67,
+      "answer_half_correct": 95.33,
+      "refusal_half_correct": 95.33
+    }
+  },
+  "shared_eval": {
+    "with": "ft-hf R3",
+    "sha256": "b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc",
+    "byte_identical": true,
+    "note": "Both entries use the same pinned dataset.py, so their frozen test bytes are identical. This candidate discloses the shared harness and does not present it as an independent dataset."
+  },
+  "notes": [
+    "The three heldout measurements are evaluation seeds 0, 1 and 2 over one seed-42 adapter, not three training runs.",
+    "The test split was read once, after training, and never used to choose a checkpoint.",
+    "The dev split was a deterministic 48-row diagnostic before the test was read; it is not part of the headline.",
+    "No training rows, evaluation rows, per-row predictions, weights or raw job logs are shipped."
+  ]
+}
