@@ -21,6 +21,8 @@ Training and test share no table scene or nonempty table. Qwen and GPT-OSS share
 - **White Circle** supplied saved tool-trace rewards for a separate paired experiment from the primary R2 checkpoint. The assisted arm reduced reads from nine to six on 12 new fictional cases and retained all six necessary reads. Both arms answered nine questions correctly. The main scope benchmark uses the original R2 adapter.
 - **Modal** hosted the fixed-checkpoint H100 replay. Its measured billing increase was $0.34.
 
+- **Nebius Token Factory through OpenRouter** generated six accepted fictional input sets for 12 supplementary Qwen coverage cases. The four provider calls used $0.00571170 in OpenRouter competition credit. The supplementary cases did not change the frozen benchmark score or training material.
+
 ## Reproduce
 
 Run both arms on one H100 in the official Halo Hopper image. Leave ADAPTER unset for the base. To reproduce the tuned arm, supply the verified local adapter or an immutable public model URL. Use evaluation seeds 42, 43 and 44 and a new output directory per run.
