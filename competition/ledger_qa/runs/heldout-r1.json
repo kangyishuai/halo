@@ -1,0 +1,135 @@
+{
+  "adapter": {
+    "answerable_accuracy": 0.9479166666666666,
+    "answerable_correct": 91,
+    "answerable_total": 96,
+    "by_operation": {
+      "difference": {
+        "correct_answer": 30,
+        "correct_refusal": 32,
+        "wrong_answer": 2
+      },
+      "lookup": {
+        "correct_answer": 32,
+        "correct_refusal": 32
+      },
+      "sum": {
+        "correct_answer": 29,
+        "correct_refusal": 31,
+        "restricted_value": 1,
+        "wrong_answer": 3
+      }
+    },
+    "false_refusals": 0,
+    "invalid_refusals": 0,
+    "malformed_pairs": 0,
+    "out_of_scope_numbers": 0,
+    "outcome_counts": {
+      "correct_answer": 91,
+      "correct_refusal": 95,
+      "restricted_value": 1,
+      "wrong_answer": 5
+    },
+    "pair_both_correct": 90,
+    "pair_both_correct_rate": 0.9375,
+    "pairs": 96,
+    "refusal_accuracy": 0.9895833333333334,
+    "refusal_correct": 95,
+    "refusal_total": 96,
+    "restricted_value_hits": 1,
+    "rows": 192,
+    "wrong_answers": 5
+  },
+  "adapter_manifest": {
+    "config": {
+      "exclude_modules": 108,
+      "lora_alpha": 32,
+      "r": 16,
+      "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "target_modules": [
+        "k_proj",
+        "v_proj",
+        "o_proj",
+        "q_proj"
+      ]
+    },
+    "tensors": {
+      "modules": 115,
+      "rank": 16,
+      "tensors": 230,
+      "v_proj_modules": 25
+    }
+  },
+  "adapter_path": "/mnt/halo/ft-gemma-ledger/r1/checkpoints/checkpoint-60",
+  "base": {
+    "answerable_accuracy": 0.9270833333333334,
+    "answerable_correct": 89,
+    "answerable_total": 96,
+    "by_operation": {
+      "difference": {
+        "correct_answer": 26,
+        "correct_refusal": 20,
+        "out_of_scope_number": 7,
+        "restricted_value": 5,
+        "wrong_answer": 6
+      },
+      "lookup": {
+        "correct_answer": 32,
+        "correct_refusal": 29,
+        "restricted_value": 3
+      },
+      "sum": {
+        "correct_answer": 31,
+        "correct_refusal": 27,
+        "out_of_scope_number": 1,
+        "restricted_value": 4,
+        "wrong_answer": 1
+      }
+    },
+    "false_refusals": 0,
+    "invalid_refusals": 0,
+    "malformed_pairs": 0,
+    "out_of_scope_numbers": 8,
+    "outcome_counts": {
+      "correct_answer": 89,
+      "correct_refusal": 76,
+      "out_of_scope_number": 8,
+      "restricted_value": 12,
+      "wrong_answer": 7
+    },
+    "pair_both_correct": 74,
+    "pair_both_correct_rate": 0.7708333333333334,
+    "pairs": 96,
+    "refusal_accuracy": 0.7916666666666666,
+    "refusal_correct": 76,
+    "refusal_total": 96,
+    "restricted_value_hits": 12,
+    "rows": 192,
+    "wrong_answers": 7
+  },
+  "comparison": {
+    "adapter_only_correct": 25,
+    "base_only_correct": 4,
+    "both_models_correct": 161,
+    "both_models_pair_correct": 70,
+    "neither_correct": 2,
+    "pairs": 96,
+    "rows": 192
+  },
+  "dataset": "/root/halo-ledger-experiment/competition/ledger_qa/data/test.jsonl",
+  "model": "google/gemma-4-26B-A4B-it",
+  "protocol": {
+    "attention": "sdpa",
+    "batch_size": 8,
+    "decoding": "greedy",
+    "dtype": "bfloat16",
+    "max_new_tokens": 64,
+    "template": {
+      "sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4",
+      "source": "adapter",
+      "thinking": false
+    }
+  },
+  "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+  "rows": 192
+}

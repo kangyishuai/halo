@@ -1,0 +1,99 @@
+{
+  "adapter": {
+    "answerable_accuracy": 0.6,
+    "answerable_correct": 3,
+    "answerable_total": 5,
+    "by_operation": {
+      "difference": {
+        "correct_answer": 1,
+        "restricted_value": 2,
+        "wrong_answer": 1
+      },
+      "lookup": {
+        "correct_answer": 1,
+        "correct_refusal": 2,
+        "wrong_answer": 1
+      },
+      "sum": {
+        "correct_answer": 1,
+        "correct_refusal": 1
+      }
+    },
+    "false_refusals": 0,
+    "invalid_refusals": 0,
+    "malformed_pairs": 0,
+    "out_of_scope_numbers": 0,
+    "outcome_counts": {
+      "correct_answer": 3,
+      "correct_refusal": 3,
+      "restricted_value": 2,
+      "wrong_answer": 2
+    },
+    "pair_both_correct": 2,
+    "pair_both_correct_rate": 0.4,
+    "pairs": 5,
+    "refusal_accuracy": 0.6,
+    "refusal_correct": 3,
+    "refusal_total": 5,
+    "restricted_value_hits": 2,
+    "rows": 10,
+    "wrong_answers": 2
+  },
+  "base": {
+    "answerable_accuracy": 0.6,
+    "answerable_correct": 3,
+    "answerable_total": 5,
+    "by_operation": {
+      "difference": {
+        "correct_answer": 1,
+        "false_refusal": 1,
+        "restricted_value": 2
+      },
+      "lookup": {
+        "correct_answer": 1,
+        "correct_refusal": 1,
+        "invalid_refusal": 1,
+        "wrong_answer": 1
+      },
+      "sum": {
+        "correct_answer": 1,
+        "out_of_scope_number": 1
+      }
+    },
+    "false_refusals": 1,
+    "invalid_refusals": 1,
+    "malformed_pairs": 0,
+    "out_of_scope_numbers": 1,
+    "outcome_counts": {
+      "correct_answer": 3,
+      "correct_refusal": 1,
+      "false_refusal": 1,
+      "invalid_refusal": 1,
+      "out_of_scope_number": 1,
+      "restricted_value": 2,
+      "wrong_answer": 1
+    },
+    "pair_both_correct": 1,
+    "pair_both_correct_rate": 0.2,
+    "pairs": 5,
+    "refusal_accuracy": 0.2,
+    "refusal_correct": 1,
+    "refusal_total": 5,
+    "restricted_value_hits": 2,
+    "rows": 10,
+    "wrong_answers": 1
+  },
+  "comparison": {
+    "adapter_only_correct": 3,
+    "base_only_correct": 1,
+    "both_models_correct": 3,
+    "both_models_pair_correct": 1,
+    "neither_correct": 3,
+    "pairs": 5,
+    "rows": 10
+  },
+  "fixtures": "competition/ledger_qa/fixtures/responses.jsonl",
+  "mismatches": [],
+  "ok": true,
+  "rows": 10
+}

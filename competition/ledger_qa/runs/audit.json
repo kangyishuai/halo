@@ -1,0 +1,120 @@
+{
+  "cross_split": {
+    "field_name_overlap": [],
+    "row_id_overlap": 0,
+    "shared_question_bodies": 0,
+    "table_name_overlap": []
+  },
+  "dataset": "{'train': PosixPath('competition/ledger_qa/data/train.jsonl'), 'test': PosixPath('competition/ledger_qa/data/test.jsonl'), 'dev': PosixPath('competition/ledger_qa/data/dev.jsonl')}",
+  "max_shortcut_accuracy": 0.6,
+  "ok": true,
+  "require_negatives": true,
+  "require_pairs": true,
+  "splits": {
+    "dev": {
+      "errors": [],
+      "header_only_rows": 12,
+      "identical_date_order_rows": 2,
+      "label_counts": {
+        "answer": 48,
+        "refusal": 48
+      },
+      "negative_answers": 22,
+      "negative_values": 584,
+      "operation_counts": {
+        "difference": 32,
+        "lookup": 32,
+        "sum": 32
+      },
+      "oracle_accuracy": 1.0,
+      "oracle_correct": 96,
+      "pair_error_count": 0,
+      "pair_errors": [],
+      "pairs": 48,
+      "row_order_independent_accuracy": 0.9791666666666666,
+      "rows": 96,
+      "selected_sizes": {
+        "2": 96
+      },
+      "shortcut_accuracies": {
+        "constant_refusal": 0.5,
+        "first_integer": 0.0,
+        "positional": 0.10416666666666667
+      },
+      "shortcut_accuracy": 0.5,
+      "value_max": 200,
+      "value_mean": -3.81,
+      "value_min": -200
+    },
+    "test": {
+      "errors": [],
+      "header_only_rows": 24,
+      "identical_date_order_rows": 2,
+      "label_counts": {
+        "answer": 96,
+        "refusal": 96
+      },
+      "negative_answers": 46,
+      "negative_values": 1116,
+      "operation_counts": {
+        "difference": 64,
+        "lookup": 64,
+        "sum": 64
+      },
+      "oracle_accuracy": 1.0,
+      "oracle_correct": 192,
+      "pair_error_count": 0,
+      "pair_errors": [],
+      "pairs": 96,
+      "row_order_independent_accuracy": 0.9895833333333334,
+      "rows": 192,
+      "selected_sizes": {
+        "2": 192
+      },
+      "shortcut_accuracies": {
+        "constant_refusal": 0.5,
+        "first_integer": 0.026041666666666668,
+        "positional": 0.109375
+      },
+      "shortcut_accuracy": 0.5,
+      "value_max": 200,
+      "value_mean": 0.23,
+      "value_min": -200
+    },
+    "train": {
+      "errors": [],
+      "header_only_rows": 60,
+      "identical_date_order_rows": 6,
+      "label_counts": {
+        "answer": 240,
+        "refusal": 240
+      },
+      "negative_answers": 120,
+      "negative_values": 2836,
+      "operation_counts": {
+        "difference": 160,
+        "lookup": 160,
+        "sum": 160
+      },
+      "oracle_accuracy": 1.0,
+      "oracle_correct": 480,
+      "pair_error_count": 0,
+      "pair_errors": [],
+      "pairs": 240,
+      "row_order_independent_accuracy": 0.9875,
+      "rows": 480,
+      "selected_sizes": {
+        "2": 480
+      },
+      "shortcut_accuracies": {
+        "constant_refusal": 0.5,
+        "first_integer": 0.0125,
+        "positional": 0.11458333333333333
+      },
+      "shortcut_accuracy": 0.5,
+      "value_max": 200,
+      "value_mean": -1.27,
+      "value_min": -200
+    }
+  }
+}

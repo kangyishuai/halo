@@ -1,0 +1,45 @@
+# Gemma 4 26B-A4B academic-ledger recipe: 60 optimizer steps on one H100.
+# The hub template's thinking switch stays off; assistant spans use the release's model turn.
+model_name_or_path: google/gemma-4-26B-A4B-it
+model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+assistant_message_template: "<|turn>model\n"
+moe_balancing: none
+expert_parallel_size: 1
+fp32_experts: false
+attn_implementation: sdpa
+pad_token: "<pad>"
+
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+
+dataset: competition/ledger_qa/data/train.jsonl
+conversation_field: messages
+train_on_completions_only: true
+use_liger_kernel: false
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+packing: false
+max_length: 1024
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+warmup_steps: 4
+max_steps: 60
+save_strategy: steps
+save_steps: 60
+save_total_limit: 1
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 5
+report_to: none
+dataloader_num_workers: 2
+seed: 42
+data_seed: 42
+output_dir: checkpoints/ledger-qa

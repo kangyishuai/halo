@@ -1,45 +1,38 @@
-# Submission
+# Using only the tables the analyst selected
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+A table assistant should answer when every required table is in scope and decline when one is excluded. We adapted Gemma 4 26B-A4B using a 60-step rank-16 LoRA on a synthetic ledger task. The training dataset has 480 rows. The test compares paired prompts with the same contents and question and different table selections.
 
-## Track
+## H100 result
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+The test has 192 rows grouped into 96 pairs. Both rows must be correct for a pair to pass. Both models used greedy decoding and the same pinned template, with seeds 42, 43 and 44 and one fixed step-60 checkpoint.
 
-## What changed and why
+| Check in each replay | Base | With LoRA |
+| --- | ---: | ---: |
+| Both rows in the pair correct | 74/96 | 90/96 |
+| Correct numeric answers | 89/96 | 91/96 |
+| Correct out-of-scope refusals | 76/96 | 95/96 |
+| Outputs matching a restricted value | 12 | 1 |
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+The strongest gain was in deciding when to decline. The adapter still returned one restricted value per replay. A system handling private tables should enforce access before reading them. In a local 25-prompt instruction diagnostic, the base passed 21 and the adapter passed 22. Ten new synthetic fiscal questions showed no per-question change under the numeric, refusal and citation checks. These diagnostics accompany the H100 test.
 
-## Result
+## Reproduce
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
-
-## How to reproduce
+Run on one H100 in the public Halo Hopper image. Use seeds 42, 43 and 44 and a fresh output directory each time. Leave `ADAPTER` unset for the base. For the trained arm, supply a verified local directory or an immutable Hugging Face model URL.
 
 ```bash
-# the one command from run.command in submission.yaml
+python competition/ledger_qa/replay_fixed.py --adapter "${ADAPTER:-}" --seed "$SEED" --out "$OUT"
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+The evaluator verifies the test digest and adapter bytes. It uses Google DeepMind's pinned Gemma 4 BF16 model and public template. Modal supplied the H100 nodes.
 
-## What it builds on
+Team lead @kangyishuai. [Gemma 4 Apache 2.0 license](https://ai.google.dev/gemma/docs/gemma_4_license)
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+## Entry details
 
-## Limits
-
-<!-- Where it does not help, what it costs, what you did not test. -->
+Track: ft-gemma. Planned public branch: codex/halo-ft-gemma-verified.
+[Three-seed receipt](ledger_qa/runs/heldout-three-seeds.json).
+Publication and asset links await approval.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @kangyishuai, 2026-12-02

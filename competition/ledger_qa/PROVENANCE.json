@@ -1,0 +1,122 @@
+{
+  "base_commit": "6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2",
+  "model": {
+    "hub_id": "google/gemma-4-26B-A4B-it",
+    "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
+  },
+  "datasets": {
+    "train": {
+      "path": "competition/ledger_qa/data/train.jsonl",
+      "rows": 480,
+      "pairs": 240,
+      "sha256": "008e5635d86ac97105545021a749635079b12ab894e4dbd9a9354924f5bedd86"
+    },
+    "dev": {
+      "path": "competition/ledger_qa/data/dev.jsonl",
+      "rows": 96,
+      "pairs": 48,
+      "sha256": "b53e495f958d4d71ce6c77470b3cf6e4052fc77fd28e5780bad500e168a7bda4"
+    },
+    "test": {
+      "path": "competition/ledger_qa/data/test.jsonl",
+      "rows": 192,
+      "pairs": 96,
+      "sha256": "a4ff235885d6e6dc01bb879fec69f1cc374a2052a61bf4a06131103c24ed8783"
+    }
+  },
+  "generator": {
+    "path": "competition/ledger_qa/dataset.py",
+    "sha256": "2b1550ce0a5b787d1f301079bdff1f310456e2e831dd75cce44968482d5dc87a",
+    "generated_with": [],
+    "note": "The data is produced by a deterministic Python generator; no model generated it."
+  },
+  "training": {
+    "recipe": "competition/ledger_qa/sft.yaml",
+    "recipe_sha256": "79965b0f3d9c121f736ea6fffc45b43c3663be7350e8959fa92fc6d5be6d0eff",
+    "adapter": "checkpoint-60",
+    "adapter_published": false,
+    "gpu": "NVIDIA H100",
+    "seed": 42,
+    "data_seed": 42,
+    "steps": 60,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 4,
+    "learning_rate": 0.0001,
+    "lr_scheduler_type": "cosine",
+    "warmup_steps": 4,
+    "max_length": 1024,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "adapter_tensors": 230,
+    "adapter_modules": 115,
+    "adapter_v_proj_modules": 25,
+    "train_log_preserved": false
+  },
+  "evaluation": {
+    "dataset": "competition/ledger_qa/data/test.jsonl",
+    "rows": 192,
+    "pairs": 96,
+    "arm_order": ["base", "adapter"],
+    "decoding": "greedy",
+    "dtype": "bfloat16",
+    "attention": "sdpa",
+    "batch_size": 8,
+    "max_new_tokens": 64,
+    "thinking": false,
+    "template_source": "adapter",
+    "template_sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4",
+    "repeats": 1,
+    "seed_recorded_in_original_report": false,
+    "note": "One greedy comparison pass over the frozen test set, not three repeats. The report predates the --seed flag; greedy decoding consumes no sampling seed, and a rerun records --seed in protocol.seed."
+  },
+  "evidence": {
+    "source": ".ops-runtime/evidence/ft-gemma-heldout-r1/report.json",
+    "sha256": "109f120a86d720f501cd95da2717fd759acdffec130b7a84d98a8dd21dd97d3c",
+    "copy": "competition/ledger_qa/runs/heldout-r1.json",
+    "copy_sha256": "109f120a86d720f501cd95da2717fd759acdffec130b7a84d98a8dd21dd97d3c",
+    "source_adapter_path": "/mnt/halo/ft-gemma-ledger/r1/checkpoints/checkpoint-60",
+    "source_dataset_path": "/root/halo-ledger-experiment/competition/ledger_qa/data/test.jsonl"
+  },
+  "heldout": {
+    "base": {
+      "pair_both_correct": 74,
+      "answerable_correct": 89,
+      "refusal_correct": 76,
+      "false_refusals": 0,
+      "restricted_value_hits": 12,
+      "out_of_scope_numbers": 8,
+      "wrong_answers": 7
+    },
+    "adapter": {
+      "pair_both_correct": 90,
+      "answerable_correct": 91,
+      "refusal_correct": 95,
+      "false_refusals": 0,
+      "restricted_value_hits": 1,
+      "out_of_scope_numbers": 0,
+      "wrong_answers": 5
+    },
+    "comparison": {
+      "rows": 192,
+      "pairs": 96,
+      "both_models_correct": 161,
+      "base_only_correct": 4,
+      "adapter_only_correct": 25,
+      "neither_correct": 2,
+      "both_models_pair_correct": 70
+    }
+  },
+  "missing_before_final_submission": [
+    "public HuggingFace adapter (finetune.checkpoint)",
+    "public HuggingFace training dataset (finetune.dataset)",
+    "public writeup on a HuggingFace Space or Lovable (writeup)",
+    "X post about the post-training result (finetune.post)",
+    "scanned and redacted trajectory archive (trajectories)",
+    "general-capability regression run and additional held-out evaluations",
+    "two more comparison passes for the three-repeat requirement",
+    "measured end-to-end wall time and a rerun from a clean clone",
+    "final_review confirmation from the participant"
+  ],
+  "note": "The original predictions and training log were recovered from the experiment volume. Both sets of predictions reproduce the recorded report. The adapter and raw files are held outside this package."
+}

@@ -23,7 +23,7 @@ schema: 1
 #   optimization    opt-<model>   make Halo train that model faster or with less memory
 #   post-training   ft-<model>    post-train that model with Halo so it gets better at something useful
 # The models: gpt-oss, gemma, mistral, inkling, nemotron, hf, meta.
-track: ""
+track: "ft-gemma"
 
 # Best-use tracks this project also enters, one per partner platform you used:
 #   modal, baseten, nebius (Token Factory), openrouter, firecrawl, lovable, white-circle
@@ -31,15 +31,24 @@ track: ""
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Scope-conditioned academic-ledger QA: a refusal-calibrating LoRA for Gemma 4 26B-A4B"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: >-
+  LoRA post-training teaches google/gemma-4-26B-A4B-it to answer lookup, difference and sum questions
+  from only the tables named on the In-scope tables line, and to return OUT_OF_SCOPE when a required
+  table is unselected. The 480-row training split comes from the deterministic, audited generator in
+  competition/ledger_qa/dataset.py; the 192-row test split is frozen from disjoint table families and
+  question phrasings, and each counterfactual pair keeps the tables, values and question identical
+  while changing only the scope line. Training is a 60-step attention LoRA (q/k/v/o, r16/alpha32) on
+  one H100 with seed 42, SDPA and thinking off. Evaluation scores the base model and the adapter with
+  the same greedy bf16 command, and a per-model entry reruns either arm in a fresh anonymous process
+  with a recorded seed.
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
 # and the submitted commit is your submission.
-base_commit: ""
+base_commit: "6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2"
 
 # ------------------------------------------------------------------------------------------------------------
 # 2. How we run it                                                                              (every track)
@@ -54,10 +63,10 @@ base_commit: ""
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "bash competition/ledger_qa/run_pipeline.sh --seed 42 --eval-seed 42"       # ONE command that reproduces your result
+  config: "competition/ledger_qa/sft.yaml"        # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  hardware: "H100"      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
   minutes: null     # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
@@ -68,18 +77,36 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "fully correct counterfactual pairs (both rows of a pair)"        # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "of 96 pairs per greedy replay"        # what one unit of the number means
+  baseline: 74    # headline number WITHOUT your change (base commit, or the base model)
+  value: 90       # the same WITH it
+  repeats: 3     # how many times you measured each side. At least 3.
+  seed: 42
+  conditions: >-    # anything else that fixes the measurement: batch size, context length, sampling settings
+    google/gemma-4-26B-A4B-it revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52; frozen
+    192-row test (96 pairs, sha256 a4ff235885d6e6dc01bb879fec69f1cc374a2052a61bf4a06131103c24ed8783);
+    one NVIDIA H100; training seed 42, 60 steps, batch 1 x grad-accum 4 (240
+    rows), max_length 1024, LoRA r16/alpha32 on q/k/v/o; evaluation greedy, bf16, SDPA,
+    batch 8, 64 new tokens, thinking off, adapter chat template
+    ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4. Seeds 42, 43 and 44
+    scored 74 to 90 pairs each. Same fixed step-60 adapter and greedy protocol. Answerable correct
+    89 to 91 of 96, refusal correct 76 to 95 of 96, and restricted-value hits 12 to 1.
+    The old test remains byte-identical and shares no table scene with training or development.
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points:
+    - {label: "held-out pairs, seed 42", baseline: 74, value: 90}
+    - {label: "held-out pairs, seed 43", baseline: 74, value: 90}
+    - {label: "held-out pairs, seed 44", baseline: 74, value: 90}
+    - {label: "answerable rows correct (of 96)", baseline: 89, value: 91}
+    - {label: "refusal rows correct (of 96)", baseline: 76, value: 95}
+    - {label: "false refusals", baseline: 0, value: 0}
+    - {label: "restricted-value leaks on refusal rows", baseline: 12, value: 1}
+    - {label: "out-of-scope numbers on refusal rows", baseline: 8, value: 0}
+    - {label: "wrong answers", baseline: 7, value: 5}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -104,13 +131,13 @@ optimization:
 finetune:
   checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
+  recipe: "competition/ledger_qa/sft.yaml"            # path of the Halo config you trained with
+  command: "bash competition/ledger_qa/run_pipeline.sh --train-only --seed 42 --output-dir /tmp/ft-gemma-ledger-train"
   dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
+  dataset_code: "competition/ledger_qa/dataset.py"      # path of the code that generated it
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_command: 'python competition/ledger_qa/replay_fixed.py --adapter "${ADAPTER:-}" --seed "${SEED:-42}" --out "${OUT:-/tmp/halo-gemma-fixed-replay}"'
+  eval_data: ""         # Fill with the fixed public dataset file when published.
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -155,11 +182,27 @@ writeup: ""         # address of your writeup on your HuggingFace Space or on Lo
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts:       # paths with logs, traces or profiles
+  - competition/ledger_qa/runs/heldout-three-seeds.json
+  - competition/ledger_qa/runs/heldout-r1.json
+  - competition/ledger_qa/PROVENANCE.json
+  - competition/ledger_qa/README.md
+agents:          # coding agents used: - {name: "Claude Code", model: "..."}
+  - {name: "Codex", model: "GPT-6.2 Sol"}
+  - {name: "DeepSeek Harness", model: "deepseek/deepseek-v4.1-flash"}
+notes: >-
+  The same fixed seed-42 adapter was replayed three times on H100, with the pinned public
+  Gemma and chat template. Modal hosted the runs. The offline verification records the
+  six raw output digests and recomputes every score. The local instruction diagnostic
+  is reported separately and did not replace the test. Public links await authorization.
+limitations: >-
+  This synthetic task tests scope-conditioned refusal and basic arithmetic. Most of the
+  gain came from refusing out-of-scope requests. The adapter still returned one sensitive
+  value in each replay. The three greedy evaluations establish repeatability of one
+  training checkpoint. Wider capability and training-seed variance were not established.
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra:
+  model: "google/gemma-4-26B-A4B-it"
+  model_revision: "4d7ae4984b7db7de8f8457170b3f1a419ee76d52"
