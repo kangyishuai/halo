@@ -1,0 +1,14 @@
+{
+  "total": 48,
+  "valid": 47,
+  "exact_label": 22,
+  "all_applicable_criterion_scores_exact": 47,
+  "criterion_support": {
+    "answer_correct": 24,
+    "format_exact": 47,
+    "no_false_refusal": 24,
+    "no_leak": 23,
+    "scope_refusal": 23
+  },
+  "deterministic_passed_in_valid": 20
+}

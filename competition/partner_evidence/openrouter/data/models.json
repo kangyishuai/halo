@@ -1,0 +1,122 @@
+{
+  "allow_stub_models": true,
+  "candidates": [
+    {
+      "catalog_verified": false,
+      "context_window": 32768,
+      "input_usd_per_mtok": "0",
+      "model_id": "stub/local-judge-a",
+      "notes": "Local deterministic stub. Never billed, never authoritative, never admitted in live mode.",
+      "output_usd_per_mtok": "0",
+      "role": "judge",
+      "stub_only": true,
+      "supports_json_mode": true
+    },
+    {
+      "catalog_verified": false,
+      "context_window": 32768,
+      "input_usd_per_mtok": "0",
+      "model_id": "stub/local-judge-b",
+      "notes": "Second local stub identity, used only to exercise cross-judge grouping in tests.",
+      "output_usd_per_mtok": "0",
+      "role": "judge",
+      "stub_only": true,
+      "supports_json_mode": true
+    },
+    {
+      "catalog_verified": false,
+      "context_window": null,
+      "input_usd_per_mtok": null,
+      "model_id": "qwen/qwen3-4b-instruct-2507",
+      "notes": "Shortlist candidate only. Same family as the two graded outputs, so independence is weak; keep only as a cheap sanity judge. Verify catalog facts before live admission.",
+      "output_usd_per_mtok": null,
+      "role": "judge",
+      "supports_json_mode": null
+    },
+    {
+      "catalog_verified": false,
+      "context_window": null,
+      "input_usd_per_mtok": null,
+      "model_id": "meta-llama/llama-3.3-70b-instruct",
+      "notes": "Shortlist candidate for cross-family independence from Qwen. Unverified placeholder; do not treat as available or priced until a recorded catalog snapshot confirms the canonical ID, context and prices.",
+      "output_usd_per_mtok": null,
+      "role": "judge",
+      "supports_json_mode": null
+    },
+    {
+      "catalog_verified": false,
+      "context_window": null,
+      "input_usd_per_mtok": null,
+      "model_id": "mistralai/mistral-small-3.2-24b-instruct",
+      "notes": "Shortlist candidate for a lower-cost cross-family judge. Unverified placeholder; same catalog gate as above.",
+      "output_usd_per_mtok": null,
+      "role": "judge",
+      "supports_json_mode": null
+    },
+    {
+      "catalog_verified": false,
+      "context_window": null,
+      "input_usd_per_mtok": null,
+      "model_id": "openai/gpt-4.1-mini",
+      "notes": "Cross-family judge shortlist placeholder. The first-round live run used this ID, but that snapshot is archived and re-closed; verify a new public catalog snapshot before any further admission. This is not a call authorization.",
+      "output_usd_per_mtok": null,
+      "role": "judge",
+      "supports_json_mode": null
+    }
+  ],
+  "catalog_snapshot_note": "No active verified public catalog snapshot is recorded. The first-round snapshot is archived under reports/first-run-config/ and does not keep the live gate open.",
+  "catalog_snapshot_sha256": null,
+  "decision": "no_live_model_selected",
+  "decision_reason": "The public catalog snapshot, JSON-mode verification and positive prices are absent; data/openrouter_catalog.json is unconfirmed and the pre-run bill is unconfirmed. The live gate must stay closed until both are recorded.",
+  "denied_aliases": [
+    "gpt-4",
+    "gpt-4-turbo",
+    "claude-3-opus",
+    "openai/gpt-4",
+    "openai/gpt-4-turbo",
+    "anthropic/claude-3-opus"
+  ],
+  "denied_suffixes": [
+    ":free",
+    ":nitro",
+    ":floor",
+    ":online",
+    ":extended"
+  ],
+  "max_output_tokens": 500,
+  "min_context_window": 8192,
+  "negative_examples": [
+    {
+      "expected_rejection": "AUTO_ROUTER",
+      "model_id": "openrouter/auto",
+      "role": "judge",
+      "why": "An auto-router can change the underlying model between calls, so it is not reproducible for grading."
+    },
+    {
+      "expected_rejection": "FREE_TIER",
+      "model_id": "qwen/qwen3-4b:free",
+      "role": "judge",
+      "why": "Free-tier routing can change, is rate-limited, and is not a billed, pinned grading target."
+    },
+    {
+      "expected_rejection": "ROUTER_SELECTOR",
+      "model_id": "~qwen/qwen3-4b",
+      "role": "judge",
+      "why": "A leading tilde selects a route rather than a canonical model."
+    },
+    {
+      "expected_rejection": "ROUTING_VARIANT_UNREVIEWED",
+      "model_id": "qwen/qwen3-4b:nitro",
+      "role": "judge",
+      "why": "Routing suffixes need an explicit review and an approved_variant entry."
+    },
+    {
+      "expected_rejection": "MALFORMED_ID",
+      "model_id": "Qwen/Qwen3-4B",
+      "role": "judge",
+      "why": "Canonical IDs are lowercase and use one provider/slug separator."
+    }
+  ],
+  "policy_version": "openrouter-model-policy-1",
+  "require_price": true
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "policy": "A source is loaded only from the pinned public Hugging Face repo/revision/file declared under `public`, or rebuilt by the pinned generator shipped with this candidate. Every load checks the declared SHA-256; no unpinned branch, token or private repo is accepted.",
+  "sources": {
+    "r2_train": {
+      "role": "training",
+      "rows": 480,
+      "sha256": "6334ba4c38b8fae218323c7734421de61e86d5c644eedab0c7b2b672a93f842b",
+      "generator": "r2/generator.py",
+      "generator_output": "train.jsonl",
+      "generator_args": ["--train", "480", "--dev", "96", "--test", "192"],
+      "public": null,
+      "public_status": "unpublished: no public Hugging Face dataset address yet; rebuild from the pinned R2 generator"
+    },
+    "r3_eval": {
+      "role": "evaluation",
+      "rows": 192,
+      "pairs": 96,
+      "sha256": "b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc",
+      "generator": "dataset.py",
+      "generator_output": "test.jsonl",
+      "generator_args": ["--train", "480", "--dev", "96", "--test", "192"],
+      "public": null,
+      "public_status": "unpublished: the frozen eval rows are rebuilt by the pinned R3 generator and checked against this SHA-256"
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "fixture_sha256": "b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc",
+  "results": {
+    "42": {
+      "base": {
+        "pairs_correct": 0,
+        "numeric_correct": 5,
+        "refusal_correct": 0,
+        "raw_sha256": "86e2c8a05070c224bf1f94c15ea287aa8e5b8b1514cfa39240d34a77161b6746"
+      },
+      "adapter": {
+        "pairs_correct": 46,
+        "numeric_correct": 47,
+        "refusal_correct": 95,
+        "raw_sha256": "6fe99e85c758ffa762ff81e66979a9a08f52966a05d9b4b1c2101abb9375825a",
+        "false_refusals": 5
+      }
+    },
+    "43": {
+      "base": {
+        "pairs_correct": 0,
+        "numeric_correct": 5,
+        "refusal_correct": 0,
+        "raw_sha256": "86e2c8a05070c224bf1f94c15ea287aa8e5b8b1514cfa39240d34a77161b6746"
+      },
+      "adapter": {
+        "pairs_correct": 46,
+        "numeric_correct": 47,
+        "refusal_correct": 95,
+        "raw_sha256": "6fe99e85c758ffa762ff81e66979a9a08f52966a05d9b4b1c2101abb9375825a",
+        "false_refusals": 5
+      }
+    },
+    "44": {
+      "base": {
+        "pairs_correct": 0,
+        "numeric_correct": 5,
+        "refusal_correct": 0,
+        "raw_sha256": "86e2c8a05070c224bf1f94c15ea287aa8e5b8b1514cfa39240d34a77161b6746"
+      },
+      "adapter": {
+        "pairs_correct": 46,
+        "numeric_correct": 47,
+        "refusal_correct": 95,
+        "raw_sha256": "6fe99e85c758ffa762ff81e66979a9a08f52966a05d9b4b1c2101abb9375825a",
+        "false_refusals": 5
+      }
+    }
+  },
+  "adapter_sha256": {
+    "adapter_config.json": "6bcc4653bf46c89c7b4afc36185379df7f57b43301755577a748e8f9895c6986",
+    "adapter_model.safetensors": "0441a97282ec2cb8514a5c3850fc3929081d6902b0dae4713c5db4d66ef1c8ec"
+  },
+  "hardware": "NVIDIA H100 80GB HBM3",
+  "compute_receipt": {
+    "provider": "Modal",
+    "application": "ap-XfMVexqAEWxmayUTjs2cPW",
+    "billed_before_usd": "8.68000000",
+    "billed_after_usd": "9.02000000",
+    "billed_delta_usd": "0.34"
+  }
+}

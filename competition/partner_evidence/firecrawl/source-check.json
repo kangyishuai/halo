@@ -1,0 +1,14 @@
+{
+  "fields": {
+    "ESTAB": "Number of establishments",
+    "EMP": "Number of employees",
+    "PAYANN": "Annual payroll ($1,000)",
+    "PAYQTR1": "First-quarter payroll ($1,000)"
+  },
+  "firecrawl_source": "https://api.census.gov/data/2023/cbp/variables.html",
+  "direct_source": "https://api.census.gov/data/2023/cbp/variables.json",
+  "saved_firecrawl_response_sha256": "7377eb4806a772b5c9f7191d25b1ddfbbfee55c7170fa635baddcb7dead4d03b",
+  "direct_census_response_sha256": "3607074b2883892aec2d09c37a15b0daf84891cffd309b047680db364f4e9905",
+  "identical_field_labels": 4,
+  "identical_prompts_using_direct_census_json": 12
+}

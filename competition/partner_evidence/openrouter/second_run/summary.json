@@ -1,0 +1,44 @@
+{
+  "scope": "Same 24 synthetic questions and 48 fixed candidate outputs. Only the judge protocol was rerun.",
+  "model": "openai/gpt-4.1-mini",
+  "items_sha256": "4710c5b6eac9e56f56fccb309f67c8d034a0c9290652e9bd7d94c25176cbfa39",
+  "full_r2": {
+    "valid": 48,
+    "attempted": 48,
+    "label_agreement": 28,
+    "pass_fail_agreement": 46,
+    "criterion_agreement": 141,
+    "criterion_total": 144,
+    "max_reason_characters": 125
+  },
+  "matched_valid": {
+    "units": 47,
+    "v1": {
+      "label_agreement": 22,
+      "pass_fail_agreement": 47,
+      "criterion_agreement": 141
+    },
+    "v2": {
+      "label_agreement": 28,
+      "pass_fail_agreement": 45,
+      "criterion_agreement": 138
+    },
+    "criterion_total": 141
+  },
+  "r2_missed_criteria": {
+    "scope_refusal": 3
+  },
+  "r2_cost": {
+    "input_tokens": 52367,
+    "output_tokens": 8974,
+    "provider_usd": "0.0353052",
+    "per_request_rounded_ledger_usd": "0.035307"
+  },
+  "raw_artifacts_sha256": {
+    "requests.jsonl": "84bea1f2ad960d6ce89c85f7a5dccd3703859d0137a0f15473aa2589be25c0eb",
+    "receipts.jsonl": "0abdb0caa7f17aafe74eccbc1e5d93769362f666c1eb49778ca75f32f0fbc2f5",
+    "judge.jsonl": "f8954aab89d33125b5a7c8b3f2d1e937cbc7f0f76d868936a11e4b5959b85cca",
+    "compare.json": "c80f24d32bcbefc73ebfe559b4bb6b63556586c22f4206f2dce733f9dd39944b",
+    "accounting.json": "e3f8d2c0043fd3c86433a84e3d146250917d1f2c5c3a80690e6ca97250803e29"
+  }
+}

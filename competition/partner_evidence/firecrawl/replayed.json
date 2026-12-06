@@ -1,0 +1,23 @@
+{
+  "metrics": {
+    "without": {
+      "total": 12,
+      "correct": 3,
+      "numeric": 0,
+      "refusal": 3,
+      "truncated": 0
+    },
+    "with": {
+      "total": 12,
+      "correct": 10,
+      "numeric": 4,
+      "refusal": 6,
+      "truncated": 0
+    }
+  },
+  "paired": {
+    "wrong→correct": 7,
+    "correct→correct": 3,
+    "wrong→wrong": 2
+  }
+}

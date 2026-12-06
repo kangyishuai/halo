@@ -1,0 +1,16 @@
+{
+  "source_commit": "c045a456",
+  "source_commit_full": "c045a45676c3ecff04ad41446f328bfd2cc7e0d7",
+  "source_path": "competition/scope_qa/dataset.py",
+  "generator_sha256": "19607d5c5ed95ab4e4a6bff34acd150434d3b8119918576f37d6c219812a0e95",
+  "file": "test.jsonl",
+  "sha256": "b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc",
+  "rows": 192,
+  "pairs": 96,
+  "labels": {
+    "answer": 96,
+    "refusal": 96
+  },
+  "regenerated_with": "python3 competition/scope_qa/dataset.py <out> --train 480 --dev 96 --test 192",
+  "note": "Frozen R3 evaluation rows. The candidate ships the generator and this record, not the JSONL bytes; load_data.py rebuilds the rows and checks this SHA-256 before evaluation."
+}

@@ -1,0 +1,42 @@
+model_name_or_path: Qwen/Qwen3-4B-Instruct-2507
+model_revision: cdbee75f17c01a7cc42f958dc650907174af0554
+
+dataset: train.jsonl
+conversation_field: messages
+train_on_completions_only: true
+assistant_message_template: "<|im_start|>assistant\n"
+
+use_peft: true
+lora_r: 32
+lora_alpha: 64
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - gate_proj
+  - up_proj
+  - down_proj
+
+seed: 42
+data_seed: 42
+max_steps: 60
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+warmup_steps: 4
+max_length: 512
+packing: false
+
+output_dir: checkpoints/scope-qa
+eval_strategy: "no"
+save_strategy: steps
+save_steps: 30
+save_total_limit: 2
+save_only_model: true
+logging_steps: 5
+report_to: none
+dataloader_num_workers: 2

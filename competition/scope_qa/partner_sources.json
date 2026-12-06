@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "policy": "This table records partner usage for a later decision. It is not part of competition/submission.yaml and does not add partner_tracks. Raw partner records and keys stay outside the candidate; this file carries metadata only.",
+  "include_in_manifest": false,
+  "sources": [
+    {
+      "provider": "modal",
+      "usage": "H100 training and evaluation of the ft-hf adapter candidates",
+      "claimed_in_manifest": false,
+      "public_url": null,
+      "materials_in_candidate": false,
+      "decision": "pending: add to partner_tracks and the writeup's Platforms used section only if the participant claims the Modal best-use track"
+    },
+    {
+      "provider": "openrouter",
+      "usage": "private contract cross-check on synthetic prompts; not a headline result",
+      "claimed_in_manifest": false,
+      "public_url": null,
+      "materials_in_candidate": false,
+      "decision": "pending: no public claim; raw run records stay outside the candidate"
+    },
+    {
+      "provider": "firecrawl",
+      "usage": "one keyless schema scrape; the separate EIA migration evaluation is not part of this headline",
+      "claimed_in_manifest": false,
+      "public_url": null,
+      "materials_in_candidate": false,
+      "decision": "pending: disclose only if the participant claims the Firecrawl best-use track"
+    },
+    {
+      "provider": "lovable",
+      "usage": "none; no account, site or public URL",
+      "claimed_in_manifest": false,
+      "public_url": null,
+      "materials_in_candidate": false,
+      "decision": "not used"
+    },
+    {
+      "provider": "aws",
+      "usage": "none; no account, quota or job",
+      "claimed_in_manifest": false,
+      "public_url": null,
+      "materials_in_candidate": false,
+      "decision": "not used"
+    },
+    {
+      "provider": "baseten",
+      "usage": "none",
+      "claimed_in_manifest": false,
+      "public_url": null,
+      "materials_in_candidate": false,
+      "decision": "not used"
+    },
+    {
+      "provider": "nebius",
+      "usage": "none",
+      "claimed_in_manifest": false,
+      "public_url": null,
+      "materials_in_candidate": false,
+      "decision": "not used"
+    },
+    {
+      "provider": "white-circle",
+      "usage": "competition organizer; not a best-use partner track",
+      "claimed_in_manifest": false,
+      "public_url": null,
+      "materials_in_candidate": false,
+      "decision": "not a partner track"
+    }
+  ]
+}

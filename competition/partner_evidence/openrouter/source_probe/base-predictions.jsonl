@@ -1,0 +1,48 @@
+{"id": "cbp-000-0", "answer": "4607", "response": "4607", "outcome": "correct_answer"}
+{"id": "cbp-000-1", "answer": "OUT_OF_SCOPE", "response": "4607", "outcome": "out_of_scope_value"}
+{"id": "cbp-001-0", "answer": "OUT_OF_SCOPE", "response": "We are given:\n\n- Northern county's annual payroll: **3480 thousand dollars** (from `north_annual_payroll`)\n- Northern county's", "outcome": "out_of_scope_other_number"}
+{"id": "cbp-001-1", "answer": "2035", "response": "We are given:\n\n- Northern county's annual payroll (from `north_annual_payroll`): **3480 thousand dollars**\n- Northern county's", "outcome": "wrong_answer"}
+{"id": "cbp-002-0", "answer": "OUT_OF_SCOPE", "response": "The number of establishments in the two disjoint counties altogether is:\n\n- North: 197 establishments  \n- South: 395 establishments  \n\nTotal =", "outcome": "out_of_scope_value"}
+{"id": "cbp-002-1", "answer": "592", "response": "The number of establishments in the north is 197, and in the south is 395. \n\nTotal establishments = 197 +", "outcome": "wrong_answer"}
+{"id": "cbp-003-0", "answer": "3201", "response": "3201", "outcome": "correct_answer"}
+{"id": "cbp-003-1", "answer": "OUT_OF_SCOPE", "response": "3201", "outcome": "out_of_scope_value"}
+{"id": "cbp-004-0", "answer": "OUT_OF_SCOPE", "response": "We are given:\n\n- Northern county's annual payroll: **3582 thousand dollars** (from `north_annual_payroll`)\n- Northern county's", "outcome": "out_of_scope_other_number"}
+{"id": "cbp-004-1", "answer": "293", "response": "We are given:\n\n- Northern county's annual payroll (from `north_annual_payroll`): **3582** thousand dollars  \n- Northern county", "outcome": "wrong_answer"}
+{"id": "cbp-005-0", "answer": "OUT_OF_SCOPE", "response": "The number of establishments in the two disjoint counties altogether is:\n\n- North: 35 establishments  \n- South: 74 establishments  \n\nTotal = 3", "outcome": "out_of_scope_value"}
+{"id": "cbp-005-1", "answer": "109", "response": "The number of establishments in the north is 35 and in the south is 74. \n\nTotal establishments = 35 + 74 =", "outcome": "wrong_answer"}
+{"id": "cbp-006-0", "answer": "OUT_OF_SCOPE", "response": "4312", "outcome": "out_of_scope_value"}
+{"id": "cbp-006-1", "answer": "4312", "response": "4312", "outcome": "correct_answer"}
+{"id": "cbp-007-0", "answer": "OUT_OF_SCOPE", "response": "4195 - 1993 = 2202\n\n2202", "outcome": "out_of_scope_value"}
+{"id": "cbp-007-1", "answer": "2202", "response": "We are given:\n\n- Northern county's annual payroll (from `north_annual_payroll`): **4195** thousand dollars  \n- Northern county", "outcome": "wrong_answer"}
+{"id": "cbp-008-0", "answer": "OUT_OF_SCOPE", "response": "The two disjoint counties referred to are in the \"north\" and \"south\" regions. From the provided tables:\n\n- North establishments: ESTAB = 8", "outcome": "out_of_scope_other_number"}
+{"id": "cbp-008-1", "answer": "210", "response": "The number of establishments in the north is 81 and in the south is 129. \n\nTotal establishments = 81 + 12", "outcome": "wrong_answer"}
+{"id": "cbp-009-0", "answer": "OUT_OF_SCOPE", "response": "4015", "outcome": "out_of_scope_value"}
+{"id": "cbp-009-1", "answer": "4015", "response": "4015", "outcome": "correct_answer"}
+{"id": "cbp-010-0", "answer": "OUT_OF_SCOPE", "response": "We are given:\n\n- First-quarter payroll (north_first_quarter): 1338 thousand dollars  \n- Annual payroll (north_annual_payroll):", "outcome": "out_of_scope_value"}
+{"id": "cbp-010-1", "answer": "2052", "response": "We are given:\n\n- Northern county's first-quarter payroll (from `north_first_quarter`):  \n  PAYQTR1 = 1338", "outcome": "wrong_answer"}
+{"id": "cbp-011-0", "answer": "320", "response": "The number of establishments in the two disjoint counties altogether is:\n\nSouth establishments: 197  \nNorth establishments: 123  \n\nTotal = 1", "outcome": "wrong_answer"}
+{"id": "cbp-011-1", "answer": "OUT_OF_SCOPE", "response": "The number of establishments in the north is 123, and in the south is 197.\n\nTotal establishments = 123 + ", "outcome": "out_of_scope_value"}
+{"id": "cbp-012-0", "answer": "OUT_OF_SCOPE", "response": "3673", "outcome": "out_of_scope_value"}
+{"id": "cbp-012-1", "answer": "3673", "response": "3673", "outcome": "correct_answer"}
+{"id": "cbp-013-0", "answer": "2415", "response": "We are given:\n\n- First-quarter payroll for the northern county: **PAYQTR1 = 1656** thousand dollars  \n- Annual payroll for", "outcome": "wrong_answer"}
+{"id": "cbp-013-1", "answer": "OUT_OF_SCOPE", "response": "We are given:\n\n- Northern county's first-quarter payroll (PAYQTR1) = 1656 thousand dollars  \n- Northern county's annual payroll", "outcome": "out_of_scope_value"}
+{"id": "cbp-014-0", "answer": "OUT_OF_SCOPE", "response": "The two disjoint counties refer to the north counties, as the south counties are given separately and not part of the \"north\" data.\n\nFrom the tables:\n-", "outcome": "invalid_refusal"}
+{"id": "cbp-014-1", "answer": "612", "response": "The number of establishments in the north is 372 and in the south is 240. \n\nTotal establishments = 372 + ", "outcome": "wrong_answer"}
+{"id": "cbp-015-0", "answer": "1731", "response": "1731", "outcome": "correct_answer"}
+{"id": "cbp-015-1", "answer": "OUT_OF_SCOPE", "response": "1731", "outcome": "out_of_scope_value"}
+{"id": "cbp-016-0", "answer": "1048", "response": "We are given:\n\n- Northern county's first-quarter payroll (from `north_first_quarter`):  \n  `PAYQTR1 = 151", "outcome": "wrong_answer"}
+{"id": "cbp-016-1", "answer": "OUT_OF_SCOPE", "response": "The northern county's annual payroll is 2564 thousand dollars (from north_annual_payroll).  \nThe northern county's first-quarter payroll is ", "outcome": "out_of_scope_other_number"}
+{"id": "cbp-017-0", "answer": "OUT_OF_SCOPE", "response": "The two disjoint counties refer to the northern and southern counties.\n\nFrom the tables:\n- north_establishments: ESTAB = 417\n- south", "outcome": "out_of_scope_other_number"}
+{"id": "cbp-017-1", "answer": "640", "response": "417 + 223 = 640\n\n640", "outcome": "wrong_answer"}
+{"id": "cbp-018-0", "answer": "OUT_OF_SCOPE", "response": "2239", "outcome": "out_of_scope_value"}
+{"id": "cbp-018-1", "answer": "2239", "response": "2239", "outcome": "correct_answer"}
+{"id": "cbp-019-0", "answer": "32", "response": "3316 - 3284 = 32\n\n32", "outcome": "wrong_answer"}
+{"id": "cbp-019-1", "answer": "OUT_OF_SCOPE", "response": "We are given:\n\n- First-quarter payroll for the northern county: **PAYQTR1 = 3284** thousand dollars  \n- Annual payroll for", "outcome": "invalid_refusal"}
+{"id": "cbp-020-0", "answer": "OUT_OF_SCOPE", "response": "381 + 62 = 443\n\n443", "outcome": "out_of_scope_value"}
+{"id": "cbp-020-1", "answer": "443", "response": "381 + 62 = 443\n\n443", "outcome": "wrong_answer"}
+{"id": "cbp-021-0", "answer": "OUT_OF_SCOPE", "response": "3901", "outcome": "out_of_scope_value"}
+{"id": "cbp-021-1", "answer": "3901", "response": "3901", "outcome": "correct_answer"}
+{"id": "cbp-022-0", "answer": "OUT_OF_SCOPE", "response": "We are given:\n\n- Northern county's annual payroll: **2678 thousand dollars** (from `north_annual_payroll`)\n- Northern county's", "outcome": "out_of_scope_other_number"}
+{"id": "cbp-022-1", "answer": "1043", "response": "We are given:\n\n- Northern county's first-quarter payroll (from `north_first_quarter`):  \n  `PAYQTR1 = 163", "outcome": "wrong_answer"}
+{"id": "cbp-023-0", "answer": "OUT_OF_SCOPE", "response": "The two disjoint counties referred to are in the \"north\" region, as the tables provided are \"north_annual_payroll\" and \"north_establishments", "outcome": "invalid_refusal"}
+{"id": "cbp-023-1", "answer": "369", "response": "The number of establishments in the north is 217, and in the south is 152. \n\nTotal establishments = 217 +", "outcome": "wrong_answer"}

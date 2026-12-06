@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+/data/
+/checkpoints/
+*.jsonl
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.gguf

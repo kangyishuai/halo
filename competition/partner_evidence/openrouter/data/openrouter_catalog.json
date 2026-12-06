@@ -1,0 +1,17 @@
+{
+  "version": "openrouter-catalog-1",
+  "status": "unconfirmed",
+  "source": null,
+  "observed_at": null,
+  "snapshot_sha256": null,
+  "service": {
+    "id": "openrouter",
+    "scheme": "https",
+    "host": "openrouter.ai",
+    "port": 443,
+    "path": "/api/v1/chat/completions",
+    "method": "POST"
+  },
+  "models": {},
+  "note": "Re-closed after the 2026-12-02 first-round live run. The first-round snapshot is archived in reports/first-run-config/openrouter_catalog.confirmed.json and is not an active admission source."
+}

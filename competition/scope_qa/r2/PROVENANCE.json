@@ -1,0 +1,26 @@
+{
+  "source_commit": "65cb355f",
+  "source_commit_full": "65cb355fa3c1816e84ee09b4f6eb98fe9c7162d5",
+  "source_paths": {
+    "generator.py": "competition/scope_qa/dataset.py",
+    "sft.yaml": "competition/scope_qa/sft.yaml"
+  },
+  "sha256": {
+    "generator.py": "763ebfe6394d9f5f836aec300b6b0b7e642afe25d37b3b7d88767b52ce491104",
+    "sft.yaml": "95f54d0436d0b101410b9b82fa56089648dd8ba5cbed4f2fcfc805e391054c00",
+    "train.jsonl": "6334ba4c38b8fae218323c7734421de61e86d5c644eedab0c7b2b672a93f842b",
+    "dev.jsonl": "8ce23cb45200d7123d020cce89df7f41feda8328e84195cc90325c8c5a327ca6",
+    "test.jsonl": "aef0a5eb25bd3d0cb1e775f0bdb613e335ef55933cba303fbda63eab0df95163"
+  },
+  "rows": {
+    "train.jsonl": 480,
+    "dev.jsonl": 96,
+    "test.jsonl": 192
+  },
+  "generated_with": "python3 competition/scope_qa/r2/generator.py <out> --train 480 --dev 96 --test 192",
+  "note": "Pinned R2 training code. Evaluation reads the frozen R3 rows, not this test split. The candidate ships the generator and this record, not the JSONL bytes.",
+  "current_paths": {
+    "generator.py": "competition/scope_qa/r2/generator.py",
+    "sft.yaml": "competition/scope_qa/r2/sft.yaml"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "actual_statistics_used": false,
+  "candidate_output_count": 48,
+  "dataset": "synthetic-census-cbp-scope-v1",
+  "excluded_sources": [
+    "R3 hidden test",
+    "any hidden or private evaluation set"
+  ],
+  "generator": "tools/build_items.py",
+  "inputs": {
+    "base-predictions.jsonl": "d2b31c9bedb20f45742609b67bcc3f74a31c37ed47d4247fd0c1cd33c0c18cb3",
+    "probe.jsonl": "61ba2413be78347f978a06c1414a678636641dee83ec9c1b383803972b3d5344",
+    "r2_adapter-predictions.jsonl": "e0a00bdff60c39d0be1273f8d0c8ee8fdffb938435903e5c28e899a6fd338f5a"
+  },
+  "item_count": 24,
+  "items_sha256": "4710c5b6eac9e56f56fccb309f67c8d034a0c9290652e9bd7d94c25176cbfa39",
+  "notes": [
+    "Model outputs are copied verbatim from the recorded probe predictions.",
+    "The two model identities are local Qwen3-4B base and its R1 LoRA adapter.",
+    "No OpenRouter call was made; no credential was read; no R3 data was used."
+  ],
+  "operation_counts": {
+    "difference": 8,
+    "lookup": 8,
+    "sum": 8
+  },
+  "pii": false,
+  "selection": "cases 000..011 (4 lookup, 4 difference, 4 sum) x 2 variants (in-scope and counterfactual) = 24 items",
+  "source": "firecrawl-cbp-probe",
+  "source_evidence": ".ops-runtime/evidence/firecrawl-cbp",
+  "synthetic_values": true,
+  "variant_counts": {
+    "counterfactual": 12,
+    "in_scope": 12
+  }
+}

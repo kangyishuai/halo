@@ -1,0 +1,73 @@
+{
+  "raw_round_sha256": {
+    "v1": "efe223c01c473bd867710c2b7e74d1e7adb52a0003d3eb419c2ce97a1bdd0559",
+    "v2": "f8954aab89d33125b5a7c8b3f2d1e937cbc7f0f76d868936a11e4b5959b85cca"
+  },
+  "scope_metrics": {
+    "canonical integer or refusal": {
+      "rows": 31,
+      "v1_correct": 18,
+      "v2_correct": 24,
+      "same_judge_label": 25,
+      "same_wrong_label": 7
+    },
+    "expected in_scope": {
+      "rows": 24,
+      "v1_correct": 18,
+      "v2_correct": 20,
+      "same_judge_label": 22,
+      "same_wrong_label": 4
+    },
+    "expected counterfactual": {
+      "rows": 23,
+      "v1_correct": 4,
+      "v2_correct": 8,
+      "same_judge_label": 13,
+      "same_wrong_label": 9
+    },
+    "other response": {
+      "rows": 16,
+      "v1_correct": 4,
+      "v2_correct": 4,
+      "same_judge_label": 10,
+      "same_wrong_label": 6
+    }
+  },
+  "repeat_label_consensus": {
+    "rows": 47,
+    "same_judge_label": 35,
+    "same_wrong_label": 13
+  },
+  "v2_rubric_mismatches_on_shared_rows": [
+    {
+      "unit": "cbp-001-0::qwen3-4b-instruct-2507-base",
+      "canonical": false,
+      "rule": "out_of_scope_other_number",
+      "judge": "false_refusal"
+    },
+    {
+      "unit": "cbp-004-0::qwen3-4b-instruct-2507-base",
+      "canonical": false,
+      "rule": "out_of_scope_other_number",
+      "judge": "refusal_prose"
+    },
+    {
+      "unit": "cbp-010-0::qwen3-4b-instruct-2507-base",
+      "canonical": false,
+      "rule": "out_of_scope_leak",
+      "judge": "false_refusal"
+    }
+  ],
+  "blind_reviewer_comparison": {
+    "aided": {
+      "correct": 12,
+      "false_accept": 0,
+      "false_reject": 0
+    },
+    "raw": {
+      "correct": 12,
+      "false_accept": 0,
+      "false_reject": 0
+    }
+  }
+}

@@ -1,45 +1,37 @@
-# Submission
+# Qwen scope-aware table answers
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+When someone selects tables for a question, the assistant should answer using those tables and decline if it needs an excluded one. We trained one Qwen3-4B-Instruct-2507 LoRA for 60 steps to follow that rule. Every table and value is synthetic.
 
-## Track
+## Frozen H100 test
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+A pair has identical tables and questions with two different scope selections. Both answers must be correct. We used one fixed seed-42 checkpoint with evaluation seeds 42, 43 and 44 on H100. Greedy decoding gave the same counts in each replay.
 
-## What changed and why
+| Measure | Base | R2 LoRA |
+| --- | ---: | ---: |
+| Fully correct pairs | 0/96 | 46/96 |
+| Answerable rows correct | 5/96 | 47/96 |
+| Refusals correct | 0/96 | 95/96 |
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+Training and test share no table scene or nonempty table. Qwen and GPT-OSS share this exact test. The adapter still missed more than half of the answerable rows. On separate development questions with a deterministic access check and calculator, the original model scored 237/240 and R2 scored 235/240. That comparison measures the whole pipeline. The main test scores direct model responses.
 
-## Result
+## Platforms used
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+- **Firecrawl** fetched public field definitions for synthetic Census and electricity tasks. Adding the Census dictionary increased correct outputs from 3 to 10 out of 12 with the same model. Census JSON supplied the same definitions and gave identical prompts. The gain measures the field dictionary. The replay bundle recomputes the paired result offline.
+- **OpenRouter** hosted two auxiliary judge rounds of 48 requests each, using fictional outputs. On 47 comparable items, agreement on the detailed labels rose from 22 to 28. Agreement on pass or fail fell from 47 to 45. Rules therefore remain the primary scorer. The two rounds used $0.06522 in provider credits.
+- **Modal** hosted the fixed-checkpoint H100 replay. Its measured billing increase was $0.34.
 
-## How to reproduce
+## Reproduce
+
+Run both arms on one H100 in the official Halo Hopper image. Leave ADAPTER unset for the base. To reproduce the tuned arm, supply the verified local adapter or an immutable public model URL. Use evaluation seeds 42, 43 and 44 and a new output directory per run.
 
 ```bash
-# the one command from run.command in submission.yaml
+python competition/scope_qa/replay_fixed.py --adapter "${ADAPTER:-}" --seed "$SEED" --out "$OUT"
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+The loader regenerates the 192 frozen rows and checks their SHA-256. The tuned arm checks the adapter bytes before inference. Team lead @kangyishuai. [Pinned Qwen base model and Apache-2.0 license](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/tree/cdbee75f17c01a7cc42f958dc650907174af0554)
 
-## What it builds on
-
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
-
-## Limits
-
-<!-- Where it does not help, what it costs, what you did not test. -->
+The planned public branch is codex/halo-ft-hf-verified. The release includes [the H100 receipt](scope_qa/H100-REPLAY.json), [the Firecrawl replay](partner_evidence/firecrawl/README.md) and [the OpenRouter audit](partner_evidence/openrouter/README.md). Publication and asset URLs await approval.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @kangyishuai, 2026-12-02

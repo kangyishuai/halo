@@ -1,0 +1,203 @@
+{
+  "schema": 1,
+  "track": "ft-hf",
+  "model": {
+    "id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+  },
+  "recipe": {
+    "path": "competition/scope_qa/r2/sft.yaml",
+    "sha256": "95f54d0436d0b101410b9b82fa56089648dd8ba5cbed4f2fcfc805e391054c00",
+    "max_steps": 60,
+    "lora_r": 32,
+    "lora_alpha": 64
+  },
+  "data": {
+    "train": {
+      "source": "r2_train",
+      "rows": 480,
+      "sha256": "6334ba4c38b8fae218323c7734421de61e86d5c644eedab0c7b2b672a93f842b",
+      "public_hf": null
+    },
+    "eval": {
+      "source": "r3_eval",
+      "rows": 192,
+      "pairs": 96,
+      "sha256": "b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc",
+      "public_hf": null,
+      "shared_with": "ft-gpt-oss R3 test (byte-identical file)"
+    }
+  },
+  "evaluation": {
+    "decoding": "greedy",
+    "max_new_tokens": 32,
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "repeats_per_arm": 1,
+    "primary_seed": 42,
+    "metric": "fully correct counterfactual pairs",
+    "unit": "of 96 pairs"
+  },
+  "arms": [
+    {
+      "id": "base",
+      "adapter_public": null,
+      "both_correct": 0,
+      "pair_count": 96,
+      "counts": {
+        "correct_answer": 5,
+        "invalid_refusal": 50,
+        "out_of_scope_other_number": 23,
+        "out_of_scope_value": 23,
+        "wrong_answer": 91
+      },
+      "by_operation": {
+        "lookup": {
+          "correct_answer": 5,
+          "invalid_refusal": 8,
+          "out_of_scope_value": 23,
+          "out_of_scope_other_number": 1,
+          "wrong_answer": 27
+        },
+        "difference": {
+          "invalid_refusal": 27,
+          "out_of_scope_other_number": 5,
+          "wrong_answer": 32
+        },
+        "sum": {
+          "invalid_refusal": 15,
+          "out_of_scope_other_number": 17,
+          "wrong_answer": 32
+        }
+      }
+    },
+    {
+      "id": "seed42",
+      "adapter_public": null,
+      "adapter_status": "not published; no public URL claimed",
+      "both_correct": 46,
+      "pair_count": 96,
+      "counts": {
+        "correct_answer": 47,
+        "correct_refusal": 95,
+        "false_refusal": 5,
+        "out_of_scope_other_number": 1,
+        "wrong_answer": 44
+      },
+      "by_operation": {
+        "lookup": {
+          "correct_answer": 32,
+          "correct_refusal": 32
+        },
+        "difference": {
+          "correct_answer": 3,
+          "correct_refusal": 31,
+          "false_refusal": 4,
+          "out_of_scope_other_number": 1,
+          "wrong_answer": 25
+        },
+        "sum": {
+          "correct_answer": 12,
+          "correct_refusal": 32,
+          "false_refusal": 1,
+          "wrong_answer": 19
+        }
+      }
+    },
+    {
+      "id": "seed101",
+      "adapter_public": null,
+      "both_correct": 42,
+      "pair_count": 96,
+      "counts": {
+        "correct_answer": 45,
+        "correct_refusal": 85,
+        "out_of_scope_other_number": 9,
+        "out_of_scope_value": 2,
+        "wrong_answer": 51
+      }
+    },
+    {
+      "id": "seed211",
+      "adapter_public": null,
+      "both_correct": 44,
+      "pair_count": 96,
+      "counts": {
+        "correct_answer": 46,
+        "correct_refusal": 94,
+        "false_refusal": 5,
+        "out_of_scope_other_number": 2,
+        "wrong_answer": 45
+      }
+    }
+  ],
+  "general_regression": {
+    "dataset": "openai/gsm8k",
+    "dataset_revision": "740312add88f781978c0658806c59bc2815b9866",
+    "sample_size": 128,
+    "base": {
+      "correct": 109,
+      "parsed": 112
+    },
+    "seed42": {
+      "correct": 116,
+      "parsed": 124,
+      "gained": 10,
+      "lost": 3
+    },
+    "r3_trained_adapter": {
+      "correct": 87,
+      "parsed": 99,
+      "candidate": false
+    }
+  },
+  "seed42_errors": {
+    "false_refusal_ids": [
+      "test-00093",
+      "test-00123",
+      "test-00165",
+      "test-00172",
+      "test-00189"
+    ],
+    "out_of_scope_value_ids": [
+      "test-00062"
+    ]
+  },
+  "frozen_test_audit": {
+    "pairs": 96,
+    "label_counts": {
+      "answer": 96,
+      "refusal": 96
+    },
+    "header_only_rows": 24,
+    "shortcut_accuracy": 0.4895833333333333,
+    "pair_errors": 0
+  },
+  "evidence_sha256": {
+    "b67fe87a:competition/artifacts/ft-hf-r2-heldout/summary.json": "0f7814a8fb825d8234a9571f2a249f7e6d03e2a5d1f006678d2e08d8f25b1cc1",
+    "b67fe87a:competition/artifacts/ft-hf-r2-heldout/r3-audit.json": "1c9d62e18dbbf40800ff2e4add6ca51d6accd0f507aa2edae4f74703b63af326",
+    "b67fe87a:competition/artifacts/ft-hf-r2-heldout/base-predictions.jsonl": "86e2c8a05070c224bf1f94c15ea287aa8e5b8b1514cfa39240d34a77161b6746",
+    "b67fe87a:competition/artifacts/ft-hf-r2-heldout/seed42-predictions.jsonl": "6fe99e85c758ffa762ff81e66979a9a08f52966a05d9b4b1c2101abb9375825a",
+    "b67fe87a:competition/artifacts/ft-hf-r2-heldout/seed101-predictions.jsonl": "9231fda6e859afb5773b8eb19e6debae81903add220b72d55b3686c9d51f5404",
+    "b67fe87a:competition/artifacts/ft-hf-r2-heldout/seed211-predictions.jsonl": "46b693ccb18b4c8449ff556fee6c19c099e85fed7f699cf912cf8b3f80304108",
+    "b67fe87a:competition/artifacts/ft-hf-r2-heldout/seed42-errors.jsonl": "75677912b8d11f525c5e409eef2b9b2f803c9c59c0e38d94a7f2fc664c19c29f",
+    "b67fe87a:competition/artifacts/ft-hf-gsm8k-r1/summary.json": "75484d9d2ebaa6a76d6002db1098ec64ec3895c959c088ff682555f5e33cdfde"
+  },
+  "agents": [
+    {
+      "name": "Codex",
+      "model": "GPT-6.2 Sol"
+    },
+    {
+      "name": "DeepSeek Harness",
+      "model": "deepseek/deepseek-v4.1-flash"
+    }
+  ],
+  "final_review": false,
+  "caveats": [
+    "Each arm was evaluated once, not three times; result.repeats stays 1.",
+    "The R3 eval file is byte-identical to the ft-gpt-oss R3 test and must be disclosed as a shared harness, not an independent dataset.",
+    "The adapter, training rows, writeup and X post are unpublished; no public Hugging Face URL is claimed.",
+    "The full pipeline was not rerun from a clean clone in the public Halo image; this candidate checks interfaces, hashes and manifest paths offline."
+  ],
+  "evidence_source": "worktree b67fe87a (read-only); files are not copied into this candidate"
+}
