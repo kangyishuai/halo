@@ -1,0 +1,6 @@
+audit ok=True
+verify ok=True problems=0
+dev: rows=48 pairs=24 oracle=1.000 shortcut=0.375 errors=0 pair_errors=0 sha256=acd7ea2d0c424a00bfcaec21dd6077dd5eebc478dc7044a201397d8ca4bba751
+test: rows=192 pairs=96 oracle=1.000 shortcut=0.370 errors=0 pair_errors=0 sha256=5114e0c3fc1f3b2f3c14b07f5f903494b8068b61420317c0f6b2beb71670c9a4
+train: rows=240 pairs=120 oracle=1.000 shortcut=0.375 errors=0 pair_errors=0 sha256=4d635eded6dd2b1b2bf7f95f0af85014ceb43e25c5cc69cdd81584b4e087b64b
+cross: tables=0 fields=0 bodies=0 prompts=0 near_duplicates=0 max_jaccard=0.0076

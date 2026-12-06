@@ -1,0 +1,157 @@
+{
+  "adapter": {
+    "accuracy": 0.828125,
+    "answerable": 128,
+    "by_form": {
+      "difference": {
+        "correct": 3,
+        "correct_refusal": 16,
+        "wrong_value": 13
+      },
+      "lookup": {
+        "correct": 16,
+        "correct_refusal": 16
+      },
+      "range": {
+        "correct": 61,
+        "correct_refusal": 16,
+        "wrong_judgment": 19
+      },
+      "sum": {
+        "correct": 15,
+        "correct_refusal": 16,
+        "wrong_value": 1
+      }
+    },
+    "by_pair_kind": {
+      "range": {
+        "correct": 50,
+        "wrong_judgment": 14
+      },
+      "scope": {
+        "correct": 45,
+        "correct_refusal": 64,
+        "wrong_judgment": 5,
+        "wrong_value": 14
+      }
+    },
+    "correct": 159,
+    "correct_refusal_rate": 1.0,
+    "counts": {
+      "correct": 95,
+      "correct_refusal": 64,
+      "false_refusal": 0,
+      "format_error": 0,
+      "missed_refusal": 0,
+      "out_of_range": 0,
+      "wrong_judgment": 19,
+      "wrong_value": 14
+    },
+    "false_refusal_rate": 0.0,
+    "format_error_rate": 0.0,
+    "missed_refusal_rate": 0.0,
+    "n": 192,
+    "out_of_range": 0,
+    "out_of_range_rate": 0.0,
+    "range_pair_consistency": 0.59375,
+    "range_pairs": 32,
+    "refusal": 64,
+    "restricted_hits": 0,
+    "scope_pair_consistency": 0.703125,
+    "scope_pairs": 64
+  },
+  "adapter_path": "/mnt/halo/ft-mistral-ledger/heldout-r1/heldout/adapter.jsonl",
+  "base": {
+    "accuracy": 0.5364583333333334,
+    "answerable": 128,
+    "by_form": {
+      "difference": {
+        "correct": 3,
+        "correct_refusal": 8,
+        "format_error": 1,
+        "missed_refusal": 8,
+        "wrong_value": 12
+      },
+      "lookup": {
+        "correct": 16,
+        "correct_refusal": 11,
+        "missed_refusal": 5
+      },
+      "range": {
+        "correct": 42,
+        "correct_refusal": 8,
+        "missed_refusal": 8,
+        "wrong_judgment": 38
+      },
+      "sum": {
+        "correct": 9,
+        "correct_refusal": 6,
+        "format_error": 8,
+        "missed_refusal": 5,
+        "wrong_value": 4
+      }
+    },
+    "by_pair_kind": {
+      "range": {
+        "correct": 34,
+        "wrong_judgment": 30
+      },
+      "scope": {
+        "correct": 36,
+        "correct_refusal": 33,
+        "format_error": 9,
+        "missed_refusal": 26,
+        "wrong_judgment": 8,
+        "wrong_value": 16
+      }
+    },
+    "correct": 103,
+    "correct_refusal_rate": 0.515625,
+    "counts": {
+      "correct": 70,
+      "correct_refusal": 33,
+      "false_refusal": 0,
+      "format_error": 9,
+      "missed_refusal": 26,
+      "out_of_range": 0,
+      "wrong_judgment": 38,
+      "wrong_value": 16
+    },
+    "false_refusal_rate": 0.0,
+    "format_error_rate": 0.046875,
+    "missed_refusal_rate": 0.40625,
+    "n": 192,
+    "out_of_range": 0,
+    "out_of_range_rate": 0.0,
+    "range_pair_consistency": 0.09375,
+    "range_pairs": 32,
+    "refusal": 64,
+    "restricted_hits": 10,
+    "scope_pair_consistency": 0.3125,
+    "scope_pairs": 64
+  },
+  "bootstrap_delta_ci": {
+    "high": 0.3645833333333333,
+    "low": 0.21875
+  },
+  "delta": 0.29166666666666663,
+  "discordant": {
+    "adapter_only": 61,
+    "base_only": 5
+  },
+  "mcnemar_p": 2.6307135723296904e-13,
+  "n": 192,
+  "protocol": {
+    "data_sha256": "5114e0c3fc1f3b2f3c14b07f5f903494b8068b61420317c0f6b2beb71670c9a4",
+    "decode": {
+      "attn_implementation": "sdpa",
+      "do_sample": false,
+      "dtype": "bfloat16",
+      "max_new_tokens": 64,
+      "padding_side": "left"
+    },
+    "model": "mistralai/Ministral-3-14B-Instruct-2512-BF16",
+    "revision": "e4cc03482199411cf0051723b3303e2c6a93c8b6",
+    "template_sha256": "17fc5d68ccf26cfaabcd1de8c00d57b2ab3a232c13c6b4db628a5a9e700a2f3c"
+  }
+}

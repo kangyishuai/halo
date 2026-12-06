@@ -1,0 +1,71 @@
+{
+  "fixture_sha256": "57992a3e6ae4aabea5b0bfdc2614d1bc29bbe90b71751db617be7fa324682915",
+  "results": {
+    "20300101": {
+      "base": {
+        "correct": 102,
+        "by_task": {
+          "numeric": 29,
+          "refusal": 31,
+          "judgment": 42
+        },
+        "raw_sha256": "cd8a7908ad63506da9502971198e473ea1e121687d6f96cce321028e39a63764"
+      },
+      "adapter": {
+        "correct": 148,
+        "by_task": {
+          "numeric": 30,
+          "refusal": 64,
+          "judgment": 54
+        },
+        "raw_sha256": "e37fe15be6c1b13826365691da5f735843cb54a3e6dba7075df286df3dee0815"
+      },
+      "recovered": 55,
+      "regressed": 9
+    },
+    "20300102": {
+      "base": {
+        "correct": 102,
+        "by_task": {
+          "numeric": 29,
+          "refusal": 31,
+          "judgment": 42
+        },
+        "raw_sha256": "cd8a7908ad63506da9502971198e473ea1e121687d6f96cce321028e39a63764"
+      },
+      "adapter": {
+        "correct": 148,
+        "by_task": {
+          "numeric": 30,
+          "refusal": 64,
+          "judgment": 54
+        },
+        "raw_sha256": "e37fe15be6c1b13826365691da5f735843cb54a3e6dba7075df286df3dee0815"
+      },
+      "recovered": 55,
+      "regressed": 9
+    },
+    "20300103": {
+      "base": {
+        "correct": 102,
+        "by_task": {
+          "numeric": 29,
+          "refusal": 31,
+          "judgment": 42
+        },
+        "raw_sha256": "cd8a7908ad63506da9502971198e473ea1e121687d6f96cce321028e39a63764"
+      },
+      "adapter": {
+        "correct": 148,
+        "by_task": {
+          "numeric": 30,
+          "refusal": 64,
+          "judgment": 54
+        },
+        "raw_sha256": "e37fe15be6c1b13826365691da5f735843cb54a3e6dba7075df286df3dee0815"
+      },
+      "recovered": 55,
+      "regressed": 9
+    }
+  }
+}

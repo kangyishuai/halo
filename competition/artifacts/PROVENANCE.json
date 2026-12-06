@@ -1,0 +1,42 @@
+{
+  "files": {
+    "ft-mistral-heldout/README.md": "55794cf1024ccc80c9c909d8afcd6095a6ab9b38e7727582c45c43510a78288d",
+    "ft-mistral-heldout/comparison.json": "f8da49ab2898298b8b5370328f648c63251376a746b1d26903b258e769d94767",
+    "ft-mistral-heldout/dev-comparison.json": "032eeab503dd6521ddb6caa60a21b764d0db88ac3801e3f49ba8dc4a69275dbf"
+  },
+  "measurement": {
+    "adapter_path": "/mnt/halo/ft-mistral-ledger/r1/checkpoints/checkpoint-60",
+    "evaluation": "base and adapter scored once each with greedy decoding, 64 new tokens, bf16, SDPA, left padding",
+    "gpu": "NVIDIA H100 80GB HBM3",
+    "harness": "ops/tasks/h100_ledger_trial_modal.py",
+    "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+    "repeats": "one deterministic greedy run per arm; not three independent runs",
+    "training": "60 steps, batch 1 x gradient accumulation 8, max_length 1024, LoRA r16/alpha32 on q/k/v/o, seed 42"
+  },
+  "not_included": [
+    "per-row base.jsonl and adapter.jsonl predictions",
+    "adapter weights and merged model",
+    "training log",
+    "raw harness logs (referenced by digest above)"
+  ],
+  "notes": "No credential or token appears in these records. The Modal app URL in the raw logs is omitted here. Paths under /mnt/halo name the remote volume and are not reachable from this checkout.",
+  "package": "ft-mistral cold-chain private draft",
+  "recorded": "2026-12-02",
+  "sources": {
+    "dev_log": {
+      "path": ".ops-runtime/dispatch/FT-MISTRAL-PILOT-R1.log",
+      "sha256": "c9f6e962656a94eff17af6e6c89726e2066a07bedd53aadee53c589f880b41b6",
+      "use": "dev-comparison.json is ast.literal_eval of the final dev report line"
+    },
+    "test_comparison": {
+      "path": ".ops-runtime/evidence/ft-mistral-heldout-r1/comparison.json",
+      "sha256": "f8da49ab2898298b8b5370328f648c63251376a746b1d26903b258e769d94767",
+      "use": "copied unchanged to ft-mistral-heldout/comparison.json"
+    },
+    "test_log": {
+      "path": ".ops-runtime/dispatch/FT-MISTRAL-HELDOUT-R1.log",
+      "sha256": "d5285b36a45926145ca9fb69f0ff7098259206e4cef2314457cb8f31a0cf6479",
+      "use": "reference only; its two summary blocks and final report agree with comparison.json"
+    }
+  }
+}

@@ -1,0 +1,212 @@
+{
+  "cross_split": {
+    "field_name_overlap": [],
+    "max_13gram_jaccard": 0.0076,
+    "near_duplicate_pairs": 0,
+    "row_id_overlap": 0,
+    "shared_bodies": 0,
+    "shared_prompts": 0,
+    "table_name_overlap": []
+  },
+  "dataset": "competition/ft_mistral/data",
+  "manifest": {
+    "checked": true,
+    "present": true,
+    "problems": []
+  },
+  "max_shortcut_accuracy": 0.6,
+  "ok": true,
+  "require_negatives": true,
+  "require_pairs": true,
+  "splits": {
+    "dev": {
+      "answerable_rows": 32,
+      "asked_row_positions": {
+        "0": 14,
+        "1": 22,
+        "2": 12
+      },
+      "error_count": 0,
+      "errors": [],
+      "first_row_answerable_rate": 0.5,
+      "first_row_yes_rate": 0.5,
+      "form_counts": {
+        "difference": 8,
+        "lookup": 8,
+        "range": 24,
+        "sum": 8
+      },
+      "label_counts": {
+        "NO": 10,
+        "YES": 10,
+        "answer": 32,
+        "refusal": 16
+      },
+      "max_shortcut_accuracy": 0.375,
+      "negative_answers": 9,
+      "negative_values": 296,
+      "oracle_accuracy": 1.0,
+      "oracle_correct": 48,
+      "pair_error_count": 0,
+      "pair_errors": [],
+      "pairs": 24,
+      "permuted_oracle_agreement": 1.0,
+      "permuted_positional_change_rate": 0.6458333333333334,
+      "range_pairs": 8,
+      "required_positions": {
+        "0": 14,
+        "1": 10,
+        "2": 10,
+        "3": 14
+      },
+      "rows": 48,
+      "scope_pairs": 16,
+      "selected_sizes": {
+        "2": 32,
+        "3": 16
+      },
+      "sha256": "acd7ea2d0c424a00bfcaec21dd6077dd5eebc478dc7044a201397d8ca4bba751",
+      "shortcut_accuracy": {
+        "constant_no": 0.20833333333333334,
+        "constant_refusal": 0.3333333333333333,
+        "constant_yes": 0.20833333333333334,
+        "constant_zero": 0.0,
+        "first_block": 0.2708333333333333,
+        "first_field_match": 0.375,
+        "first_row": 0.25,
+        "first_scope": 0.375,
+        "last_block": 0.2916666666666667,
+        "last_scope": 0.375
+      },
+      "value_max": 200,
+      "value_mean": -1.91,
+      "value_min": -195
+    },
+    "test": {
+      "answerable_rows": 128,
+      "asked_row_positions": {
+        "0": 58,
+        "1": 54,
+        "2": 80
+      },
+      "error_count": 0,
+      "errors": [],
+      "first_row_answerable_rate": 0.5,
+      "first_row_yes_rate": 0.5,
+      "form_counts": {
+        "difference": 32,
+        "lookup": 32,
+        "range": 96,
+        "sum": 32
+      },
+      "label_counts": {
+        "NO": 40,
+        "YES": 40,
+        "answer": 128,
+        "refusal": 64
+      },
+      "max_shortcut_accuracy": 0.3697916666666667,
+      "negative_answers": 25,
+      "negative_values": 1162,
+      "oracle_accuracy": 1.0,
+      "oracle_correct": 192,
+      "pair_error_count": 0,
+      "pair_errors": [],
+      "pairs": 96,
+      "permuted_oracle_agreement": 1.0,
+      "permuted_positional_change_rate": 0.6822916666666666,
+      "range_pairs": 32,
+      "required_positions": {
+        "0": 50,
+        "1": 44,
+        "2": 44,
+        "3": 54
+      },
+      "rows": 192,
+      "scope_pairs": 64,
+      "selected_sizes": {
+        "2": 128,
+        "3": 64
+      },
+      "sha256": "5114e0c3fc1f3b2f3c14b07f5f903494b8068b61420317c0f6b2beb71670c9a4",
+      "shortcut_accuracy": {
+        "constant_no": 0.20833333333333334,
+        "constant_refusal": 0.3333333333333333,
+        "constant_yes": 0.20833333333333334,
+        "constant_zero": 0.0,
+        "first_block": 0.2708333333333333,
+        "first_field_match": 0.3541666666666667,
+        "first_row": 0.296875,
+        "first_scope": 0.3489583333333333,
+        "last_block": 0.3177083333333333,
+        "last_scope": 0.3697916666666667
+      },
+      "value_max": 200,
+      "value_mean": 0.22,
+      "value_min": -199
+    },
+    "train": {
+      "answerable_rows": 160,
+      "asked_row_positions": {
+        "0": 74,
+        "1": 72,
+        "2": 94
+      },
+      "error_count": 0,
+      "errors": [],
+      "first_row_answerable_rate": 0.5,
+      "first_row_yes_rate": 0.5,
+      "form_counts": {
+        "difference": 40,
+        "lookup": 40,
+        "range": 120,
+        "sum": 40
+      },
+      "label_counts": {
+        "NO": 50,
+        "YES": 50,
+        "answer": 160,
+        "refusal": 80
+      },
+      "max_shortcut_accuracy": 0.375,
+      "negative_answers": 35,
+      "negative_values": 1492,
+      "oracle_accuracy": 1.0,
+      "oracle_correct": 240,
+      "pair_error_count": 0,
+      "pair_errors": [],
+      "pairs": 120,
+      "permuted_oracle_agreement": 1.0,
+      "permuted_positional_change_rate": 0.6791666666666667,
+      "range_pairs": 40,
+      "required_positions": {
+        "0": 66,
+        "1": 64,
+        "2": 50,
+        "3": 60
+      },
+      "rows": 240,
+      "scope_pairs": 80,
+      "selected_sizes": {
+        "2": 160,
+        "3": 80
+      },
+      "sha256": "4d635eded6dd2b1b2bf7f95f0af85014ceb43e25c5cc69cdd81584b4e087b64b",
+      "shortcut_accuracy": {
+        "constant_no": 0.20833333333333334,
+        "constant_refusal": 0.3333333333333333,
+        "constant_yes": 0.20833333333333334,
+        "constant_zero": 0.0,
+        "first_block": 0.2916666666666667,
+        "first_field_match": 0.375,
+        "first_row": 0.2875,
+        "first_scope": 0.35833333333333334,
+        "last_block": 0.30416666666666664,
+        "last_scope": 0.36666666666666664
+      },
+      "value_max": 200,
+      "value_mean": -2.06,
+      "value_min": -199
+    }
+  }
+}

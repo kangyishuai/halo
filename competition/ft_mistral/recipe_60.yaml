@@ -1,0 +1,63 @@
+# SFT — Ministral 3 14B, cold-chain ledger SFT, one H100. 60 optimization steps at batch 1 x gradient
+# accumulation 8 = 480 samples = two passes over the 240 training rows.
+#
+# The base model is pinned by revision; the release is a dense mistral3 composite, so load and save go through
+# Mistral3ForConditionalGeneration. Only the language-model attention projections are adapted: a bare name list
+# also matches the Pixtral tower's attention, which this text-only task never uses.
+#
+# Halo sees a train-only JSONL and copies its first 100 rows into an unused placeholder test split. Training
+# still reads every row; everything measured is scored by competition/ft_mistral/evaluate.py on the frozen
+# test.jsonl, never on that placeholder.
+#
+# Launch from the repository root:
+#   torchrun --nproc_per_node=1 scripts/training/sft.py competition/ft_mistral/recipe_60.yaml
+
+# --- Model ---
+model_name_or_path: mistralai/Ministral-3-14B-Instruct-2512-BF16
+model_revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
+use_liger_kernel: false               # Liger has no applier for this class; on, the run only warns
+
+# --- Dataset ---
+dataset: competition/ft_mistral/data/train.jsonl
+conversation_field: messages
+train_on_completions_only: true
+# [/INST] immediately precedes the assistant content; the span ends at </s>. Every row carries an explicit
+# system message, so the hub template never injects its default dated system prompt.
+assistant_message_template: "[/INST]"
+
+# --- LoRA ---
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+# disable_dropout (on by default) zeroes LoRA dropout after the adapter wrap; 0.0 states that no dropout is on.
+lora_dropout: 0.0
+lora_target_modules: '.*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|o_proj)'
+
+# --- Training ---
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8        # 1 x 8 x 1 GPU = an 8-conversation effective batch
+max_steps: 60
+learning_rate: 1.0e-04
+lr_scheduler_type: cosine
+warmup_steps: 6
+seed: 42
+data_seed: 42
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# --- Sequence length & packing ---
+max_length: 1024
+packing: false
+
+# --- Output ---
+output_dir: checkpoints/ft-mistral-coldchain-60
+save_strategy: steps
+save_steps: 30
+save_total_limit: 2
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 5
+report_to: none
+
+# --- Data loading ---
+dataloader_num_workers: 2

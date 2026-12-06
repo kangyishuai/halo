@@ -1,45 +1,25 @@
-# Submission
+# Cold-chain table QA with Ministral 3 14B
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+Track: `ft-mistral`. Team lead: @kangyishuai. Candidate pending approval for the public fork branch `codex/halo-ft-mistral-independent`.
 
-## Track
+When a user selects tables, the assistant should use the selected tables and decline a question if an essential table is excluded. We trained a rank-16 attention LoRA for 60 steps on 240 synthetic cold-chain ledger rows. The task covers lookups, sums, differences and range judgments.
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+## Results
 
-## What changed and why
+On 192 new scene-disjoint test rows, the base model scored **102/192** and the trained model **148/192** in each of three runs on an H100. Each run recovered 55 rows and regressed on 9. Correct refusals rose from 31 to 64, range judgments from 42 to 54 and numeric answers from 29 to 30. Restricted-value hits fell from 11 to 0. Range pairs improved from 3/32 to 14/32, below our internal 70% target.
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+All three greedy evaluations used the same seed-42 checkpoint. The new table scenes were checked against training and previous diagnostics. The earlier evaluation reused training scenes and its results are excluded. [Replay receipt](artifacts/ft-mistral-independent/replay.json)
 
-## Result
+## Reproduce
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
-
-## How to reproduce
+In the Halo Hopper image on one H100, set ADAPTER to the public adapter ID or a local path for the trained arm. Leave it unset to measure the base. Use evaluation seeds 20300101, 20300102 and 20300103 and a new output path for every arm and seed.
 
 ```bash
-# the one command from run.command in submission.yaml
+bash competition/ft_mistral/eval_entry.sh --output "$OUT" --seed "$SEED" ${ADAPTER:+--adapter "$ADAPTER"}
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
-
-## What it builds on
-
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
-
-## Limits
-
-<!-- Where it does not help, what it costs, what you did not test. -->
+The evaluator pins the base model and checks the template SHA-256. The source model is the Apache-2.0 `mistralai/Ministral-3-14B-Instruct-2512-BF16`. The training data are synthetic. Modal hosted the H100 evaluations. Public checkpoint, dataset, writeup and post links remain pending.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @kangyishuai, 2026-12-02

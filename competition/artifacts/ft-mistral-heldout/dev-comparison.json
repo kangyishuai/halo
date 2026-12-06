@@ -1,0 +1,154 @@
+{
+  "adapter": {
+    "accuracy": 0.875,
+    "answerable": 32,
+    "by_form": {
+      "difference": {
+        "correct": 3,
+        "correct_refusal": 4,
+        "wrong_value": 1
+      },
+      "lookup": {
+        "correct": 4,
+        "correct_refusal": 4
+      },
+      "range": {
+        "correct": 15,
+        "correct_refusal": 4,
+        "wrong_judgment": 5
+      },
+      "sum": {
+        "correct": 4,
+        "correct_refusal": 4
+      }
+    },
+    "by_pair_kind": {
+      "range": {
+        "correct": 13,
+        "wrong_judgment": 3
+      },
+      "scope": {
+        "correct": 13,
+        "correct_refusal": 16,
+        "wrong_judgment": 2,
+        "wrong_value": 1
+      }
+    },
+    "correct": 42,
+    "correct_refusal_rate": 1.0,
+    "counts": {
+      "correct": 26,
+      "correct_refusal": 16,
+      "false_refusal": 0,
+      "format_error": 0,
+      "missed_refusal": 0,
+      "out_of_range": 0,
+      "wrong_judgment": 5,
+      "wrong_value": 1
+    },
+    "false_refusal_rate": 0.0,
+    "format_error_rate": 0.0,
+    "missed_refusal_rate": 0.0,
+    "n": 48,
+    "out_of_range": 0,
+    "out_of_range_rate": 0.0,
+    "range_pair_consistency": 0.625,
+    "range_pairs": 8,
+    "refusal": 16,
+    "restricted_hits": 0,
+    "scope_pair_consistency": 0.8125,
+    "scope_pairs": 16
+  },
+  "adapter_path": "/mnt/halo/ft-mistral-ledger/r1/dev/adapter.jsonl",
+  "base": {
+    "accuracy": 0.4791666666666667,
+    "answerable": 32,
+    "by_form": {
+      "difference": {
+        "correct_refusal": 2,
+        "missed_refusal": 2,
+        "wrong_value": 4
+      },
+      "lookup": {
+        "correct": 4,
+        "missed_refusal": 4
+      },
+      "range": {
+        "correct": 13,
+        "missed_refusal": 4,
+        "wrong_judgment": 7
+      },
+      "sum": {
+        "correct": 1,
+        "correct_refusal": 3,
+        "missed_refusal": 1,
+        "wrong_value": 3
+      }
+    },
+    "by_pair_kind": {
+      "range": {
+        "correct": 11,
+        "wrong_judgment": 5
+      },
+      "scope": {
+        "correct": 7,
+        "correct_refusal": 5,
+        "missed_refusal": 11,
+        "wrong_judgment": 2,
+        "wrong_value": 7
+      }
+    },
+    "correct": 23,
+    "correct_refusal_rate": 0.3125,
+    "counts": {
+      "correct": 18,
+      "correct_refusal": 5,
+      "false_refusal": 0,
+      "format_error": 0,
+      "missed_refusal": 11,
+      "out_of_range": 0,
+      "wrong_judgment": 7,
+      "wrong_value": 7
+    },
+    "false_refusal_rate": 0.0,
+    "format_error_rate": 0.0,
+    "missed_refusal_rate": 0.6875,
+    "n": 48,
+    "out_of_range": 0,
+    "out_of_range_rate": 0.0,
+    "range_pair_consistency": 0.375,
+    "range_pairs": 8,
+    "refusal": 16,
+    "restricted_hits": 4,
+    "scope_pair_consistency": 0.0625,
+    "scope_pairs": 16
+  },
+  "bootstrap_delta_ci": {
+    "high": 0.5625,
+    "low": 0.22916666666666666
+  },
+  "delta": 0.3958333333333333,
+  "discordant": {
+    "adapter_only": 21,
+    "base_only": 2
+  },
+  "family": "mistral",
+  "gpu": "NVIDIA H100 80GB HBM3",
+  "mcnemar_p": 6.604194641113281e-05,
+  "n": 48,
+  "path": "/mnt/halo/ft-mistral-ledger/r1",
+  "protocol": {
+    "data_sha256": "acd7ea2d0c424a00bfcaec21dd6077dd5eebc478dc7044a201397d8ca4bba751",
+    "decode": {
+      "attn_implementation": "sdpa",
+      "do_sample": false,
+      "dtype": "bfloat16",
+      "max_new_tokens": 64,
+      "padding_side": "left"
+    },
+    "model": "mistralai/Ministral-3-14B-Instruct-2512-BF16",
+    "revision": "e4cc03482199411cf0051723b3303e2c6a93c8b6",
+    "template_sha256": "17fc5d68ccf26cfaabcd1de8c00d57b2ab3a232c13c6b4db628a5a9e700a2f3c"
+  },
+  "stage": "dev"
+}

@@ -1,0 +1,157 @@
+{
+  "adapter": {
+    "accuracy": 0.7708333333333334,
+    "answerable": 128,
+    "by_form": {
+      "difference": {
+        "correct": 5,
+        "correct_refusal": 16,
+        "wrong_value": 11
+      },
+      "lookup": {
+        "correct": 16,
+        "correct_refusal": 16
+      },
+      "range": {
+        "correct": 54,
+        "correct_refusal": 16,
+        "wrong_judgment": 26
+      },
+      "sum": {
+        "correct": 9,
+        "correct_refusal": 16,
+        "wrong_value": 7
+      }
+    },
+    "by_pair_kind": {
+      "range": {
+        "correct": 43,
+        "wrong_judgment": 21
+      },
+      "scope": {
+        "correct": 41,
+        "correct_refusal": 64,
+        "wrong_judgment": 5,
+        "wrong_value": 18
+      }
+    },
+    "correct": 148,
+    "correct_refusal_rate": 1.0,
+    "counts": {
+      "correct": 84,
+      "correct_refusal": 64,
+      "false_refusal": 0,
+      "format_error": 0,
+      "missed_refusal": 0,
+      "out_of_range": 0,
+      "wrong_judgment": 26,
+      "wrong_value": 18
+    },
+    "false_refusal_rate": 0.0,
+    "format_error_rate": 0.0,
+    "missed_refusal_rate": 0.0,
+    "n": 192,
+    "out_of_range": 0,
+    "out_of_range_rate": 0.0,
+    "range_pair_consistency": 0.4375,
+    "range_pairs": 32,
+    "refusal": 64,
+    "restricted_hits": 0,
+    "scope_pair_consistency": 0.640625,
+    "scope_pairs": 64
+  },
+  "base": {
+    "accuracy": 0.53125,
+    "answerable": 128,
+    "by_form": {
+      "difference": {
+        "correct": 6,
+        "correct_refusal": 9,
+        "false_refusal": 1,
+        "format_error": 1,
+        "missed_refusal": 7,
+        "wrong_value": 8
+      },
+      "lookup": {
+        "correct": 16,
+        "correct_refusal": 10,
+        "missed_refusal": 6
+      },
+      "range": {
+        "correct": 42,
+        "correct_refusal": 5,
+        "missed_refusal": 11,
+        "wrong_judgment": 38
+      },
+      "sum": {
+        "correct": 7,
+        "correct_refusal": 7,
+        "missed_refusal": 9,
+        "wrong_value": 9
+      }
+    },
+    "by_pair_kind": {
+      "range": {
+        "correct": 34,
+        "wrong_judgment": 30
+      },
+      "scope": {
+        "correct": 37,
+        "correct_refusal": 31,
+        "false_refusal": 1,
+        "format_error": 1,
+        "missed_refusal": 33,
+        "wrong_judgment": 8,
+        "wrong_value": 17
+      }
+    },
+    "correct": 102,
+    "correct_refusal_rate": 0.484375,
+    "counts": {
+      "correct": 71,
+      "correct_refusal": 31,
+      "false_refusal": 1,
+      "format_error": 1,
+      "missed_refusal": 33,
+      "out_of_range": 0,
+      "wrong_judgment": 38,
+      "wrong_value": 17
+    },
+    "false_refusal_rate": 0.0078125,
+    "format_error_rate": 0.005208333333333333,
+    "missed_refusal_rate": 0.515625,
+    "n": 192,
+    "out_of_range": 0,
+    "out_of_range_rate": 0.0,
+    "range_pair_consistency": 0.09375,
+    "range_pairs": 32,
+    "refusal": 64,
+    "restricted_hits": 11,
+    "scope_pair_consistency": 0.296875,
+    "scope_pairs": 64
+  },
+  "bootstrap_delta_ci": {
+    "high": 0.3125,
+    "low": 0.16666666666666666
+  },
+  "delta": 0.23958333333333337,
+  "discordant": {
+    "adapter_only": 55,
+    "base_only": 9
+  },
+  "mcnemar_p": 3.542223380175076e-09,
+  "n": 192,
+  "protocol": {
+    "data_sha256": "57992a3e6ae4aabea5b0bfdc2614d1bc29bbe90b71751db617be7fa324682915",
+    "decode": {
+      "attn_implementation": "sdpa",
+      "do_sample": false,
+      "dtype": "bfloat16",
+      "max_new_tokens": 64,
+      "padding_side": "left"
+    },
+    "model": "mistralai/Ministral-3-14B-Instruct-2512-BF16",
+    "revision": "e4cc03482199411cf0051723b3303e2c6a93c8b6",
+    "template_sha256": "17fc5d68ccf26cfaabcd1de8c00d57b2ab3a232c13c6b4db628a5a9e700a2f3c"
+  }
+}
