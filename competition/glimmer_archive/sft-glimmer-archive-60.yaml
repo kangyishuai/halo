@@ -1,0 +1,73 @@
+# SFT - Muse Glimmer 30B LoRA on the frozen archive corpus, one B200, 60 optimization steps.
+# 60 steps at batch 1 x gradient accumulation 8 = 480 samples = one pass over the 480 training rows.
+#
+# The base model and revision are pinned. The release is a dense muse_glimmer composite, so it loads whole
+# as MuseGlimmerForConditionalGeneration; text rows never reach the vision tower. The adapter targets the
+# language model's seven projections only. The completion marker is the template's assistant header: Halo
+# reads <|eom|> as a segment closer, so a reasoning (<|start|>assistant to=self) segment and the final
+# (<|start|>assistant to=user) segment train as one turn. train_on_completions_only masks the system and
+# user tokens; the rows keep reasoning in reasoning_content and the answer in content.
+#
+# Launch from the repository root:
+#   PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
+#     python scripts/training/sft.py competition/glimmer_archive/sft-glimmer-archive-60.yaml
+# The wrapper is competition/glimmer_archive/run_b200.sh; it writes to /tmp by default.
+
+# --- Model ---
+model_name_or_path: meta-models/Muse-Glimmer-30B
+model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
+use_liger_kernel: false               # the family's Liger spec fuses only the loss until a GPU row checks the rest
+
+# --- Template and mask ---
+chat_template: jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+force_chat_template: true
+# Every assistant segment opens with this marker; the model writes " to=self" or " to=user" after it.
+assistant_message_template: "<|start|>assistant"
+train_on_completions_only: true
+
+# --- Dataset ---
+dataset: competition/glimmer_archive/data/train.jsonl
+conversation_field: messages
+
+# --- LoRA ---
+use_peft: true
+lora_r: 64
+lora_alpha: 128
+# The language model's seven projections only. A name list also matches the vision tower's q/k/v and each
+# attention's output gate (self_attn.gate_proj); all-linear adapts the tower and the projector too.
+lora_target_modules: '.*language_model\.layers\.\d+\.(self_attn\.(original_attention\.)?(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))'
+lora_dropout: 0.0
+
+# --- Training ---
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8        # 1 x 8 x 1 GPU = an 8-conversation effective batch; 60 x 8 = 480 rows
+max_steps: 60
+num_train_epochs: 1.0
+learning_rate: 1.0e-4
+lr_scheduler_type: cosine
+warmup_steps: 6
+optim: adamw_torch_fused
+bf16: true
+seed: 42
+data_seed: 42
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# --- Sequence length and packing ---
+max_length: 2048                     # the longest archive row is under 1k tokens; 2048 leaves room
+packing: false
+
+# --- Output ---
+output_dir: checkpoints/glimmer-archive-60
+save_strategy: steps
+save_steps: 30
+save_total_limit: 2
+save_only_model: true
+eval_strategy: "no"
+logging_steps: 5
+logging_first_step: true
+report_to: none
+
+# --- Data loading ---
+dataloader_num_workers: 2

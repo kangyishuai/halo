@@ -1,45 +1,29 @@
-# Submission
+# Archive evidence decisions with Muse Glimmer
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+Track `ft-meta`. Team lead @kangyishuai. Model `meta-models/Muse-Glimmer-30B`. Public submission branch `codex/halo-ft-glimmer-archive`.
 
-## Track
+We used Halo to train a 60-step LoRA to read fictional archive dispatches, cite the records that directly support its answer, and decline when the records are incomplete or conflicting. The two-line response lets an application check citations and answers mechanically. The 480 training, 96 development and 192 test examples are synthetic, with separate archive families per split.
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
+On one B200, the base scored **29/192** and the fixed LoRA scored **192/192** on each of three frozen test runs. We used the same template, low reasoning, batch size 8 and a 256-token output cap, with evaluation seeds 42, 43 and 44. The training seed was 42.
 
-## What changed and why
+The base hit the output cap on 108 examples in the original run. On the separate 512-token development comparison, both arms completed all 96 examples. Exact-format scores were 27→93. Correct answer and citation scores with relaxed formatting were 90→93. On 25 ordinary instruction examples run on A800, strict scores went from 23→19, including six regressions among the 23 examples both arms completed. The adapter is intended for the archive task.
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+## Reproduce
 
-## Result
+Run `bash competition/glimmer_archive/run_pipeline.sh` in the pinned Halo Blackwell image on one B200. It reconstructs and verifies the data outside the repository, trains once, and evaluates the base and adapter under the same settings for each seed. `eval_entry.sh` scores a single arm. Download the adapter at the revision listed in `submission.yaml` and pass its local snapshot directory as `--adapter` for the adapted model. A clean checkout produced a new checkpoint with the same three paired scores. The published adapter is the original measured checkpoint. Training-seed variance remains unmeasured.
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
-
-## How to reproduce
-
-```bash
-# the one command from run.command in submission.yaml
-```
-
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+[Adapter](https://huggingface.co/kang0110/halo-ft-glimmer-archive) · [Synthetic train, development and test data](https://huggingface.co/datasets/kang0110/halo-ft-glimmer-archive/tree/15baef6178aa1a85dbdf39dce304a751fe1dd61b) · [Public writeup](https://huggingface.co/spaces/kang0110/halo-ft-glimmer-archive).
 
 ## What it builds on
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
+Meta supplied the fixed base model. Halo provides the training runtime and the pinned template. The archive corpus and verification code were written for this entry.
 
-## Limits
+## Platforms used
 
-<!-- Where it does not help, what it costs, what you did not test. -->
+Modal provided the B200 for the recorded paired development and frozen evaluations. TAI provided one A800 for the ordinary instruction diagnostic. ModelScope supplied the public base weights after digest verification.
+
+Baseten hosted 28 Spark requests to examine whether output budgets affected archive-style answers. On eight matched prompts, completion went from 6/8 to 8/8 and jointly correct answers and citations from 6/8 to 7/8. Both screens used $0.09 in credits. The companion [offline replay](baseten_replay/README.md) uses this project's Halo scorer on the saved responses and separates truncation from a false refusal. The Baseten runs do not measure the Glimmer adapter.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by @kangyishuai, 2026-12-02.

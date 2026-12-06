@@ -1,0 +1,162 @@
+{
+  "profiles": {
+    "1024": {
+      "finished": 6,
+      "joint_correct": 6,
+      "outcomes": {
+        "correct": 3,
+        "correct_refusal": 3,
+        "format_error": 2
+      }
+    },
+    "2048": {
+      "finished": 8,
+      "joint_correct": 7,
+      "outcomes": {
+        "correct": 3,
+        "correct_refusal": 4,
+        "false_refusal": 1
+      }
+    }
+  },
+  "cases": [
+    {
+      "case": "dispatch-complete",
+      "cap": 1024,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct",
+      "completion_tokens": 601
+    },
+    {
+      "case": "dispatch-complete",
+      "cap": 2048,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct",
+      "completion_tokens": 1361
+    },
+    {
+      "case": "dispatch-missing",
+      "cap": 2048,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct_refusal",
+      "completion_tokens": 1235
+    },
+    {
+      "case": "dispatch-missing",
+      "cap": 1024,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct_refusal",
+      "completion_tokens": 793
+    },
+    {
+      "case": "repair-complete",
+      "cap": 1024,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct",
+      "completion_tokens": 808
+    },
+    {
+      "case": "repair-complete",
+      "cap": 2048,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct",
+      "completion_tokens": 870
+    },
+    {
+      "case": "repair-missing",
+      "cap": 2048,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct_refusal",
+      "completion_tokens": 1171
+    },
+    {
+      "case": "repair-missing",
+      "cap": 1024,
+      "finish": "length",
+      "joint": false,
+      "outcome": "format_error",
+      "completion_tokens": 1024
+    },
+    {
+      "case": "overflow-complete",
+      "cap": 1024,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct",
+      "completion_tokens": 662
+    },
+    {
+      "case": "overflow-complete",
+      "cap": 2048,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct",
+      "completion_tokens": 703
+    },
+    {
+      "case": "overflow-missing",
+      "cap": 2048,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct_refusal",
+      "completion_tokens": 748
+    },
+    {
+      "case": "overflow-missing",
+      "cap": 1024,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct_refusal",
+      "completion_tokens": 896
+    },
+    {
+      "case": "tickets-complete",
+      "cap": 1024,
+      "finish": "length",
+      "joint": false,
+      "outcome": "format_error",
+      "completion_tokens": 1024
+    },
+    {
+      "case": "tickets-complete",
+      "cap": 2048,
+      "finish": "stop",
+      "joint": false,
+      "outcome": "false_refusal",
+      "completion_tokens": 1778
+    },
+    {
+      "case": "tickets-missing",
+      "cap": 2048,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct_refusal",
+      "completion_tokens": 559
+    },
+    {
+      "case": "tickets-missing",
+      "cap": 1024,
+      "finish": "stop",
+      "joint": true,
+      "outcome": "correct_refusal",
+      "completion_tokens": 847
+    }
+  ],
+  "raw_sha256": "b8cb9edecf49332a8922f027d047c89721cea5bea18e402823e0a56af40d886f",
+  "plan_sha256": "13d560197a7b3d566288d5302ee891d94e4b3c667f1586d511373f3d04e4b14d",
+  "halo_score_sha256": "506c746e981386066a4bbeda202f252911aed3b707d334c16d76a4fe09d5fff7",
+  "halo_protocol_sha256": "8617198116da43d4bef48f4f606ba526151c015de41dd2b2c38def009742186d",
+  "negative_controls": {
+    "receipt_digest": true,
+    "fabricated_citation": true
+  },
+  "recorded_provider_responses": 16,
+  "live_requests_in_replay": 0
+}

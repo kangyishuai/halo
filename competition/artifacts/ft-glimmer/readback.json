@@ -1,0 +1,43 @@
+{
+  "hardware": "NVIDIA B200",
+  "data_sha256": "48b9d81d36b2abdc6ed0bcfbef0a8ee8a76954f065af6845fe99dac883944d72",
+  "rows_per_arm": 192,
+  "paired_runs": [
+    {
+      "seed": 42,
+      "base": 29,
+      "adapter": 192,
+      "prediction_sha256": {
+        "base": "d4642a8ee89d682cbd063d8330ba2206b33affdcd7f69865e92f589277d43f55",
+        "adapter": "a48d6bdae4952a1dc6d31e99f33798bcd53dd88dd7caf6fbbc9c36f32d3f998d"
+      },
+      "comparison_sha256": "01b54725f0ccb894c711c62a40d73f3bb6b0458e05607fb9ece86a655c40dc92"
+    },
+    {
+      "seed": 43,
+      "base": 29,
+      "adapter": 192,
+      "prediction_sha256": {
+        "base": "d4642a8ee89d682cbd063d8330ba2206b33affdcd7f69865e92f589277d43f55",
+        "adapter": "a48d6bdae4952a1dc6d31e99f33798bcd53dd88dd7caf6fbbc9c36f32d3f998d"
+      },
+      "comparison_sha256": "01b54725f0ccb894c711c62a40d73f3bb6b0458e05607fb9ece86a655c40dc92"
+    },
+    {
+      "seed": 44,
+      "base": 29,
+      "adapter": 192,
+      "prediction_sha256": {
+        "base": "d4642a8ee89d682cbd063d8330ba2206b33affdcd7f69865e92f589277d43f55",
+        "adapter": "a48d6bdae4952a1dc6d31e99f33798bcd53dd88dd7caf6fbbc9c36f32d3f998d"
+      },
+      "comparison_sha256": "01b54725f0ccb894c711c62a40d73f3bb6b0458e05607fb9ece86a655c40dc92"
+    }
+  ],
+  "median_correct": {
+    "base": 29,
+    "adapter": 192
+  },
+  "fixed_checkpoint": true,
+  "greedy_decode": true
+}
