@@ -1,45 +1,40 @@
-# Submission
+# Nemotron evidence-aware table answers
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
+- Track: ft-nemotron
+- Model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+- Team lead: @kangyishuai
+- Planned public branch: `codex/halo-ft-nemotron-evidence`
+- Partner platform: Modal for training. Hugging Face Jobs for evaluation.
 
-## Track
+## What changed
 
-- Track: <!-- for example opt-gemma or ft-gpt-oss -->
-- Model: <!-- its Hub ID, for example openai/gpt-oss-20b: the same value as extra.model in submission.yaml -->
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
-- Team lead: <!-- @github-handle -->
-- Branch of the public fork that holds the final code: <!-- for example work -->
-
-## What changed and why
-
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+One 60-step LoRA run used paired synthetic table questions to teach the model
+to answer when the selected records support the answer and refuse when they do
+not. Training seed and data seed were both 20261210, verified against the
+original H200 recipe. The raw test checks the answer and its evidence jointly.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+Three H200 greedy evaluation runs on the same held-out 192 rows gave identical
+predictions on both arms. Jointly correct outputs rose from **66/192** to
+**159/192**, including **3/96** to **93/96** correct refusals when evidence was
+insufficient. False refusals on answerable rows were 0/96 and 1/96. Each seed
+passed 39 verification checks. See [receipt summary](results/ft-nemotron/h200-evidence.json).
 
-## How to reproduce
+The [Treasury transfer sample](results/ft-nemotron/treasury-transfer.md)
+also checks whether the answer and refusal behavior transfers to real public reports.
 
-```bash
-# the one command from run.command in submission.yaml
-```
+## Reproduce and limits
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
-
-## What it builds on
-
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
-
-## Limits
-
-<!-- Where it does not help, what it costs, what you did not test. -->
+Use `bash competition/evidence_qa/reproduce.sh train` to regenerate the fixed
+training split and run the original recipe. On the public Halo image use
+`bash competition/evidence_qa/reproduce.sh score` with `SEED` and `OUT` set for
+each registered run. An unset adapter selects the base model. Set `ADAPTER`
+to the saved local adapter, or set `ADAPTER_REPO` and `ADAPTER_REVISION` for
+the pinned public artifact. [Replay details](evidence_qa/RUNBOOK.md).
+Public artifact links are pending. The benchmark covers a synthetic task.
+The three evaluation seeds use the same checkpoint.
 
 ## Acknowledgment
 
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
-
-- Rules read and accepted by: <!-- @github-handle, YYYY-MM-DD -->
+- Rules read and accepted by: @kangyishuai, 2026-12-02

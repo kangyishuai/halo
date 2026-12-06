@@ -1,0 +1,47 @@
+{
+  "actual_adapter_sha256": "f8d765e6b969c5e49c27d08dcc9e0df4b8fbfadd9ae02534c271efe660cad309",
+  "actual_training_recipe_sha256": "6cc18d4d475b8b07dc06595c86296050d2395250613dac688f4165281ccab392",
+  "data_seed": 20261210,
+  "decode": "greedy, BF16, SDPA, thinking disabled",
+  "evaluation_note": "Same trained adapter. Each greedy evaluation reproduces the same outputs.",
+  "evaluation_seeds": [
+    20261210,
+    20261211,
+    20261212
+  ],
+  "hardware": "NVIDIA H200",
+  "metrics": {
+    "adapter": {
+      "answerable_joint_correct": 66,
+      "false_refusals": 1,
+      "insufficient_joint_correct": 93,
+      "joint_exact": 0.828125,
+      "total_correct": 159
+    },
+    "base": {
+      "answerable_joint_correct": 63,
+      "false_refusals": 0,
+      "insufficient_joint_correct": 3,
+      "joint_exact": 0.34375,
+      "total_correct": 66
+    }
+  },
+  "pairs": 96,
+  "proof": {
+    "additional_h200_archive_sha256": "a3fb2fbc8d4ee1071979f2d608928b3626a95de0671f6a47907b60e807fb9593",
+    "additional_independent_receipt_sha256": "72631aee4936fd210c0407cc9819192b516ebc07844a00f8059cc0b8818bd613",
+    "archive_sha256": "e74aaee31067e179c61146a11d5ea8096ab62498f6793825524989394d5732bc",
+    "checks_passed": 39,
+    "checks_total": 39,
+    "independent_checks_per_seed": 39,
+    "independent_receipt_sha256": "6f625151f5886f395e1d17faccf9e4d4f4015fca8b0bf54cf8d784b79072c3cc",
+    "prediction_sha256": {
+      "adapter": "5d94cb263a5d1b8ca51f38cf799b9bfd1287447aea64fe06073faf51d17bd59f",
+      "base": "4c27909c81179fda758c758e0b21d1dd84818200a34573792222d8676774baec"
+    }
+  },
+  "repeats_per_arm": 3,
+  "rows": 192,
+  "same_prompts": true,
+  "training_seed": 20261210
+}

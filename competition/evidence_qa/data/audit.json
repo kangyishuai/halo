@@ -1,0 +1,221 @@
+{
+  "checks": [
+    {
+      "detail": {
+        "rows": 768,
+        "unique": 768
+      },
+      "name": "unique_row_ids",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "labels_recompute",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "assistant_targets",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "prompt_records",
+      "ok": true
+    },
+    {
+      "detail": {
+        "ledger": [
+          "train"
+        ],
+        "manifest": [
+          "train"
+        ],
+        "pairwise": [
+          "test"
+        ],
+        "roster": [
+          "dev"
+        ],
+        "sections": [
+          "dev"
+        ],
+        "signal": [
+          "test"
+        ]
+      },
+      "name": "family_split_isolation",
+      "ok": true
+    },
+    {
+      "detail": {
+        "G": [
+          "test"
+        ],
+        "L": [
+          "train"
+        ],
+        "M": [
+          "train"
+        ],
+        "P": [
+          "test"
+        ],
+        "R": [
+          "dev"
+        ],
+        "S": [
+          "dev"
+        ]
+      },
+      "name": "prefix_split_isolation",
+      "ok": true
+    },
+    {
+      "detail": [
+        "ledger",
+        "manifest"
+      ],
+      "name": "train_families",
+      "ok": true
+    },
+    {
+      "detail": [
+        "roster",
+        "sections"
+      ],
+      "name": "dev_families",
+      "ok": true
+    },
+    {
+      "detail": [
+        "pairwise",
+        "signal"
+      ],
+      "name": "test_families",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "cross_split_duplicates",
+      "ok": true
+    },
+    {
+      "detail": "ASCII, no links, no addresses",
+      "name": "benign_synthetic_text",
+      "ok": true
+    },
+    {
+      "detail": {
+        "dev": {
+          "answerable": 48,
+          "answerable_rate": 0.5,
+          "rows": 96
+        },
+        "test": {
+          "answerable": 96,
+          "answerable_rate": 0.5,
+          "rows": 192
+        },
+        "train": {
+          "answerable": 240,
+          "answerable_rate": 0.5,
+          "rows": 480
+        }
+      },
+      "name": "label_balance",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "distractors_present",
+      "ok": true
+    },
+    {
+      "detail": {
+        "counts": {
+          "0": 186,
+          "1": 150,
+          "2": 48
+        },
+        "max_share": 0.484
+      },
+      "name": "required_position_balance",
+      "ok": true
+    },
+    {
+      "detail": {
+        "1": 118,
+        "2": 266
+      },
+      "name": "citation_size_distribution",
+      "ok": true
+    },
+    {
+      "detail": [],
+      "name": "counterfactual_pairs",
+      "ok": true
+    },
+    {
+      "detail": 384,
+      "name": "pair_sizes",
+      "ok": true
+    }
+  ],
+  "errors": [],
+  "ok": true,
+  "stats": {
+    "by_family": {
+      "ledger": 240,
+      "manifest": 240,
+      "pairwise": 96,
+      "roster": 48,
+      "sections": 48,
+      "signal": 96
+    },
+    "by_operation": {
+      "difference": 256,
+      "lookup": 256,
+      "sum": 256
+    },
+    "by_pair_kind": {
+      "conflict_shift": 116,
+      "restore": 228,
+      "sufficiency": 308,
+      "value_shift": 116
+    },
+    "by_status": {
+      "answer": 384,
+      "insufficient": 384
+    },
+    "citation_sizes": {
+      "1": 118,
+      "2": 266
+    },
+    "mean_citation_guess_probability": 0.2977430555555555,
+    "pairs": 384,
+    "required_position_counts": {
+      "0": 186,
+      "1": 150,
+      "2": 48
+    },
+    "rows": 768,
+    "splits": {
+      "dev": {
+        "answerable": 48,
+        "answerable_rate": 0.5,
+        "rows": 96
+      },
+      "test": {
+        "answerable": 96,
+        "answerable_rate": 0.5,
+        "rows": 192
+      },
+      "train": {
+        "answerable": 240,
+        "answerable_rate": 0.5,
+        "rows": 480
+      }
+    }
+  }
+}

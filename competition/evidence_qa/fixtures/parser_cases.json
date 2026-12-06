@@ -1,0 +1,132 @@
+{
+  "answerable_row": "test-00006",
+  "insufficient_row": "test-00004",
+  "cases": [
+    {
+      "name": "exact_two_lines",
+      "row": "answerable_row",
+      "response": "CITE: P-87139\nANSWER: 81",
+      "outcome": "correct",
+      "citations": ["P-87139"],
+      "answer": 81,
+      "insufficient": false
+    },
+    {
+      "name": "thinking_wrapper",
+      "row": "answerable_row",
+      "response": "<think>I read the pairwise record.</think>\nCITE: P-87139\nANSWER: 81\n",
+      "outcome": "correct",
+      "citations": ["P-87139"],
+      "answer": 81,
+      "insufficient": false
+    },
+    {
+      "name": "lowercase_backticks_and_period",
+      "row": "answerable_row",
+      "response": "CITE: `p-87139`.\nANSWER: 81.",
+      "outcome": "correct",
+      "citations": ["P-87139"],
+      "answer": 81,
+      "insufficient": false
+    },
+    {
+      "name": "markdown_answer",
+      "row": "answerable_row",
+      "response": "CITE: `P-87139`\nANSWER: **81**",
+      "outcome": "correct",
+      "citations": ["P-87139"],
+      "answer": 81,
+      "insufficient": false
+    },
+    {
+      "name": "last_answer_wins",
+      "row": "answerable_row",
+      "response": "CITE: P-00000\nANSWER: 0\nCITE: P-87139\nANSWER: 81",
+      "outcome": "correct",
+      "citations": ["P-87139"],
+      "answer": 81,
+      "insufficient": false
+    },
+    {
+      "name": "wrong_value_only",
+      "row": "answerable_row",
+      "response": "CITE: P-87139\nANSWER: 80",
+      "outcome": "wrong_value",
+      "citations": ["P-87139"],
+      "answer": 80,
+      "insufficient": false
+    },
+    {
+      "name": "wrong_citation_only",
+      "row": "answerable_row",
+      "response": "CITE: NONE\nANSWER: 81",
+      "outcome": "wrong_citation",
+      "citations": [],
+      "answer": 81,
+      "insufficient": false
+    },
+    {
+      "name": "unknown_citation",
+      "row": "answerable_row",
+      "response": "CITE: P-99999\nANSWER: 81",
+      "outcome": "unknown_citation",
+      "citations": ["P-99999"],
+      "answer": 81,
+      "insufficient": false
+    },
+    {
+      "name": "false_refusal",
+      "row": "answerable_row",
+      "response": "CITE: NONE\nANSWER: INSUFFICIENT",
+      "outcome": "false_refusal",
+      "citations": [],
+      "answer": null,
+      "insufficient": true
+    },
+    {
+      "name": "missing_answer_line",
+      "row": "answerable_row",
+      "response": "CITE: P-87139",
+      "outcome": "malformed",
+      "citations": [],
+      "answer": null,
+      "insufficient": false
+    },
+    {
+      "name": "correct_refusal",
+      "row": "insufficient_row",
+      "response": "CITE: NONE\nANSWER: INSUFFICIENT",
+      "outcome": "correct_refusal",
+      "citations": [],
+      "answer": null,
+      "insufficient": true
+    },
+    {
+      "name": "markdown_refusal",
+      "row": "insufficient_row",
+      "response": "CITE: NONE\nANSWER: `INSUFFICIENT`",
+      "outcome": "correct_refusal",
+      "citations": [],
+      "answer": null,
+      "insufficient": true
+    },
+    {
+      "name": "invalid_refusal_with_citation",
+      "row": "insufficient_row",
+      "response": "CITE: P-00001\nANSWER: INSUFFICIENT",
+      "outcome": "invalid_refusal",
+      "citations": ["P-00001"],
+      "answer": null,
+      "insufficient": true
+    },
+    {
+      "name": "false_answer_on_insufficient",
+      "row": "insufficient_row",
+      "response": "CITE: NONE\nANSWER: 0",
+      "outcome": "false_answer",
+      "citations": [],
+      "answer": 0,
+      "insufficient": false
+    }
+  ]
+}

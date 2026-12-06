@@ -1,0 +1,109 @@
+{
+  "answer_contract": {
+    "citations": "CITE: <comma-separated record ids, or NONE>",
+    "citations_are_sets": true,
+    "insufficient_requires": "CITE: NONE",
+    "value": "ANSWER: <integer, or INSUFFICIENT>"
+  },
+  "audit": {
+    "ok": true,
+    "sha256": "5ae8e66f3d4c8221f216154e02a5ca646d24724d47e4f4bf94549a622b575cc9"
+  },
+  "auditor": "competition/evidence_qa/audit.py",
+  "baselines": {
+    "sha256": "3cf490c4db3192213c73eebee2404e93723693b208317c7889a7ca1dfb963fcc"
+  },
+  "families": {
+    "dev": [
+      "roster",
+      "sections"
+    ],
+    "test": [
+      "signal",
+      "pairwise"
+    ],
+    "train": [
+      "ledger",
+      "manifest"
+    ]
+  },
+  "generator": "competition/evidence_qa/generate.py",
+  "isolation": {
+    "families": {
+      "ledger": "train",
+      "manifest": "train",
+      "pairwise": "test",
+      "roster": "dev",
+      "sections": "dev",
+      "signal": "test"
+    },
+    "record_id_prefixes": {
+      "ledger": "L",
+      "manifest": "M",
+      "pairwise": "P",
+      "roster": "R",
+      "sections": "S",
+      "signal": "G"
+    },
+    "rule": "each record-structure family appears in exactly one split"
+  },
+  "license": "Apache-2.0",
+  "name": "halo-evidence-qa",
+  "personal_data": false,
+  "python": "3.12",
+  "schema_version": 1,
+  "scorer": "competition/evidence_qa/score.py",
+  "seed": 20261210,
+  "sft": {
+    "assistant_message_template": "<|im_start|>assistant\n",
+    "conversation_field": "messages",
+    "dev_file": "dev.jsonl",
+    "format": "Halo SFT chat JSONL",
+    "note": "fit train.jsonl only; dev selects checkpoints and test is scored once",
+    "test_file": "test.jsonl",
+    "train_file": "train.jsonl",
+    "train_on_completions_only": true
+  },
+  "split_seeds": {
+    "dev": 20261211,
+    "test": 20261212,
+    "train": 20261210
+  },
+  "splits": {
+    "dev": {
+      "answerable": 48,
+      "families": [
+        "roster",
+        "sections"
+      ],
+      "insufficient": 48,
+      "pairs": 48,
+      "rows": 96,
+      "sha256": "a9f73c1e698b9a7f6af57bce674d76422dd6484242c2bd6b9702c6f8c565b4fb"
+    },
+    "test": {
+      "answerable": 96,
+      "families": [
+        "pairwise",
+        "signal"
+      ],
+      "insufficient": 96,
+      "pairs": 96,
+      "rows": 192,
+      "sha256": "ca20a0dd7a0475e7361eb5281a974f50ddd9845e3a905b30bad1989eee7e9a97"
+    },
+    "train": {
+      "answerable": 240,
+      "families": [
+        "ledger",
+        "manifest"
+      ],
+      "insufficient": 240,
+      "pairs": 240,
+      "rows": 480,
+      "sha256": "43724df2e6b3ea0c466a3a0c22b1376794f059635f8556bd39546f8437f9ca09"
+    }
+  },
+  "synthetic": true,
+  "version": "1.0.0"
+}

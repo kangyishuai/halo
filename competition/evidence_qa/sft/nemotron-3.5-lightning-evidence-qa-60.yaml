@@ -1,0 +1,79 @@
+# NVIDIA Nemotron 3.5 Lightning (nemotron_h, 31.6B parameters, 29.4B of them routed experts, text only) on one H200.
+# A 60-optimizer-step LoRA SFT on the synthetic evidence-QA train split. This is the recipe the base/adapter
+# evaluation in ../evaluate.py expects. The two-step H200 smoke run proved this model, these adapter targets and the
+# adapter save path on one card; 60 steps is the run this recipe wires, not a result measured in this checkout.
+#
+# Launch from the repository root:
+#   python scripts/training/sft.py competition/evidence_qa/sft/nemotron-3.5-lightning-evidence-qa-60.yaml \
+#     --output_dir=/mnt/<scratch>/nemotron-evidence-qa-60
+#
+# Evidence: agent-docs/models/nemotron-h.md#lightning, human-docs/cookbooks/halo-nemotron-3.5-super-cookbook.md.
+
+# --- Model ---
+model_name_or_path: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
+model_revision: a9904d24bcc1d289a1950fa9d2b978c47cf903b9
+
+# --- Dataset ---
+# The generator writes this split; only train.jsonl fits. dev.jsonl is held out for checkpoint selection and
+# test.jsonl is scored once. This pilot saves one checkpoint (step 60) and evaluates that.
+dataset: competition/evidence_qa/data/train.jsonl
+conversation_field: messages
+train_on_completions_only: true
+assistant_message_template: "<|im_start|>assistant\n"
+
+# --- Parallelism and precision ---
+# One H200 holds the 63 GB bf16 release plus LoRA state and 2,048-token activations under checkpointing.
+expert_parallel_size: 1
+moe_balancing: none                  # keeps the router bias buffer frozen, so only adapter tensors train
+use_liger_kernel: false              # matches the H200 smoke path; the loss is not the artifact this pilot measures
+
+# --- LoRA ---
+# Attention and Mamba projections only. Expert adapters stay out: the evaluation loads this adapter through the
+# PEFT path, which does not fold grouped expert adapters, and a frozen router keeps the base arm and the adapter arm
+# comparable on the same base weights.
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_target_modules:
+  - q_proj
+  - k_proj
+  - v_proj
+  - o_proj
+  - in_proj
+  - out_proj
+
+# --- Sequence and batch ---
+packing: false                       # one prompt per row; no document-crossing question in this pilot
+max_length: 2048                     # the corpus prompt plus two answer lines; evaluate.py refuses a longer row
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 4       # 60 optimizer steps see 240 of the 480 train rows
+gradient_checkpointing: true
+gradient_checkpointing_kwargs:
+  use_reentrant: false
+
+# --- Optimizer and schedule ---
+learning_rate: 1.0e-4                # the generic LoRA SFT start in agent-docs/optimization/peft.md
+lr_scheduler_type: cosine
+warmup_steps: 6
+max_steps: 60
+
+# --- Checkpointing, evaluation and logging ---
+save_strategy: steps
+save_steps: 60
+save_total_limit: 1
+save_only_model: true                # a PEFT run writes its adapter here
+eval_strategy: "no"
+logging_steps: 1
+logging_first_step: true
+report_to: none
+remove_unused_columns: false
+dataloader_num_workers: 2
+
+# --- Tokens and chat template ---
+# The tokenizer pads with its eos; <unk> is the pad id the release's config records, so an export keeps it.
+pad_token: "<unk>"
+seed: 20261210
+data_seed: 20261210
+
+# A placeholder: override it to a verified scratch volume on the H200 host.
+output_dir: /tmp/halo-nemotron-evidence-qa-60

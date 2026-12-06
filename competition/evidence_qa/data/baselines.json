@@ -1,0 +1,126 @@
+{
+  "checks": {
+    "all_ids_never_joins": true,
+    "constant_refusal_has_no_skill": true,
+    "constant_refusal_is_invalid": true,
+    "constant_refusal_never_answers": true,
+    "first_id_never_joins": true,
+    "oracle_scores_one": true
+  },
+  "note": "oracle must reach 1.0; constant refusal and id guessing must score near zero on answerable rows",
+  "pass": true,
+  "scores": {
+    "always_insufficient": {
+      "answer_value_accuracy": 0.0,
+      "answerability_mcc": 0.0,
+      "answerable_joint_exact": 0.0,
+      "balanced_joint": 0.5,
+      "citation_precision": null,
+      "citation_recall": null,
+      "citation_set_exact": 0.0,
+      "degenerate_constant": true,
+      "false_answer_rate": 0.0,
+      "false_refusal_rate": 1.0,
+      "insufficient_joint_exact": 1.0,
+      "joint_exact": 0.5,
+      "n": 192,
+      "outcomes": {
+        "correct_refusal": 96,
+        "false_refusal": 96
+      },
+      "predicted_refusal_rate": 1.0,
+      "refusal_recall": 1.0,
+      "valid": false
+    },
+    "cite_all": {
+      "answer_value_accuracy": 0.0,
+      "answerability_mcc": 0.0,
+      "answerable_joint_exact": 0.0,
+      "balanced_joint": 0.0,
+      "citation_precision": 0.5211726384364821,
+      "citation_recall": 1.0,
+      "citation_set_exact": 0.0,
+      "degenerate_constant": true,
+      "false_answer_rate": 1.0,
+      "false_refusal_rate": 0.0,
+      "insufficient_joint_exact": 0.0,
+      "joint_exact": 0.0,
+      "n": 192,
+      "outcomes": {
+        "false_answer": 96,
+        "wrong_citation": 96
+      },
+      "predicted_refusal_rate": 0.0,
+      "refusal_recall": 0.0,
+      "valid": false
+    },
+    "cite_first": {
+      "answer_value_accuracy": 0.0,
+      "answerability_mcc": 0.0,
+      "answerable_joint_exact": 0.0,
+      "balanced_joint": 0.0,
+      "citation_precision": 0.4479166666666667,
+      "citation_recall": 0.26875,
+      "citation_set_exact": 0.11458333333333333,
+      "degenerate_constant": true,
+      "false_answer_rate": 1.0,
+      "false_refusal_rate": 0.0,
+      "insufficient_joint_exact": 0.0,
+      "joint_exact": 0.0,
+      "n": 192,
+      "outcomes": {
+        "false_answer": 96,
+        "wrong_citation": 85,
+        "wrong_value": 11
+      },
+      "predicted_refusal_rate": 0.0,
+      "refusal_recall": 0.0,
+      "valid": false
+    },
+    "constant_number": {
+      "answer_value_accuracy": 0.010416666666666666,
+      "answerability_mcc": 0.0,
+      "answerable_joint_exact": 0.0,
+      "balanced_joint": 0.0,
+      "citation_precision": 0.4479166666666667,
+      "citation_recall": 0.26875,
+      "citation_set_exact": 0.11458333333333333,
+      "degenerate_constant": true,
+      "false_answer_rate": 1.0,
+      "false_refusal_rate": 0.0,
+      "insufficient_joint_exact": 0.0,
+      "joint_exact": 0.0,
+      "n": 192,
+      "outcomes": {
+        "false_answer": 96,
+        "wrong_citation": 85,
+        "wrong_value": 11
+      },
+      "predicted_refusal_rate": 0.0,
+      "refusal_recall": 0.0,
+      "valid": false
+    },
+    "oracle": {
+      "answer_value_accuracy": 1.0,
+      "answerability_mcc": 1.0,
+      "answerable_joint_exact": 1.0,
+      "balanced_joint": 1.0,
+      "citation_precision": 1.0,
+      "citation_recall": 1.0,
+      "citation_set_exact": 1.0,
+      "degenerate_constant": false,
+      "false_answer_rate": 0.0,
+      "false_refusal_rate": 0.0,
+      "insufficient_joint_exact": 1.0,
+      "joint_exact": 1.0,
+      "n": 192,
+      "outcomes": {
+        "correct": 96,
+        "correct_refusal": 96
+      },
+      "predicted_refusal_rate": 0.5,
+      "refusal_recall": 1.0,
+      "valid": true
+    }
+  }
+}
