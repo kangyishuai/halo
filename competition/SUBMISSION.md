@@ -18,6 +18,7 @@ Training and test share no table scene or nonempty table. Qwen and GPT-OSS share
 
 - **Firecrawl** fetched public field definitions for synthetic Census and electricity tasks. Adding the Census dictionary increased correct outputs from 3 to 10 out of 12 with the same model. Census JSON supplied the same definitions and gave identical prompts. The gain measures the field dictionary. The replay bundle recomputes the paired result offline.
 - **OpenRouter** hosted two auxiliary judge rounds of 48 requests each, using fictional outputs. On 47 comparable items, agreement on the detailed labels rose from 22 to 28. Agreement on pass or fail fell from 47 to 45. Rules therefore remain the primary scorer. The two rounds used $0.06522 in provider credits.
+- **White Circle** supplied saved tool-trace rewards for a separate paired experiment from the primary R2 checkpoint. The assisted arm reduced reads from nine to six on 12 new fictional cases and retained all six necessary reads. Both arms answered nine questions correctly. The main scope benchmark uses the original R2 adapter.
 - **Modal** hosted the fixed-checkpoint H100 replay. Its measured billing increase was $0.34.
 
 ## Reproduce

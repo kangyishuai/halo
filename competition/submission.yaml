@@ -2,7 +2,7 @@ schema: 1
 
 track: "ft-hf"
 
-partner_tracks: ["firecrawl", "openrouter"]
+partner_tracks: ["firecrawl", "openrouter", "white-circle"]
 
 title: "Scope-conditioned table QA: a counterfactual-refusal LoRA for Qwen3-4B"
 
@@ -70,6 +70,10 @@ partner:
     Firecrawl supplied an extraction route for public Census and EIA documents.
     OpenRouter ran two 48-request audit rounds on fictional model outputs, with total provider usage
     $0.0652200. Deterministic rules provide the main score. Modal hosted the H100 replay for $0.34.
+    White Circle scored 96 synthetic tool events using $0.24 of contest credits. These verdicts changed
+    five reward groups in a separate matched experiment starting from the primary R2 checkpoint.
+    On 12 new cases the White Circle-assisted decision adapter read records six times versus nine
+    times for the rule-reward adapter. Both retained all six necessary reads and scored 9/12.
   url: ""
   video: ""
 
