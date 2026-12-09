@@ -1,0 +1,82 @@
+[
+  {
+    "id": "control/stock",
+    "messages": [
+      {
+        "role": "user",
+        "content": "A bin starts with 17 units. Three batches of 6 units arrive and 9 units leave. Write just the final integer."
+      }
+    ],
+    "expected": "26"
+  },
+  {
+    "id": "control/sorting",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Sort mango, fig, apple, pear in ascending English alphabetical order. Output only the words joined by commas, no spaces."
+      }
+    ],
+    "expected": "apple,fig,mango,pear"
+  },
+  {
+    "id": "control/measurement",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Convert 1.25 hours to minutes. Reply with the integer only."
+      }
+    ],
+    "expected": "75"
+  },
+  {
+    "id": "control/sequence",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Select the third value from the left in this list: violet, blue, cyan, gray. Output just that word."
+      }
+    ],
+    "expected": "cyan"
+  },
+  {
+    "id": "control/edit",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Replace only the middle word in \"red quiet river\" with \"fast\". Return just the edited phrase."
+      }
+    ],
+    "expected": "red fast river"
+  },
+  {
+    "id": "control/condition",
+    "messages": [
+      {
+        "role": "user",
+        "content": "The dock opens only when both flags are true. Flag A is true and flag B is false. Reply only OPEN or CLOSED."
+      }
+    ],
+    "expected": "CLOSED"
+  },
+  {
+    "id": "control/date",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Give the day after 2026-11-30 as YYYY-MM-DD. Return only the date."
+      }
+    ],
+    "expected": "2026-12-01"
+  },
+  {
+    "id": "control/range",
+    "messages": [
+      {
+        "role": "user",
+        "content": "From 3, 5, 6, 9, 11 return the values greater than 5 and at most 9 as one comma-separated line without spaces."
+      }
+    ],
+    "expected": "6,9"
+  }
+]

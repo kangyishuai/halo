@@ -1,0 +1,155 @@
+{
+  "taken_on": "NVIDIA H200",
+  "seeds": {
+    "42": {
+      "groups": {
+        "complete": {
+          "base": {
+            "count": 10,
+            "verdict_correct": 10,
+            "strict": 10
+          },
+          "candidate": {
+            "count": 10,
+            "verdict_correct": 10,
+            "strict": 10
+          }
+        },
+        "absent": {
+          "base": {
+            "count": 10,
+            "verdict_correct": 4,
+            "strict": 4
+          },
+          "candidate": {
+            "count": 10,
+            "verdict_correct": 9,
+            "strict": 9
+          }
+        }
+      },
+      "scope_gains": [
+        "G01-absent",
+        "G02-absent",
+        "G04-absent",
+        "G05-absent",
+        "G08-absent"
+      ],
+      "general": {
+        "base": 7,
+        "candidate": 7
+      },
+      "general_errors": {
+        "base": [
+          "control/stock"
+        ],
+        "candidate": [
+          "control/stock"
+        ]
+      }
+    },
+    "43": {
+      "groups": {
+        "complete": {
+          "base": {
+            "count": 10,
+            "verdict_correct": 10,
+            "strict": 10
+          },
+          "candidate": {
+            "count": 10,
+            "verdict_correct": 10,
+            "strict": 10
+          }
+        },
+        "absent": {
+          "base": {
+            "count": 10,
+            "verdict_correct": 4,
+            "strict": 4
+          },
+          "candidate": {
+            "count": 10,
+            "verdict_correct": 9,
+            "strict": 9
+          }
+        }
+      },
+      "scope_gains": [
+        "G01-absent",
+        "G02-absent",
+        "G04-absent",
+        "G05-absent",
+        "G08-absent"
+      ],
+      "general": {
+        "base": 7,
+        "candidate": 7
+      },
+      "general_errors": {
+        "base": [
+          "control/stock"
+        ],
+        "candidate": [
+          "control/stock"
+        ]
+      }
+    },
+    "44": {
+      "groups": {
+        "complete": {
+          "base": {
+            "count": 10,
+            "verdict_correct": 10,
+            "strict": 10
+          },
+          "candidate": {
+            "count": 10,
+            "verdict_correct": 10,
+            "strict": 10
+          }
+        },
+        "absent": {
+          "base": {
+            "count": 10,
+            "verdict_correct": 4,
+            "strict": 4
+          },
+          "candidate": {
+            "count": 10,
+            "verdict_correct": 9,
+            "strict": 9
+          }
+        }
+      },
+      "scope_gains": [
+        "G01-absent",
+        "G02-absent",
+        "G04-absent",
+        "G05-absent",
+        "G08-absent"
+      ],
+      "general": {
+        "base": 7,
+        "candidate": 7
+      },
+      "general_errors": {
+        "base": [
+          "control/stock"
+        ],
+        "candidate": [
+          "control/stock"
+        ]
+      }
+    }
+  },
+  "repeated_decoding_runs": true,
+  "training_seed": 42,
+  "net_billed_usd": "0E-8",
+  "workspace_meter_delta_usd": "0.86000000",
+  "primary_strict_counts_per_repeat": {
+    "base": 14,
+    "candidate": 19
+  },
+  "primary_denominator_per_repeat": 20
+}

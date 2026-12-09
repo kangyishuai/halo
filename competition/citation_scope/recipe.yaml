@@ -1,0 +1,37 @@
+model_name_or_path: thinkingmachines/Inkling-2-Mini
+model_revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
+pad_token: <|endoftext|>
+moe_balancing: none
+dataset: train.jsonl
+conversation_field: messages
+images_field: images
+reasoning_effort_field: effort
+assistant_message_template: <|message_model|>
+train_on_completions_only: true
+dataset_num_proc: 1
+use_peft: true
+lora_r: 16
+lora_alpha: 32
+lora_dropout: 0.0
+lora_target_modules: .*language_model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|relative_position_bias|o_proj)\.linear
+packing: false
+max_length: 768
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 2
+gradient_checkpointing_kwargs:
+  use_reentrant: true
+max_steps: 48
+seed: 42
+data_seed: 42
+learning_rate: 5.0e-05
+lr_scheduler_type: cosine
+warmup_steps: 4
+output_dir: checkpoints/inkling-squad-native
+eval_strategy: 'no'
+save_strategy: steps
+save_steps: 24
+save_total_limit: 2
+save_only_model: true
+logging_steps: 1
+dataloader_num_workers: 0
+report_to: none

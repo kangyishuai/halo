@@ -1,45 +1,30 @@
-# Submission
+# Evidence-scope checks with Inkling 2 Mini
 
-<!-- One page at most. This file says in words what submission.yaml says in fields, so keep the two in step:
-update this file in the same commit as the manifest, and state no number here that the manifest does not hold. -->
-
-## Track
-
-- Track: ft-inkling
-- Model: thinkingmachines/Inkling-2-Mini
-- Category (optimization tracks): <!-- data-processing | tokenization | sft-step-time | async-rl | weight-sync | other -->
-- Reference row (optimization tracks): <!-- the row ID, the same value as extra.reference_row in submission.yaml -->
-- Best-use tracks: <!-- modal, baseten, nebius, openrouter, firecrawl, lovable, white-circle, or none -->
+- Track: `ft-inkling`
+- Model: `thinkingmachines/Inkling-2-Mini`
 - Team lead: @kangyishuai
-- Branch of the public fork that holds the final code: <!-- for example work -->
+- Planned public branch: `submission/ft-inkling-citation-scope`
 
-## What changed and why
+## Method
 
-<!-- Three to six sentences: what you changed, where in Halo, and why it is better. -->
+A source about a neighboring month can look like evidence for the requested month. We ran 48 Halo SFT steps on 96 answerable and unanswerable SQuAD 2.0 examples. The evaluation adapter keeps the trained rank-16 attention tensors and uses LoRA alpha 24.
 
 ## Result
 
-<!-- The headline number without and with your change, the unit, and the conditions that fix it: GPU type and
-count, model, sequence length, batch size, seed, repeats. Then one line per measured point, slowdowns included. -->
+On one H200, every one of three greedy decoding reruns passed 19/20 strict evidence checks with the adapter and 14/20 with the base. Complete evidence held at 10/10, missing evidence improved from 4/10 to 9/10, and generic short answers held at 7/8. We used one training seed and three evaluation seeds.
 
-## How to reproduce
+## Reproduce
 
 ```bash
-# the one command from run.command in submission.yaml
+python competition/citation_scope/run_eval.py --eval kang0110/halo-ft-inkling-citation-eval@266f9b365650fbcb477a06a58a196fe6cdcd4a1f --adapter kang0110/halo-ft-inkling-citation-verified@dbe307871da6affd0ef66fe757252774c71e50c7 --output /tmp/halo-inkling-citation-eval
 ```
 
-<!-- GPUs it needs, the GPU type you measured on, and how many minutes it takes. -->
+The three reruns took about 10 minutes including application startup. The training recipe, pinned Halo source checkout and input reconstruction command are under `competition/citation_scope`.
 
-## What it builds on
+## Sources and scope
 
-<!-- Anyone else's published work you reused, with links, or "nothing". The same entries as builds_on. -->
-
-## Limits
-
-<!-- Where it does not help, what it costs, what you did not test. -->
+The adapter builds on Inkling 2 Mini and SQuAD 2.0. Census and BTS documents supply the evaluation evidence. Six of the groups share one Census release pair. Modal provided the H200 for training and evaluation.
 
 ## Acknowledgment
-
-<!-- Filled once per participant, after reading the Competition Terms and the README of this branch. -->
 
 - Rules read and accepted by: @kangyishuai, 2026-12-02

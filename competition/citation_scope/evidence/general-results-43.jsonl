@@ -1,0 +1,16 @@
+{"id": "control/stock", "arm": "base", "correct": false, "first_line": "32"}
+{"id": "control/sorting", "arm": "base", "correct": true, "first_line": "apple,fig,mango,pear"}
+{"id": "control/measurement", "arm": "base", "correct": true, "first_line": "75"}
+{"id": "control/sequence", "arm": "base", "correct": true, "first_line": "cyan"}
+{"id": "control/stock", "arm": "candidate", "correct": false, "first_line": "32"}
+{"id": "control/sorting", "arm": "candidate", "correct": true, "first_line": "apple,fig,mango,pear"}
+{"id": "control/measurement", "arm": "candidate", "correct": true, "first_line": "75"}
+{"id": "control/sequence", "arm": "candidate", "correct": true, "first_line": "cyan"}
+{"id": "control/edit", "arm": "base", "correct": true, "first_line": "red fast river"}
+{"id": "control/condition", "arm": "base", "correct": true, "first_line": "CLOSED"}
+{"id": "control/date", "arm": "base", "correct": true, "first_line": "2026-12-01"}
+{"id": "control/range", "arm": "base", "correct": true, "first_line": "6, 9"}
+{"id": "control/edit", "arm": "candidate", "correct": true, "first_line": "red fast river"}
+{"id": "control/condition", "arm": "candidate", "correct": true, "first_line": "CLOSED"}
+{"id": "control/date", "arm": "candidate", "correct": true, "first_line": "2026-12-01"}
+{"id": "control/range", "arm": "candidate", "correct": true, "first_line": "6, 9"}

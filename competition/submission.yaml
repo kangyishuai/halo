@@ -31,10 +31,10 @@ track: "ft-inkling"
 partner_tracks: []
 
 # One line naming what you did, for example "Fused MoE router removes two host syncs per layer".
-title: ""
+title: "Evidence-scope checks with Inkling 2 Mini"
 
 # What you changed, where, and why it is better. Anyone can read it once you push this file to your public fork.
-description: ""
+description: "Fine-tune Inkling 2 Mini to abstain when the supplied evidence does not establish a requested comparison."
 
 # The commit of whitecircle/halo's competition branch that your work starts from: 40 lowercase hex
 # characters. It has to be a Halo commit, not one of your own. setup.sh fills it in. Everything between it
@@ -54,11 +54,11 @@ base_commit: "6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2"
 # With a reference row, this is its `compare.py measure` command at one point, or the trainer's launch line of
 # an rl or weight-sync row (README, "Measuring an optimization").
 run:
-  command: ""       # ONE command that reproduces your result
-  config: ""        # path of the configuration it uses, if any
+  command: "python competition/citation_scope/run_eval.py --eval kang0110/halo-ft-inkling-citation-eval@266f9b365650fbcb477a06a58a196fe6cdcd4a1f --adapter kang0110/halo-ft-inkling-citation-verified@dbe307871da6affd0ef66fe757252774c71e50c7 --output /tmp/halo-inkling-citation-eval"  # ONE command that reproduces your result
+  config: "competition/citation_scope/eval-lock.json"  # path of the configuration it uses, if any
   gpus: 1           # GPUs it needs, 1 to 8, on one node
-  hardware: ""      # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
-  minutes: null     # how long the command takes on that hardware
+  hardware: "H200"  # GPU type you measured on: H100 | H200 | B200 | B300 | RTX 6000 PRO. You are ranked per type.
+  minutes: 9.73  # how long the command takes on that hardware
 
 # ------------------------------------------------------------------------------------------------------------
 # 3. What you measured                                                                          (every track)
@@ -68,18 +68,18 @@ run:
 # and the same data. With a reference row, python scripts/benchmarks/reference/compare.py run measures both,
 # and compare.py report prints the block for this section (README, "Measuring an optimization").
 result:
-  metric: ""        # what you measured, for example "tokens per second per GPU" or "task success"
-  unit: ""
-  baseline: null    # headline number WITHOUT your change (base commit, or the base model)
-  value: null       # the same WITH it
-  repeats: null     # how many times you measured each side. At least 3.
-  seed: null
-  conditions: ""    # anything else that fixes the measurement: batch size, context length, sampling settings
+  metric: "Strict evidence checks passed"  # what you measured, for example "tokens per second per GPU" or "task success"
+  unit: "checks out of 20"
+  baseline: 14  # headline number WITHOUT your change (base commit, or the base model)
+  value: 19  # the same WITH it
+  repeats: 3  # how many times you measured each side. At least 3.
+  seed: 42
+  conditions: "One H200, same checkpoint revision and source inputs, greedy with a 128-token cap. Three decoding reruns use seeds 42, 43 and 44; training used seed 42. Run duration covers the three replays and application startup."  # anything else that fixes the measurement: batch size, context length, sampling settings
   # Every point you measured, slowdowns included, and every point your category requires. A submission that
   # leaves one out isn't judged. For SFT step time the required points are sequence lengths 1k, 2k, 4k, 8k,
   # 16k and 32k, each at batch size 1 and at the largest batch that fits. Long-context work also needs 64k
   # and 128k.
-  points: []        # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
+  points: [{"label": "Complete evidence (10 checks)", "baseline": 10, "value": 10}, {"label": "Missing evidence (10 checks)", "baseline": 4, "value": 9}, {"label": "Generic controls (8 checks)", "baseline": 7, "value": 7}]  # - {label: "seq 4k, batch 1", baseline: 41200, value: 48900}
 
 # ------------------------------------------------------------------------------------------------------------
 # 4. Optimization tracks                                                                         (opt-* only)
@@ -102,15 +102,15 @@ optimization:
 # 5. Post-training tracks                                                                         (ft-* only)
 # ------------------------------------------------------------------------------------------------------------
 finetune:
-  checkpoint: ""        # HuggingFace repo with your checkpoint or adapter. Private while you work;
+  checkpoint: "https://huggingface.co/kang0110/halo-ft-inkling-citation-verified/tree/dbe307871da6affd0ef66fe757252774c71e50c7"  # HuggingFace repo with your checkpoint or adapter. Private while you work;
                         # make it public for your final submission.
-  recipe: ""            # path of the Halo config you trained with
-  command: ""           # the training command you ran. Its seed goes in result.seed.
-  dataset: ""           # where your FULL training dataset is, on HuggingFace
-  dataset_code: ""      # path of the code that generated it
+  recipe: "competition/citation_scope/recipe.yaml"  # path of the Halo config you trained with
+  command: "python competition/citation_scope/run_training.py --train kang0110/halo-ft-inkling-citation-train@3ba5bb0a8f3b5770edd8c1143cb6417aeb1df607 --output /tmp/halo-inkling-citation-train"  # the training command you ran. Its seed goes in result.seed.
+  dataset: "https://huggingface.co/datasets/kang0110/halo-ft-inkling-citation-train"  # where your FULL training dataset is, on HuggingFace
+  dataset_code: "competition/citation_scope/rebuild_training.py"  # path of the code that generated it
   generated_with: []    # models that generated the data, each as "<service>: <model>"
-  eval_command: ""      # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
-  eval_data: ""         # where your eval data is. Scores for the base model and yours go in result.baseline/.value
+  eval_command: "python competition/citation_scope/run_eval.py --eval kang0110/halo-ft-inkling-citation-eval@266f9b365650fbcb477a06a58a196fe6cdcd4a1f --adapter kang0110/halo-ft-inkling-citation-verified@dbe307871da6affd0ef66fe757252774c71e50c7 --output /tmp/halo-inkling-citation-eval"  # ONE command that scores a model. We run it on the base model and on yours, 3 seeds.
+  eval_data: "https://huggingface.co/datasets/kang0110/halo-ft-inkling-citation-eval"  # where your eval data is. Scores for the base model and yours go in result.baseline/.value
   post: ""              # FOR YOUR FINAL SUBMISSION: address of your post on X (https://x.com/<you>/status/<number>)
                         # about what you fine-tuned with Halo, with a link to your writeup
 
@@ -149,17 +149,17 @@ final_review: false
 #      https://huggingface.co/ address here. An archive under 10 MB can be committed instead: list its path,
 #      for example trajectories.tar.gz.
 trajectories: []
-builds_on: []       # anyone else's published work you reused. You only get credit for what you add on top.
-writeup: ""         # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
+builds_on: ["https://huggingface.co/thinkingmachines/Inkling-2-Mini", "https://rajpurkar.github.io/SQuAD-explorer/"]  # anyone else's published work you reused. You only get credit for what you add on top.
+writeup: "https://huggingface.co/spaces/kang0110/halo-ft-inkling-citation-writeup"  # address of your writeup on your HuggingFace Space or on Lovable, open to anyone
                     # without signing in. Required with final_review: true. Keep it online until results
                     # are out. Cover: what you did and why, method, results, how to
                     # reproduce, third-party materials, your team lead (Team lead: @your-github-handle), and
                     # a "Platforms used" section.
-artifacts: []       # paths with logs, traces or profiles
-agents: []          # coding agents used: - {name: "Claude Code", model: "..."}
-notes: ""           # free form: anything else the judges should know
-limitations: ""     # free form: where it does not help, what it costs, what you did not test
+artifacts: ["competition/citation_scope/evidence"]  # paths with logs, traces or profiles
+agents: [{"name": "Codex", "model": "GPT-6.2 Sol"}, {"name": "DeepSeek Harness", "model": "DeepSeek V4.1 Flash"}]  # coding agents used: - {name: "Claude Code", model: "..."}
+notes: "The inference adapter keeps the trained tensor bytes and reduces LoRA alpha from 32 to 24. Training ran on the pinned Halo source commit e4048dd7cbbfbc71dacf58281fa0f9063675af9f."  # free form: anything else the judges should know
+limitations: "Six evaluation groups use the same pair of Census releases. Generic controls comprise eight short-answer questions."  # free form: where it does not help, what it costs, what you did not test
 # Name the exact model you worked on as `model` under `extra`, by its Hub ID: submissions are compared on the same
 # model and GPU type. If you measured with a reference row, also name it as `reference_row`.
 # Every value under `extra` is a quoted string.
-extra: {model: "thinkingmachines/Inkling-2-Mini"}           # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}
+extra: {"model": "thinkingmachines/Inkling-2-Mini", "training_code_commit": "e4048dd7cbbfbc71dacf58281fa0f9063675af9f"}  # for example {model: "openai/gpt-oss-20b", reference_row: "gpt-oss-20b-sft-ep8"}

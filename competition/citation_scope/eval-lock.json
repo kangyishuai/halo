@@ -1,0 +1,17 @@
+{
+  "prompts_sha256": "b9d27f83f0ed70b2d4da2083d53d35ec2f06d85fdeb7f6728a9b1c4a40a68bf9",
+  "gold_sha256": "1da61a36e8e8dbe6852bf18a0ed79961154427f8b8e0b02f44f9860a0c172bb6",
+  "author_sha256": "46cb73db9252f5fdf2c664c532a3b60fd425141683a5e165e223d6b57f7f02de",
+  "adapter_sha256": {
+    "adapter_model.safetensors": "9b79b54896715f4cc12b43ff0eddcf10a5a923871ad23151bf31c364cee32cf5",
+    "adapter_config.json": "245a2894bc80edb41d677190e7700c5e267eb9585677e875e313d32ee6bee0ac"
+  },
+  "generation": "base and fixed 75% scale, greedy 128 new tokens, first brace prefilled",
+  "scope": "20 conditions from 10 comparisons, shared Census release pairs create within-source correlation. BTS values compared only at original monthly publication precision. Hardware replay with three decoding reruns of one trained adapter; no independent training seeds.",
+  "general_controls_sha256": "b28ab41804629f79df37fb5f7d1f099cadab59bc6fb4a4a4de0983457ee969d7",
+  "eval_seeds": [
+    42,
+    43,
+    44
+  ]
+}
