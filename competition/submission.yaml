@@ -5,6 +5,7 @@ partner_tracks:
 - openrouter
 - white-circle
 - nebius
+- modal
 title: 'Scope-conditioned table QA: a counterfactual-refusal LoRA for Qwen3-4B'
 description: 'LoRA post-training teaches Qwen3-4B-Instruct-2507 to answer lookup,
   difference and sum questions over a selected set of tables and to return OUT_OF_SCOPE
@@ -76,14 +77,14 @@ partner:
   used: Firecrawl supplied an extraction route for public Census and EIA documents.
     OpenRouter ran two 48-request audit rounds on fictional model outputs, with total
     provider usage $0.0652200. Deterministic rules provide the main score. Modal hosted
-    the H100 replay for $0.34. White Circle scored 96 synthetic tool events using
-    $0.24 of contest credits. These verdicts changed five reward groups in a separate
-    matched experiment starting from the primary R2 checkpoint. On 12 new cases the
-    White Circle-assisted decision adapter read records six times versus nine times
-    for the rule-reward adapter. Both retained all six necessary reads and scored
-    9/12. Nebius Token Factory supplied six fictional scenario seeds through an explicitly
-    pinned OpenRouter route. The seeds produced 12 supplemental scope tests with local
-    gold labels. Four calls used $0.00571170 in sponsored credit.
+    the H100 replay for $0.34. White Circle processed 80 context events and returned
+    16 target verdicts using $0.24 of contest credits. These verdicts changed five
+    reward groups in a separate matched experiment starting from the primary R2 checkpoint.
+    On 12 new cases the White Circle-assisted decision adapter read records six times
+    versus nine times for the rule-reward adapter. Both retained all six necessary
+    reads and scored 9/12. Nebius Token Factory supplied six fictional scenario seeds
+    through an explicitly pinned OpenRouter route. The seeds produced 12 supplemental
+    scope tests with local gold labels. Four calls used $0.00571170 in sponsored credit.
   url: ''
   video: ''
 final_review: false
