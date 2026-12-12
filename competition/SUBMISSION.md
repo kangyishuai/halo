@@ -36,6 +36,8 @@ Earlier development used a Modal H100 node for three measured comparisons per ve
 
 No other competition work was reused.
 
+This CPU-only benchmark used 16 CPU cores on a H100 host. The hardware field is blank for the CPU row.
+
 ## Limits
 
 Only the fixed text workload was measured. Scratch storage and memory are required. Startup and public download times vary. The data-processing clock does not measure model training.
