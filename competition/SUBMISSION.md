@@ -10,7 +10,20 @@ The base hit the output cap on 108 examples in the original run. On the separate
 
 ## Reproduce
 
-Run `bash competition/glimmer_archive/run_pipeline.sh` in the pinned Halo Blackwell image on one B200. It reconstructs and verifies the data outside the repository, trains once, and evaluates the base and adapter under the same settings for each seed. `eval_entry.sh` scores a single arm. Download the adapter at the revision listed in `submission.yaml` and pass its local snapshot directory as `--adapter` for the adapted model. A clean checkout produced a new checkpoint with the same three paired scores. The published adapter is the original measured checkpoint. Training-seed variance remains unmeasured.
+From the root of this branch, use one B200 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
+
+```bash
+python -B competition/reproduce.py train
+for arm in base adapter; do
+  for seed in 42 43 44; do
+    ARM="$arm" SEED="$seed" python -B competition/reproduce.py eval || exit 1
+  done
+done
+```
+
+Each run prints a new output directory. To choose one, set `OUT` to a fresh absolute path outside the checkout for that invocation. Leave `ADAPTER` unset for the pinned downloads. The adapter run verifies both checkpoint files before generation.
+
+A clean checkout produced a new checkpoint with the same three paired scores. The published adapter is the original measured checkpoint. Training-seed variance remains unmeasured.
 
 [Adapter](https://huggingface.co/kang0110/halo-ft-glimmer-archive) · [Synthetic train, development and test data](https://huggingface.co/datasets/kang0110/halo-ft-glimmer-archive/tree/15baef6178aa1a85dbdf39dce304a751fe1dd61b) · [Public writeup](https://huggingface.co/spaces/kang0110/halo-ft-glimmer-archive).
 
