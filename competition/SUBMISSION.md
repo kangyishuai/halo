@@ -12,7 +12,9 @@ All three greedy evaluations used the same seed-42 checkpoint. The new table sce
 
 ## Reproduce
 
-From the root of this branch, use one H100 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
+Use the final submission checkout for both the base model and the adapter. The entry script sets the generation limit to 64 new tokens for both models. It overrides the standalone evaluator’s 12-token default. Both models decode greedily with the same pinned template. Temperature and top_p are inactive.
+
+From the root of this branch, use one H100 in the Halo image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
 
 ```bash
 python -B competition/reproduce.py train
@@ -25,7 +27,11 @@ done
 
 Each run prints a new output directory. To choose one, set `OUT` to a fresh absolute path outside the checkout for that invocation. Leave `ADAPTER` unset for the pinned downloads. The adapter run verifies both checkpoint files before generation.
 
-The evaluator pins the base model and checks the template SHA-256. The source model is the Apache-2.0 `mistralai/Ministral-3-14B-Instruct-2512-BF16`. The training data are synthetic. Modal hosted the H100 evaluations. Public checkpoint, dataset, writeup and post links remain pending.
+The evaluator pins the base model and checks the template SHA-256. The source model is the Apache-2.0 `mistralai/Ministral-3-14B-Instruct-2512-BF16`. The training data are synthetic. Public checkpoint, dataset, writeup and post links remain pending.
+
+## Platforms used
+
+Modal provided one H100 for three paired evaluations with the frozen 192-row set.
 
 ## Acknowledgment
 

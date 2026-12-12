@@ -331,12 +331,57 @@ def manifest_shape_problems(template, actual):
     return problems
 
 
+# Pinned inputs are compared locally. Publication and access are checked separately.
+FROZEN_SPLITS_AND_MODEL = {
+    "checkpoint": "https://huggingface.co/kang0110/halo-ft-mistral-independent/tree/e2c62f4ff0f4f745cd9a45ce415504b3e790780f",
+    "dataset": "https://huggingface.co/datasets/kang0110/halo-ft-mistral-independent/blob/1efba16ac9a64486319a1ff1647293d65817e9f7/train.jsonl",
+    "eval_data": "https://huggingface.co/datasets/kang0110/halo-ft-mistral-independent/blob/1efba16ac9a64486319a1ff1647293d65817e9f7/test.jsonl"
+}
+WRITEUP_SHA256 = [
+    "499010ea550bbd1ca2abe3820a0d11f648966d79c6da8bfb5effe22a06e4d1a1"
+]
+
+
+def release_problems(manifest):
+    """Check the draft or the bound manifest without accessing any host."""
+    errors = []
+    final = manifest.get("final_review")
+    fine = manifest.get("finetune", {})
+    run = manifest.get("run", {})
+    if type(final) is not bool:
+        errors.append("final_review must be a boolean")
+    if manifest.get("partner_tracks") != ["modal"] or "Modal" not in manifest.get("partner", {}).get("used", ""):
+        errors.append("Modal coverage must be disclosed")
+    if run.get("command") != "python -B competition/reproduce.py train" or run.get("config") != "competition/ft_mistral/recipe_60.yaml":
+        errors.append("wrong training entry or configuration")
+    if fine.get("command") != "bash competition/ft_mistral/run_pipeline.sh --train-only --out /tmp/ft-mistral-coldchain-60":
+        errors.append("wrong training recipe command")
+    if fine.get("eval_command") != "python -B competition/reproduce.py eval":
+        errors.append("wrong single-model scoring command")
+    if not (ROOT / "competition/reproduce.py").is_file():
+        errors.append("missing reproduction entry")
+    fields = FROZEN_SPLITS_AND_MODEL if final else {"checkpoint": "", "dataset": "", "eval_data": ""}
+    for key, expected in fields.items():
+        if fine.get(key) != expected:
+            errors.append(f"unexpected finetune.{key}")
+    note = manifest.get("writeup")
+    post = fine.get("post")
+    if final:
+        if not isinstance(note, str) or hashlib.sha256(note.encode()).hexdigest() not in WRITEUP_SHA256:
+            errors.append("writeup does not match a reviewed version")
+        if not isinstance(post, str) or not re.fullmatch(r"https://x[.]com/[A-Za-z0-9_]{1,15}/status/[1-9][0-9]{0,20}", post):
+            errors.append("missing or malformed X post address")
+    elif note != "" or post != "":
+        errors.append("unbound draft must not claim a writeup or post")
+    return errors
+
+
 def check_manifest(manifest, facts, template=None, data_splits=None, repeats=RECORDED_REPEATS):
     """Check the manifest against the recorded evidence and list the fields a final submission still needs."""
     problems = manifest_shape_problems(template, manifest) if template is not None else []
     require(problems, manifest.get("schema") == 1, "schema is not 1")
     require(problems, manifest.get("track") == "ft-mistral", "track is not ft-mistral")
-    require(problems, manifest.get("partner_tracks") == [], "partner_tracks is not empty")
+    problems.extend(release_problems(manifest))
     require(problems, isinstance(manifest.get("final_review"), bool), "final_review is not a boolean")
     require(
         problems,
@@ -379,10 +424,11 @@ def check_manifest(manifest, facts, template=None, data_splits=None, repeats=REC
             "finetune.eval_data hash differs from the protocol",
         )
     elif eval_data:
+        require(problems, eval_data == FROZEN_SPLITS_AND_MODEL["eval_data"], "finetune.eval_data differs from the fixed test")
         require(
             problems,
-            bool(re.fullmatch(r"https://huggingface\.co/datasets/[\w.-]+/[\w.-]+/resolve/[0-9a-f]{40}/[\w./-]+", eval_data)),
-            "finetune.eval_data must name a local file or a pinned public dataset file",
+            facts["protocol"]["data_sha256"] == "57992a3e6ae4aabea5b0bfdc2614d1bc29bbe90b71751db617be7fa324682915",
+            "test digest differs from the independent split",
         )
     extra = manifest.get("extra", {})
     require(problems, isinstance(extra, dict), "extra is not a mapping")
