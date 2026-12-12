@@ -1,0 +1,44 @@
+{
+  "track": "opt-meta",
+  "code": "d0e8d93e8b59d103f303745704ceb8a310b8d851",
+  "old_stages": [
+    11875.074219213871,
+    11924.636298592894,
+    11830.11948420679
+  ],
+  "new_stages": [
+    13833.171946327293,
+    13833.171946327293,
+    13999.72000559989
+  ],
+  "ratios": [
+    1.1648914096002212,
+    1.1600497994190067,
+    1.1833963320733587
+  ],
+  "ratio": 1.1648914096002212,
+  "prior_wall_s": [
+    24.0,
+    23.8,
+    23.8
+  ],
+  "new_wall_s": [
+    22.6,
+    22.6,
+    22.7
+  ],
+  "within_noise": false,
+  "noise_margin": 0.01591852187890744,
+  "checks": {
+    "inputs": true,
+    "batch_digests": true,
+    "cold_launches": true,
+    "whole_launch": true
+  },
+  "prior_wall_median": 23.8,
+  "new_wall_median": 22.6,
+  "all_inputs_matched": true,
+  "kit_pass": true,
+  "use_as_primary_kit_result": false,
+  "promote_for_review": true
+}
