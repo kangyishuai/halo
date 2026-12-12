@@ -1,0 +1,26 @@
+inkling2-small-tokenization-cpu16: base db5cca3f2f52, head 24a22424a111
+CPU only: 16 map workers on CPUs 0-15
+point                   base text-tokens/s  head text-tokens/s  speedup  checks
+whole sample                   3,223,306.0        28,697,288.5    8.903  inputs ok, batch_digests ok, cold_launches ok, whole_launch ok
+gain (geometric mean over 1 of 1 points): 8.903 (+790.3%, 1 points outside noise)
+
+result:
+  metric: text-tokens per second over the whole pinned text sample, on 16 pinned CPUs
+  unit: text-tokens/s
+  repeats: 3
+  baseline: 3223306.0
+  value: 28697288.5
+  conditions: 'reference row inkling2-small-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
+    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
+    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 8.9031 (+790.31%): the geometric mean of the speedups
+    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
+    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
+    head''s warm-up launch: whole sample 54.4/22.7, 26.4. Seconds the head''s median saves in the clock and from launch to
+    exit: whole sample 30.4/31.7. The head''s warm-up launch in the clock over its measured median: whole sample 1.19. CPU
+    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.74/0.15 by process tree, 0.74/0.15
+    by cgroup.'
+  points:
+  - label: whole sample
+    baseline: 3223306.0
+    value: 28697288.5
+
