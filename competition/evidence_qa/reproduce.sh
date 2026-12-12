@@ -18,6 +18,14 @@ export HF_HUB_DISABLE_TELEMETRY=1 HF_HUB_DISABLE_IMPLICIT_TOKEN=1
 python "$entry/generate.py" --out-dir "$scratch/data" >&2
 
 if [[ "$mode" == train ]]; then
+    python - "$scratch/data/train.jsonl" <<'PYHASH'
+import hashlib
+from pathlib import Path
+import sys
+
+if hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() != "43724df2e6b3ea0c466a3a0c22b1376794f059635f8556bd39546f8437f9ca09":
+    raise SystemExit("Generated training data differ from the measured input")
+PYHASH
     python scripts/training/sft.py "$entry/sft/nemotron-3.5-lightning-evidence-qa-60.yaml" \
         "--dataset=$scratch/data/train.jsonl" --report_to=none "$@"
     exit

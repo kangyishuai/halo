@@ -26,12 +26,20 @@ also checks whether the answer and refusal behavior transfers to real public rep
 
 ## Reproduce and limits
 
-Use `bash competition/evidence_qa/reproduce.sh train` to regenerate the fixed
-training split and run the original recipe. On the public Halo image use
-`bash competition/evidence_qa/reproduce.sh score` with `SEED` and `OUT` set for
-each registered run. An unset adapter selects the base model. Set `ADAPTER`
-to the saved local adapter, or set `ADAPTER_REPO` and `ADAPTER_REVISION` for
-the pinned public artifact. [Replay details](evidence_qa/RUNBOOK.md).
+From the root of this branch, use one H200 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
+
+```bash
+python -B competition/reproduce.py train
+for arm in base adapter; do
+  for seed in 20261210 20261211 20261212; do
+    ARM="$arm" SEED="$seed" python -B competition/reproduce.py eval || exit 1
+  done
+done
+```
+
+Each run prints a new output directory. To choose one, set `OUT` to a fresh absolute path outside the checkout for that invocation. Leave `ADAPTER` unset for the pinned downloads. The adapter run verifies both checkpoint files before generation.
+
+[Replay details](evidence_qa/RUNBOOK.md).
 Public artifact links are pending. The benchmark covers a synthetic task.
 The three evaluation seeds use the same checkpoint.
 
