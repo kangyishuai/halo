@@ -86,6 +86,8 @@ and last 64 rows raises when every label is `-100`.
 
 With `--train_on_completions_only` the completion-only `labels` are baked into the saved dataset under the span policy the artifact's own runtime collator applies (`mask_batch_to_completion_spans`): marker tokens trained, each turn's terminator bounded by the next marker start and the next turn of another role, and a span restarting after a block the template writes into the model's own turn (Gemma 4's tool reply, [Collators](collators.md#eos-pad-and-the-response-template)).
 
+`HALO_ARROW_TEXT_BAKE=1` enables an optional Gigatoken Arrow path for compatible single-process packed text with EOS. When the bake uses multiple packing workers, it streams the intermediate arrays to a scratch Arrow file for workers to memory-map. Other input layouts and distributed launches use the configured preparation path.
+
 That is `PADDED_SPAN_POLICY` (no end-of-sequence fallback), and `PACKED_SPAN_POLICY` under `--pack_sequences`, where a turn with no terminator anywhere, and no other role's turn after it, ends at the sequence end. Preprocessed and runtime training therefore see identical loss masks, image tokens included (masked after the span refill on both paths).
 
 Baked labels are authoritative at training time. The SFT script disables runtime completion re-masking for preprocessed data: a re-mask would overwrite them, e.g. re-masking a packed chunk whose response marker landed in the previous chunk drops its trained tokens.
@@ -311,3 +313,7 @@ Size `--num_shards` to the largest DP degree you train at; a multiple of it bala
 > of preparation, naming the resulting ceiling ("this dataset can only train at
 > `data_parallel_size <= N`"); only `shard_index.json` records the real per-split count
 > (`num_shards=len(shards)`), while `metadata.json` keeps the requested value.
+
+### Optional local Parquet input
+
+Set `HALO_DIRECT_TEXT_PARQUET=1` to try the direct Arrow reader for plain local text files. The file must have a string `text` column and may have a string `id` column. Metadata, nulls, an unsupported schema or a file over the 768 MiB decoded size limit select the regular dataset builder. Use the default loader when RAM is constrained. The direct reader returns the same train split in file order.

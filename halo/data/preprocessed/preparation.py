@@ -2,19 +2,24 @@
 
 import logging
 import os
+from contextlib import nullcontext
 from dataclasses import asdict
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from datasets import Dataset, DatasetDict
 
 from halo.data.chat_render import resolve_final_turn_closers
-from halo.data.pipeline.coordinated_map import coordinated_pack, resolve_map_num_proc
+from halo.data.pipeline.coordinated_map import coordinated_pack, ensure_cache_dir, resolve_map_num_proc
 from halo.data.preprocessed.metadata import PreprocessedDatasetMetadata, PreprocessingConfig, is_chat_bake
 from halo.data.preprocessed.shard_index import SHARD_INDEX_FILE, ShardIndex, ShardInfo, write_stamped_sidecar
 from halo.data.preprocessed.tokenization import resolve_label_eos_token_ids, tokenize_dataset, tokenize_vlm_dataset
 from halo.data.sources.paths import METADATA_FILE, eval_split_name
 from halo.data.vlm_detection import carried_image_columns
+from halo.env import env_flag
 from halo.model_loading.tokenizer_setup import resolve_tokenizer
+from halo.runtime.ranks import launcher_global_world_size
 
 logger = logging.getLogger(__name__)
 
@@ -129,15 +134,29 @@ def _tokenize_splits(
     for split, split_data in splits.items():
         if split_data is None:
             continue
-        rows = tokenize(split_data, tokenizer_or_processor, config, split, eos_token_ids=eos_token_ids)
-        if config.pack_sequences:
-            rows = coordinated_pack(
-                rows,
-                seq_length=config.max_length,
-                strategy=config.packing_strategy,
-                split=split,
-                num_proc=resolve_map_num_proc(config.num_proc),
-            )
+        workers = resolve_map_num_proc(config.num_proc)
+        spool = (
+            config.pack_sequences
+            and config.mode == "text"
+            and not config.is_vlm
+            and config.append_eos
+            and not config.train_on_completions_only
+            and workers > 1
+            and launcher_global_world_size() == 1
+            and env_flag("HALO_ARROW_TEXT_BAKE")
+        )
+        # Pack workers open the mapped token table instead of deserializing a copy per worker.
+        with TemporaryDirectory(prefix="arrow-text-", dir=ensure_cache_dir()) if spool else nullcontext() as temp:
+            kwargs = {"arrow_spool_path": Path(temp) / "tokens.arrow"} if temp is not None else {}
+            rows = tokenize(split_data, tokenizer_or_processor, config, split, eos_token_ids=eos_token_ids, **kwargs)
+            if config.pack_sequences:
+                rows = coordinated_pack(
+                    rows,
+                    seq_length=config.max_length,
+                    strategy=config.packing_strategy,
+                    split=split,
+                    num_proc=workers,
+                )
         tokenized[split] = rows
     return tokenized
 

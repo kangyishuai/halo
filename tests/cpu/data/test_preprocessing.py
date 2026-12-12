@@ -11,6 +11,13 @@ from datasets import Dataset, load_from_disk
 from huggingface_hub.errors import EntryNotFoundError
 
 from halo.data.chat_render import resolve_final_turn_closers
+from halo.data.pipeline.coordinated_map import coordinated_pack
+from halo.data.pipeline.rejected_rows import is_valid_example
+from halo.data.pipeline.text_rows import (
+    build_text_batch_row_processor,
+    build_text_row_processor,
+    resolve_native_batch_encode,
+)
 from halo.data.preprocessed import metadata as mod
 from halo.data.preprocessed.metadata import (
     _RENDER_CHECKED_FIELDS,
@@ -29,8 +36,9 @@ from halo.data.preprocessed.tokenization import tokenize_dataset
 from halo.data.sources.paths import hub_repo_id
 from halo.data.turn_markers import resolve_eos_token_ids
 from tests.common.effort_templates import LEVEL_LINES, QWEN3_6_EFFORT_TEMPLATE
-from tests.common.models import QWEN3_0_6B
+from tests.common.models import QWEN3_0_6B, QWEN3_4B_INSTRUCT
 from tests.common.open_turn_templates import GLM_ANSWER_CLOSER, load_open_turn_tokenizer
+from tests.common.tiny_models import word_level_tokenizer
 from tests.common.tokenizers import load_cached_tokenizer, resolve_cached_eos_token_ids
 
 
@@ -109,6 +117,238 @@ def test_tokenize_dataset():
     assert len(row["input_ids"]) == len(row["attention_mask"])
 
     print("  tokenize_dataset: PASSED")
+
+
+# The raw-text fixture both maps must bake alike: empty, blank, invalid, a special-token string, a document over
+# max_length and one at its edge.
+_RAW_TEXT_TEXTS = [
+    "",
+    "   \n\t",
+    None,
+    "alpha beta",
+    "alpha <|special|> beta",
+    " ".join(["word"] * 40),
+    " ".join(["word"] * 15),
+]
+_BATCH_EOS_ID = 999
+_BATCH_SPECIAL_ID = 50001
+
+
+class _RecordingWordTokenizer:
+    """A whitespace tokenizer recording whether a map encoded one document or a batch."""
+
+    name_or_path = "org/batch-word-tokenizer"
+    vocab_size = 50257
+    bos_token_id = None
+    eos_token_id = _BATCH_EOS_ID
+    pad_token_id = None
+    padding_side = "right"
+    truncation_side = "right"
+    chat_template = None
+
+    def __init__(self):
+        self.batch_sizes: list[int] = []
+        self.row_calls = 0
+
+    def __len__(self):
+        return self.vocab_size
+
+    def _ids(self, text: str) -> list[int]:
+        return [_BATCH_SPECIAL_ID if word == "<|special|>" else 2 + len(word) % 97 for word in text.split()]
+
+    def __call__(
+        self,
+        text,
+        add_special_tokens=True,
+        truncation=False,
+        padding=False,
+        max_length=None,
+        return_attention_mask=True,
+        **kwargs,
+    ):
+        batched = isinstance(text, list)
+        ids = [self._ids(item) for item in text] if batched else self._ids(text)
+        if batched:
+            self.batch_sizes.append(len(text))
+        else:
+            self.row_calls += 1
+        result = {"input_ids": ids}
+        if return_attention_mask:
+            result["attention_mask"] = [[1] * len(item) for item in ids] if batched else [1] * len(ids)
+        return result
+
+
+@pytest.fixture
+def fresh_datasets_cache(tmp_path, monkeypatch):
+    """A private coordinated-map cache: a stale hit would skip the map under test."""
+    monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path / "hf_datasets"))
+
+
+def _per_row_text_rows(dataset, tokenizer, *, max_length, append_eos, truncate):
+    process_row = build_text_row_processor(tokenizer, max_length=max_length, append_eos=append_eos, truncate=truncate)
+    return [row for row in (process_row(example) for example in dataset) if is_valid_example(row)]
+
+
+def _assert_text_rows_match(baked, expected):
+    assert baked["input_ids"] == [row["input_ids"] for row in expected]
+    assert baked["attention_mask"] == [row["attention_mask"] for row in expected]
+
+
+@pytest.mark.parametrize(
+    "append_eos,pack_sequences",
+    [(True, False), (False, False), (True, True), (False, True)],
+    ids=["eos", "no-eos", "packed-eos", "packed-no-eos"],
+)
+def test_the_batched_text_bake_matches_the_per_row_map(append_eos, pack_sequences, fresh_datasets_cache):
+    """The HF batch map keeps the single-row map's ids, masks, rejection, EOS and truncation rules."""
+    tokenizer = _RecordingWordTokenizer()
+    dataset = Dataset.from_list([{"text": text} for text in _RAW_TEXT_TEXTS])
+    config = PreprocessingConfig(
+        model_name_or_path="fake/batch-tokenizer",
+        mode="text",
+        max_length=16,
+        append_eos=append_eos,
+        pack_sequences=pack_sequences,
+        num_proc=1,
+    )
+    baked = tokenize_dataset(dataset, tokenizer, config)
+    expected = _per_row_text_rows(
+        dataset,
+        _RecordingWordTokenizer(),
+        max_length=16,
+        append_eos=append_eos,
+        truncate=not pack_sequences,
+    )
+
+    _assert_text_rows_match(baked, expected)
+    assert not tokenizer.batch_sizes, "an unverified tokenizer was handed a list"
+    assert tokenizer.row_calls > 0
+
+    ids = baked["input_ids"]
+    assert any(_BATCH_SPECIAL_ID in row for row in ids), "the special token did not survive the batch"
+    if append_eos:
+        assert all(row[-1] == _BATCH_EOS_ID for row in ids)
+    if pack_sequences:
+        assert max(len(row) for row in ids) > 16, "a packed document was truncated at the row map"
+    else:
+        assert all(len(row) <= 16 for row in ids)
+        assert any(len(row) == 16 for row in ids), "the EOS-reserved truncation lost a slot"
+
+
+@pytest.mark.parametrize("strategy", ["bfd", "wrapped"])
+def test_the_packed_text_bake_matches_the_per_row_documents(strategy, tmp_path, monkeypatch):
+    """Packing reads the same untruncated documents the per-row map bakes, at any batch boundary."""
+    monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path / "batched-cache"))
+    tokenizer = _RecordingWordTokenizer()
+    dataset = Dataset.from_list([{"text": text} for text in _RAW_TEXT_TEXTS])
+    config = PreprocessingConfig(
+        model_name_or_path="fake/batch-tokenizer",
+        mode="text",
+        max_length=32,
+        append_eos=True,
+        pack_sequences=True,
+        packing_strategy=strategy,
+        num_proc=1,
+    )
+    baked = tokenize_dataset(dataset, tokenizer, config)
+    packed = coordinated_pack(baked, seq_length=32, strategy=strategy, split="train", num_proc=1)
+
+    monkeypatch.setenv("HF_DATASETS_CACHE", str(tmp_path / "per-row-cache"))
+    expected = Dataset.from_list(
+        _per_row_text_rows(dataset, _RecordingWordTokenizer(), max_length=32, append_eos=True, truncate=False)
+    )
+    expected_packed = coordinated_pack(expected, seq_length=32, strategy=strategy, split="train", num_proc=1)
+
+    assert packed["input_ids"] == expected_packed["input_ids"]
+    if strategy == "wrapped":
+        assert packed["seq_lengths"] == expected_packed["seq_lengths"], "a document boundary moved at the batch edge"
+    assert not tokenizer.batch_sizes, "packing handed an unverified tokenizer a list"
+
+
+def _offline_fast_tokenizer():
+    tokenizer = word_level_tokenizer(words=["alpha", "beta", "gamma", "delta"])
+    tokenizer.add_special_tokens({"additional_special_tokens": ["<|special|>"]})
+    return tokenizer
+
+
+@pytest.mark.parametrize(
+    "append_eos,truncate",
+    [(True, True), (True, False), (False, True), (False, False)],
+    ids=["eos-truncated", "eos-full", "no-eos-truncated", "no-eos-full"],
+)
+def test_a_real_hf_fast_tokenizer_batches_to_the_per_row_ids(append_eos, truncate):
+    """A real fast backend's list encode keeps each document's ids, special tokens and truncation identical."""
+    tokenizer = _offline_fast_tokenizer()
+    texts = _RAW_TEXT_TEXTS
+    per_row = build_text_row_processor(tokenizer, max_length=16, append_eos=append_eos, truncate=truncate)
+    batched = build_text_batch_row_processor(tokenizer, max_length=16, append_eos=append_eos, truncate=truncate)
+    expected = [per_row({"text": text}) for text in texts]
+    actual = batched({"text": texts})
+
+    assert actual["input_ids"] == [row["input_ids"] for row in expected]
+    assert actual["attention_mask"] == [row["attention_mask"] for row in expected]
+
+    special_id = tokenizer.convert_tokens_to_ids("<|special|>")
+    assert any(special_id in row["input_ids"] for row in expected), "the special token did not survive tokenization"
+    kept = [row for row in expected if is_valid_example(row)]
+    if append_eos:
+        assert all(row["input_ids"][-1] == tokenizer.eos_token_id for row in kept)
+    if truncate:
+        assert all(len(row["input_ids"]) <= 16 for row in kept)
+        assert any(len(row["input_ids"]) == 16 for row in kept)
+    else:
+        assert max(len(row["input_ids"]) for row in kept) > 16
+
+
+@pytest.mark.parametrize("override", ["__call__", "_encode_plus", "_batch_encode_plus"])
+def test_a_fast_tokenizer_subclass_with_its_own_encode_keeps_the_scalar_map(override):
+    """A subclass overriding an encode method may apply its own semantics (CodeLlama's FIM split), which the native
+    batch path would bypass; the map must hand it one document at a time instead."""
+    tokenizer = _offline_fast_tokenizer()
+    assert resolve_native_batch_encode(tokenizer) is not None, "a plain fast tokenizer must take the native path"
+    subclass = type(
+        f"Overriding{override.strip('_')}",
+        (type(tokenizer),),
+        {override: lambda self, *args, **kwargs: pytest.fail("native batch ran")},
+    )
+    instance = object.__new__(subclass)
+    instance.__dict__.update(tokenizer.__dict__)
+    assert resolve_native_batch_encode(instance) is None
+
+
+def test_a_fast_tokenizer_with_active_backend_rules_keeps_the_scalar_map():
+    """Backend padding or truncation would reshape a list encode, and another special-token setting would bake other
+    ids; each keeps the tokenizer's own single-document call."""
+    tokenizer = _offline_fast_tokenizer()
+    backend = tokenizer.backend_tokenizer
+    backend.enable_truncation(max_length=4)
+    assert resolve_native_batch_encode(tokenizer) is None
+    backend.no_truncation()
+    backend.enable_padding(length=4, pad_id=tokenizer.pad_token_id, pad_token=tokenizer.pad_token)
+    assert resolve_native_batch_encode(tokenizer) is None
+    backend.no_padding()
+    backend.encode_special_tokens = not tokenizer.split_special_tokens
+    assert resolve_native_batch_encode(tokenizer) is None
+
+
+def test_the_reference_qwen_tokenizer_batches_to_the_per_row_ids():
+    """The row's own tokenizer family keeps batch and per-row ids identical over the fixture."""
+    tokenizer = load_cached_tokenizer(QWEN3_4B_INSTRUCT)
+    per_row = build_text_row_processor(tokenizer, max_length=32, append_eos=True, truncate=True)
+    batched = build_text_batch_row_processor(tokenizer, max_length=32, append_eos=True, truncate=True)
+    expected = [per_row({"text": text}) for text in _RAW_TEXT_TEXTS]
+    actual = batched({"text": _RAW_TEXT_TEXTS})
+
+    assert actual["input_ids"] == [row["input_ids"] for row in expected]
+    assert actual["attention_mask"] == [row["attention_mask"] for row in expected]
+
+
+def test_a_wrong_text_field_keeps_the_config_rejection(fresh_datasets_cache):
+    """A batch map missing the column rejects every row, so the dropped split still names text_field."""
+    dataset = Dataset.from_list([{"body": "a document"}])
+    config = PreprocessingConfig(model_name_or_path="fake/batch-tokenizer", mode="text", max_length=16, num_proc=1)
+    with pytest.raises(ValueError, match="Every example in the 'train' split was dropped.*text_field"):
+        tokenize_dataset(dataset, _RecordingWordTokenizer(), config)
 
 
 def test_the_bake_renders_each_rows_level():

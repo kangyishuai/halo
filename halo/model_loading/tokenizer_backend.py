@@ -35,6 +35,7 @@ def _rebuild_proxy(tokenizer: Any) -> GigatokenTokenizerProxy:
     proxy = GigatokenTokenizerProxy.__new__(GigatokenTokenizerProxy)
     object.__setattr__(proxy, "_wrapped", tokenizer)
     object.__setattr__(proxy, "_compat", None)
+    object.__setattr__(proxy, "_raw_encoder", None)
     return proxy
 
 
@@ -51,23 +52,40 @@ class GigatokenTokenizerProxy:
             )
         object.__setattr__(self, "_wrapped", tokenizer)
         object.__setattr__(self, "_compat", gigatoken.Tokenizer(tokenizer).as_hf())
+        object.__setattr__(self, "_raw_encoder", None)
 
     def __call__(self, text: Any = None, **kwargs: Any) -> Any:
         if self._compat is None:
             object.__setattr__(self, "_compat", gigatoken.Tokenizer(self._wrapped).as_hf())
         return self._compat(text, **kwargs)
 
+    @property
+    def wrapped_tokenizer(self) -> PreTrainedTokenizer:
+        return self._wrapped
+
+    def raw_text_encoder(self):
+        """Return the native encoder after the raw-text equivalence probes pass."""
+        if self._raw_encoder is None:
+            raw = _verified_raw_text_encoder(self._wrapped)
+            object.__setattr__(self, "_raw_encoder", raw if raw is not None else False)
+        return None if self._raw_encoder is False else self._raw_encoder
+
+    def encode_raw_text_batch(self, texts: list[str]) -> list[list[int]] | None:
+        """Encode plain documents, or decline native batching when its token IDs differ."""
+        encoder = self.raw_text_encoder()
+        return None if encoder is None else encoder.encode_batch(texts).to_list()
+
     @property  # type: ignore[misc]
     def __class__(self) -> type:
         return type(self._wrapped)
 
     def __getattr__(self, name: str) -> Any:
-        if name in ("_wrapped", "_compat"):
+        if name in ("_wrapped", "_compat", "_raw_encoder"):
             raise AttributeError(name)
         return getattr(self._wrapped, name)
 
     def __setattr__(self, name: str, value: Any) -> None:
-        if name in ("_wrapped", "_compat"):
+        if name in ("_wrapped", "_compat", "_raw_encoder"):
             object.__setattr__(self, name, value)
         else:
             setattr(self._wrapped, name, value)
@@ -130,6 +148,37 @@ def resolve_tokenizer_backend(tokenizer: PreTrainedTokenizer, backend: str) -> P
     _verify_backend_equivalence(tokenizer, proxy)
     logger.info("Tokenizing with the gigatoken backend (IDs verified against %s).", tokenizer.name_or_path)
     return proxy
+
+
+def _verified_raw_text_encoder(tokenizer: PreTrainedTokenizer, encoder=None):
+    probes = _equivalence_probes(tokenizer)
+    expected = [tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"] for text in probes]
+    try:
+        if encoder is None:
+            encoder = gigatoken.Tokenizer(tokenizer.backend_tokenizer)
+        verified = encoder.encode_batch(probes).to_list() == expected
+    except (AttributeError, TypeError, ValueError, RuntimeError) as exc:
+        logger.warning("Gigatoken raw-text batch probe failed (%s); using per-document encoding.", type(exc).__name__)
+        return None
+    if not verified:
+        logger.warning("Gigatoken raw-text batch IDs differ; using per-document encoding.")
+        return None
+    return encoder
+
+
+def resolve_arrow_raw_encoder(tokenizer: PreTrainedTokenizer):
+    """Verify and resolve an encoder for an immediate plain-text Arrow bake."""
+    if type(tokenizer) is GigatokenTokenizerProxy:
+        return tokenizer.raw_text_encoder()
+    if gigatoken is None:
+        raise ImportError(
+            "tokenizer_backend='gigatoken' requires the gigatoken package. "
+            "Install the extra: uv pip install 'halo[gigatoken]'."
+        )
+    encoder = gigatoken.Tokenizer(tokenizer)
+    _verify_backend_equivalence(tokenizer, encoder.as_hf())
+    logger.info("Tokenizing with the gigatoken backend (IDs verified against %s).", tokenizer.name_or_path)
+    return _verified_raw_text_encoder(tokenizer, encoder)
 
 
 def install_processor_backend(processor: Any, backend: str) -> Any:
