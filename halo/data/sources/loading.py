@@ -4,7 +4,10 @@ import hashlib
 import os
 import pickle
 from collections.abc import Mapping
+from stat import S_ISREG
 
+import pyarrow as pa
+import pyarrow.parquet as pq
 from datasets import Dataset, DatasetDict, concatenate_datasets, load_dataset, load_from_disk
 
 from halo.data.pipeline.coordinated_map import datasets_cache_dir, run_load_rank_first
@@ -34,6 +37,7 @@ from halo.data.sources.paths import (
 from halo.data.sources.replica_identity import reject_divergent_replicas
 from halo.data.sources.s3_dataset_store import load_dataset_from_s3_uri, share_control_files
 from halo.data.sources.sharded_dataset import ShardedDatasetLoader
+from halo.env import env_flag
 from halo.log import info_logger
 from halo.runtime.collectives import combine_across_ranks
 from halo.runtime.consensus import (
@@ -56,6 +60,61 @@ _DEFAULT_DATA_SEED = 42
 
 # Separates the ``conversation`` fallback from a declared column, the only one worth failing on.
 _UNDECLARED = object()
+
+# Upper bound on footer-declared decoded bytes, before constructing an in-memory Arrow table.
+_LOCAL_PARQUET_DECODED_LIMIT = 768 << 20
+
+
+def _read_local_text_parquet(path: str) -> DatasetDict | None:
+    """Short-circuit the dataset builder for bounded, plain local text parquet files."""
+    before = os.stat(path)
+    if not S_ISREG(before.st_mode):
+        return None
+
+    identity = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns, before.st_ctime_ns)
+    try:
+        with pq.ParquetFile(path) as parquet:
+            schema = parquet.schema_arrow
+            if (
+                tuple(schema.names) not in (("text",), ("id", "text"), ("text", "id"))
+                or schema.metadata
+                or any(
+                    field.metadata or not (pa.types.is_string(field.type) or pa.types.is_large_string(field.type))
+                    for field in schema
+                )
+                or not parquet.metadata.num_rows
+            ):
+                return None
+            decoded_bytes = sum(parquet.metadata.row_group(i).total_byte_size for i in range(parquet.num_row_groups))
+            if not 0 < decoded_bytes <= _LOCAL_PARQUET_DECODED_LIMIT:
+                return None
+            table = None
+            if env_flag("HALO_PARALLEL_PAGES"):
+                from halo.data.sources.parallel_pages import try_read  # noqa: PLC0415
+
+                table = try_read(path)
+                if table is not None:
+                    logger.info("Decoded local text pages in parallel.")
+            if table is None:
+                batches = []
+                total = 0
+                for batch in parquet.iter_batches(batch_size=2048):
+                    total += batch.nbytes
+                    if total > _LOCAL_PARQUET_DECODED_LIMIT or any(column.null_count for column in batch.columns):
+                        return None
+                    batches.append(batch)
+                table = pa.Table.from_batches(batches, schema=schema)
+    except (pa.ArrowInvalid, pa.ArrowNotImplementedError):
+        return None
+
+    after = os.stat(path)
+    if identity != (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+        return None
+    fingerprint = hashlib.sha256(
+        repr(("local-arrow-text-parquet-v1", os.path.realpath(path), identity)).encode()
+    ).hexdigest()[:16]
+    logger.info("Loaded local text Parquet through bounded Arrow input.")
+    return DatasetDict({"train": Dataset(table, split="train", fingerprint=fingerprint)})
 
 
 def load_dataset_from_source(path: str) -> Dataset | DatasetDict:
@@ -90,6 +149,11 @@ def load_dataset_from_source(path: str) -> Dataset | DatasetDict:
         if is_global_main_process():
             logger.info(f"Loading dataset from local {'file' if builder else 'path'}: {key}")
         try:
+            if builder == "parquet" and env_flag("HALO_DIRECT_TEXT_PARQUET"):
+                loaded = _read_local_text_parquet(key)
+                if loaded is not None:
+                    return loaded
+                logger.info("Direct text Parquet is inapplicable. Loading through the dataset builder.")
             if builder is not None:
                 return load_dataset(builder, data_files=key, keep_in_memory=False)
             return load_from_disk(key, keep_in_memory=False)

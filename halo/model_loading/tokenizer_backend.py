@@ -35,6 +35,7 @@ def _rebuild_proxy(tokenizer: Any) -> GigatokenTokenizerProxy:
     proxy = GigatokenTokenizerProxy.__new__(GigatokenTokenizerProxy)
     object.__setattr__(proxy, "_wrapped", tokenizer)
     object.__setattr__(proxy, "_compat", None)
+    object.__setattr__(proxy, "_raw_encoder", None)
     return proxy
 
 
@@ -51,23 +52,40 @@ class GigatokenTokenizerProxy:
             )
         object.__setattr__(self, "_wrapped", tokenizer)
         object.__setattr__(self, "_compat", gigatoken.Tokenizer(tokenizer).as_hf())
+        object.__setattr__(self, "_raw_encoder", None)
 
     def __call__(self, text: Any = None, **kwargs: Any) -> Any:
         if self._compat is None:
             object.__setattr__(self, "_compat", gigatoken.Tokenizer(self._wrapped).as_hf())
         return self._compat(text, **kwargs)
 
+    @property
+    def wrapped_tokenizer(self) -> PreTrainedTokenizer:
+        return self._wrapped
+
+    def raw_text_encoder(self):
+        """Return the native encoder after the raw-text equivalence probes pass."""
+        if self._raw_encoder is None:
+            raw = _verified_raw_text_encoder(self._wrapped)
+            object.__setattr__(self, "_raw_encoder", raw if raw is not None else False)
+        return None if self._raw_encoder is False else self._raw_encoder
+
+    def encode_raw_text_batch(self, texts: list[str]) -> list[list[int]] | None:
+        """Encode plain documents, or decline native batching when its token IDs differ."""
+        encoder = self.raw_text_encoder()
+        return None if encoder is None else encoder.encode_batch(texts).to_list()
+
     @property  # type: ignore[misc]
     def __class__(self) -> type:
         return type(self._wrapped)
 
     def __getattr__(self, name: str) -> Any:
-        if name in ("_wrapped", "_compat"):
+        if name in ("_wrapped", "_compat", "_raw_encoder"):
             raise AttributeError(name)
         return getattr(self._wrapped, name)
 
     def __setattr__(self, name: str, value: Any) -> None:
-        if name in ("_wrapped", "_compat"):
+        if name in ("_wrapped", "_compat", "_raw_encoder"):
             object.__setattr__(self, name, value)
         else:
             setattr(self._wrapped, name, value)
@@ -132,6 +150,37 @@ def resolve_tokenizer_backend(tokenizer: PreTrainedTokenizer, backend: str) -> P
     return proxy
 
 
+def _verified_raw_text_encoder(tokenizer: PreTrainedTokenizer, encoder=None):
+    probes = _equivalence_probes(tokenizer)
+    expected = [tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"] for text in probes]
+    try:
+        if encoder is None:
+            encoder = gigatoken.Tokenizer(tokenizer.backend_tokenizer)
+        verified = encoder.encode_batch(probes).to_list() == expected
+    except (AttributeError, TypeError, ValueError, RuntimeError) as exc:
+        logger.warning("Gigatoken raw-text batch probe failed (%s); using per-document encoding.", type(exc).__name__)
+        return None
+    if not verified:
+        logger.warning("Gigatoken raw-text batch IDs differ; using per-document encoding.")
+        return None
+    return encoder
+
+
+def resolve_arrow_raw_encoder(tokenizer: PreTrainedTokenizer, prepared=None):
+    """Verify and resolve an encoder for an immediate plain-text Arrow bake."""
+    if type(tokenizer) is GigatokenTokenizerProxy:
+        return tokenizer.raw_text_encoder()
+    if gigatoken is None:
+        raise ImportError(
+            "tokenizer_backend='gigatoken' requires the gigatoken package. "
+            "Install the extra: uv pip install 'halo[gigatoken]'."
+        )
+    encoder = prepared if prepared is not None else gigatoken.Tokenizer(tokenizer)
+    _verify_backend_equivalence(tokenizer, encoder.as_hf())
+    logger.info("Tokenizing with the gigatoken backend (IDs verified against %s).", tokenizer.name_or_path)
+    return _verified_raw_text_encoder(tokenizer, encoder)
+
+
 def install_processor_backend(processor: Any, backend: str) -> Any:
     """Install the ``backend`` tokenizer as ``processor.tokenizer`` on a VLM processor, which tokenizes internally."""
     if backend == "hf":
@@ -141,3 +190,30 @@ def install_processor_backend(processor: Any, backend: str) -> Any:
         raise ValueError(f"tokenizer_backend={backend!r} requires a processor with a .tokenizer attribute.")
     processor.tokenizer = resolve_tokenizer_backend(tokenizer, backend)
     return processor
+
+
+def resolve_native_batch_encode(tokenizer: PreTrainedTokenizer):
+    """The backend's batch encoder when the tokenizer keeps the plain ``TokenizersBackend`` encode semantics, else
+    ``None``. A subclass overriding ``__call__``, ``_encode_plus`` or ``_batch_encode_plus`` may apply its own
+    semantics (CodeLlama's fill-in-the-middle split), which the native path would bypass."""
+    from transformers.tokenization_utils_tokenizers import TokenizersBackend  # noqa: PLC0415
+
+    if not isinstance(tokenizer, TokenizersBackend):
+        return None
+    cls = type(tokenizer)
+    if any(
+        getattr(cls, name, None) is not getattr(TokenizersBackend, name, None)
+        for name in ("__call__", "_encode_plus", "_batch_encode_plus")
+    ):
+        return None
+    backend = tokenizer.backend_tokenizer
+    fast = getattr(backend, "encode_batch_fast", None)
+    # Preserve the wrapper for any active backend padding or truncation rules.
+    if (
+        fast is None
+        or backend.truncation is not None
+        or backend.padding is not None
+        or backend.encode_special_tokens != tokenizer.split_special_tokens
+    ):
+        return None
+    return fast

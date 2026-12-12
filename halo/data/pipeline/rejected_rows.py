@@ -3,9 +3,12 @@
 import logging
 from typing import Any
 
+import numpy as np
+import pyarrow as pa
+import pyarrow.compute as pc
 from datasets import Dataset, DatasetDict
 
-from halo.runtime.ranks import is_local_main_process
+from halo.runtime.ranks import is_local_main_process, launcher_global_world_size
 
 logger = logging.getLogger(__name__)
 
@@ -61,6 +64,71 @@ def is_valid_example(row: dict[str, Any], filter_field: str = "input_ids") -> bo
         return False
     mask = row.get("attention_mask")
     return mask is None or any(mask)
+
+
+def _is_sequence(column_type: pa.DataType) -> bool:
+    return pa.types.is_list(column_type) or pa.types.is_large_list(column_type)
+
+
+def _every_mask_has_a_nonzero(column: pa.ChunkedArray) -> bool:
+    """``any(mask)`` per row, from the list offsets and one vectorized reduction per chunk; false on an empty cell."""
+    for chunk in column.chunks:
+        values = chunk.values
+        if values.null_count:
+            return False
+        offsets = chunk.offsets.to_numpy()
+        if len(offsets) < 2:
+            continue
+        # An empty list makes ``any`` false and leaves reduceat with no segment; both mean the proof cannot hold.
+        if np.any(np.diff(offsets) <= 0):
+            return False
+        begin, end = int(offsets[0]), int(offsets[-1])
+        values = chunk.values.slice(begin, end - begin)
+        nonzero = (
+            values.to_numpy(zero_copy_only=False)
+            if pa.types.is_boolean(values.type)
+            else pc.not_equal(values, 0).to_numpy(zero_copy_only=False)
+        )
+        if not np.logical_or.reduceat(nonzero, offsets[:-1] - begin).all():
+            return False
+    return True
+
+
+def all_rows_valid(dataset: Dataset, filter_field: str = "input_ids") -> bool:
+    """Whether every row passes :func:`is_valid_example`, proved from the Arrow table instead of a Python row loop.
+
+    ``False`` covers a failing row and a table outside the proven shape (a view, a null cell, a non-list column, an
+    empty split), so a caller that skips work on ``True`` must run the real filter on ``False``. The proof reads list
+    lengths, offsets and mask values only; it never materializes a row.
+    """
+    if not isinstance(dataset, Dataset) or dataset._indices is not None or len(dataset) == 0:
+        return False
+    # A transform or column projection can change what the row predicate actually receives.
+    row_format = dataset.format
+    if row_format["type"] is not None or row_format["columns"] != dataset.column_names or row_format["format_kwargs"]:
+        return False
+    table = dataset.data.table
+    if filter_field not in table.column_names:
+        return False
+    inputs = table.column(filter_field)
+    if inputs.null_count or not _is_sequence(inputs.type) or not pa.types.is_integer(inputs.type.value_type):
+        return False
+    if pc.min(pc.list_value_length(inputs)).as_py() < 1:
+        return False
+    if "attention_mask" not in table.column_names:
+        return True
+    mask = table.column("attention_mask")
+    if mask.null_count or not _is_sequence(mask.type):
+        return False
+    if not (pa.types.is_integer(mask.type.value_type) or pa.types.is_boolean(mask.type.value_type)):
+        return False
+    return _every_mask_has_a_nonzero(mask)
+
+
+def should_skip_rejection_filter(dataset: Dataset, filter_field: str = "input_ids") -> bool:
+    """Whether a single-process run may skip the per-row filter: one launched process and every row proven valid. A
+    multi-process launch keeps the coordinated filter, whose cache file and store joins are collective."""
+    return launcher_global_world_size() == 1 and all_rows_valid(dataset, filter_field)
 
 
 def dataset_total_size(dataset: Dataset | DatasetDict) -> int:

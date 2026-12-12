@@ -10,9 +10,11 @@ import shutil
 import types
 import uuid
 from collections.abc import Callable
+from threading import Lock
 from typing import Any
 
 import datasets
+import multiprocess
 import numpy as np
 import pyarrow as pa
 import pyarrow.compute as pc
@@ -43,6 +45,12 @@ _scratch_cache_dir: str | None = None
 
 # The rows TRL's ``pack_dataset`` packs as one unit: its batched map leaves ``batch_size`` at the datasets default.
 _PACK_BATCH_ROWS = inspect.signature(Dataset.map).parameters["batch_size"].default
+
+# Map callables a forked worker inherits at pool creation, keyed by the cache file that names the operation. A captured
+# tokenizer is about 7 MB; handing it to every task costs a pickle and an unpickle per worker, which this skips where the
+# platform forks. The entry is removed after the operation, so nothing outlives its map.
+_inherited_map_callables: dict[str, tuple[Callable, int]] = {}
+_inherited_map_lock = Lock()
 
 
 def _pack_wrapped_with_document_lengths(examples: pa.Table, seq_length: int) -> pa.Table:
@@ -136,6 +144,23 @@ def _load_map_callable(payload: bytes, cache_key: str) -> Callable:
     return ForkingPickler.loads(payload)
 
 
+def _load_inherited_map_callable(key: str, cache_key: str) -> Callable:
+    """The callable a forked worker inherited; ``cache_key`` only enters the fingerprint. A worker that does not hold
+    ``key`` did not fork from the process that registered it, so the pickled payload was the only way to carry it."""
+    try:
+        return _inherited_map_callables[key][0]
+    except KeyError as e:
+        raise RuntimeError(
+            f"The dataset map worker did not inherit the callable registered as {key!r}; a start method other than "
+            f"'fork' cannot carry it, and the operation must use the pickled callable instead."
+        ) from e
+
+
+def _inherits_map_callable() -> bool:
+    """Whether a worker forked from this process carries its module state."""
+    return multiprocess.get_start_method() == "fork"
+
+
 class _PickledOnceCallable:
     """A multi-worker map callable that pickles itself once: ``datasets`` pickles the callable into each task serially,
     about a second each for a captured tokenizer. ``cache_key`` rides along so the fingerprint ``datasets`` takes of
@@ -145,15 +170,35 @@ class _PickledOnceCallable:
         self._fn = functools.partial(fn, **fn_kwargs) if fn_kwargs else fn
         self._cache_key = cache_key
         self._payload: bytes | None = None
+        self._inherited = _inherits_map_callable()
+        self._registered = self._inherited
+        if self._inherited:
+            with _inherited_map_lock:
+                fn, count = _inherited_map_callables.get(cache_key, (self._fn, 0))
+                _inherited_map_callables[cache_key] = (fn, count + 1)
 
     def __call__(self, *args, **kwargs):
         return self._fn(*args, **kwargs)
 
     def __reduce__(self):
+        if self._inherited:
+            return _load_inherited_map_callable, (self._cache_key, self._cache_key)
         if self._payload is None:
             # The pickler the pool's task queue uses, so a worker rebuilds what a per-task pickle would carry.
             self._payload = bytes(ForkingPickler.dumps(self._fn))
         return _load_map_callable, (self._payload, self._cache_key)
+
+    def release(self) -> None:
+        """Drop the inherited entry once the pool that forked it is gone."""
+        with _inherited_map_lock:
+            if not self._registered:
+                return
+            fn, count = _inherited_map_callables[self._cache_key]
+            if count == 1:
+                del _inherited_map_callables[self._cache_key]
+            else:
+                _inherited_map_callables[self._cache_key] = (fn, count - 1)
+            self._registered = False
 
 
 def _remove_columns_by_split(
@@ -214,11 +259,6 @@ def _cached_map_or_filter(
         )
     reject_self_capturing_fn(fn, num_proc, operation_name)
     cache_file_name = map_cache_file_name(operation, fn, dataset, desc, op_kwargs, cache_key_extras=cache_key_extras)
-    # Wrapped after the naming, which reads the bare callable's source and closure. A coroutine function stays bare:
-    # datasets' map and filter pick their async path off the callable they are handed.
-    if _maps_in_workers(num_proc) and not inspect.iscoroutinefunction(fn):
-        fn = _PickledOnceCallable(fn, op_kwargs.pop("fn_kwargs", None), cache_file_name)
-
     run_operation = getattr(dataset, operation)
     if operation == "map" and isinstance(dataset, DatasetDict):
         by_split = _remove_columns_by_split(dataset, op_kwargs.get("remove_columns"))
@@ -226,13 +266,20 @@ def _cached_map_or_filter(
             run_operation = functools.partial(_map_with_columns_by_split, dataset)
             op_kwargs = {**op_kwargs, "remove_columns": by_split}
 
-    return coordinated_dataset_operation(
-        lambda **kwargs: run_operation(fn, desc=desc, **op_kwargs, **kwargs),
-        dataset=dataset,
-        operation_name=operation_name,
-        num_proc=num_proc,
-        cache_file_name=cache_file_name,
-    )
+    # Datasets reads its async path off the callable, so a coroutine stays bare.
+    if _maps_in_workers(num_proc) and not inspect.iscoroutinefunction(fn):
+        fn = _PickledOnceCallable(fn, op_kwargs.pop("fn_kwargs", None), cache_file_name)
+    try:
+        return coordinated_dataset_operation(
+            lambda **kwargs: run_operation(fn, desc=desc, **op_kwargs, **kwargs),
+            dataset=dataset,
+            operation_name=operation_name,
+            num_proc=num_proc,
+            cache_file_name=cache_file_name,
+        )
+    finally:
+        if isinstance(fn, _PickledOnceCallable):
+            fn.release()
 
 
 def coordinated_map(
@@ -463,9 +510,17 @@ def coordinated_pack(
             pack, batched=True, batch_size=1, remove_columns=["batch_start"], desc=operation_name, **operation_kwargs
         )
 
-    packed = coordinated_dataset_operation(
-        pack_rows, dataset=dataset, operation_name=operation_name, num_proc=num_proc, cache_file_name=cache_file_name
-    )
+    try:
+        packed = coordinated_dataset_operation(
+            pack_rows,
+            dataset=dataset,
+            operation_name=operation_name,
+            num_proc=num_proc,
+            cache_file_name=cache_file_name,
+        )
+    finally:
+        if isinstance(pack, _PickledOnceCallable):
+            pack.release()
     # TRL's own restore: the input's format, its format columns joined by the ones the packer added.
     source_format = documents.format
     added = [name for name in packed.column_names if name not in documents.column_names]
