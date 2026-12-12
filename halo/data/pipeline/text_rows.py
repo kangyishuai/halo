@@ -5,6 +5,7 @@ from collections.abc import Callable
 from typing import Any
 
 from transformers import PreTrainedTokenizer
+from transformers.tokenization_utils_tokenizers import TokenizersBackend
 
 from halo.data.chat_render import (
     render_chat_template,
@@ -19,6 +20,7 @@ from halo.data.conversation import (
     resolve_json_value,
 )
 from halo.data.pipeline.rejected_rows import build_rejection_row
+from halo.model_loading.tokenizer_backend import GigatokenTokenizerProxy
 from halo.models.introspection.context_window import is_bounded_length
 
 _TEXT_RENDER_KNOBS = (
@@ -28,6 +30,8 @@ _TEXT_RENDER_KNOBS = (
     "interleaved_thinking",
     *TEMPLATE_COLUMN_KNOBS,
 )
+
+TEXT_TOKENIZE_BATCH_ROWS = 128
 
 
 def text_render_kwargs(args) -> dict[str, Any]:
@@ -152,6 +156,26 @@ def build_chat_row_processor(
     return process_row
 
 
+def _complete_text_row(
+    ids: list[int],
+    *,
+    eos_id: int | None,
+    max_length: int,
+    append_eos: bool,
+    truncate: bool,
+) -> dict[str, Any]:
+    """One raw document's row: the EOS is reserved before truncation, so a document at or over ``max_length`` keeps
+    it."""
+    add_eos = append_eos and eos_id is not None
+    if truncate:
+        cap = max_length - 1 if add_eos else max_length
+        if len(ids) > cap:
+            ids = ids[:cap]
+    if add_eos:
+        ids = ids + [eos_id]
+    return {"input_ids": ids, "attention_mask": [1] * len(ids)}
+
+
 def build_text_row_processor(
     tokenizer: PreTrainedTokenizer,
     max_length: int,
@@ -169,14 +193,79 @@ def build_text_row_processor(
         if not isinstance(text, str) or not text:
             return build_rejection_row()
         ids = tokenizer(text, add_special_tokens=False, truncation=False)["input_ids"]
-        add_eos = append_eos and eos_id is not None
-        # Reserve the last slot for EOS before appending, so an at/over-max_length doc keeps its EOS.
-        if truncate:
-            cap = max_length - 1 if add_eos else max_length
-            if len(ids) > cap:
-                ids = ids[:cap]
-        if add_eos:
-            ids = ids + [eos_id]
-        return {"input_ids": ids, "attention_mask": [1] * len(ids)}
+        return _complete_text_row(ids, eos_id=eos_id, max_length=max_length, append_eos=append_eos, truncate=truncate)
 
     return process_row
+
+
+def _resolve_native_batch_encode(tokenizer: PreTrainedTokenizer):
+    """The backend's batch encoder when the tokenizer keeps the plain ``TokenizersBackend`` encode semantics, else
+    ``None``. A subclass overriding ``__call__``, ``_encode_plus`` or ``_batch_encode_plus`` may apply its own
+    semantics (CodeLlama's fill-in-the-middle split), which the native path would bypass."""
+    if not isinstance(tokenizer, TokenizersBackend):
+        return None
+    cls = type(tokenizer)
+    if any(
+        getattr(cls, name, None) is not getattr(TokenizersBackend, name, None)
+        for name in ("__call__", "_encode_plus", "_batch_encode_plus")
+    ):
+        return None
+    backend = tokenizer.backend_tokenizer
+    fast = getattr(backend, "encode_batch_fast", None)
+    # Preserve the wrapper for any active backend padding or truncation rules.
+    if (
+        fast is None
+        or backend.truncation is not None
+        or backend.padding is not None
+        or backend.encode_special_tokens != tokenizer.split_special_tokens
+    ):
+        return None
+    return fast
+
+
+def _raw_text_batch_ids(tokenizer: PreTrainedTokenizer, documents: list[str]) -> list[list[int]]:
+    # Fast tokenizers can return just the IDs without computing offsets or assembling unused batch fields.
+    if type(tokenizer) is GigatokenTokenizerProxy:
+        if _resolve_native_batch_encode(tokenizer.wrapped_tokenizer) is not None:
+            encoded = tokenizer.encode_raw_text_batch(documents)
+            if encoded is not None:
+                return encoded
+    else:
+        native = _resolve_native_batch_encode(tokenizer)
+        if native is not None:
+            return [encoding.ids for encoding in native(documents, add_special_tokens=False)]
+    # The tokenizer's own single-document path: an overridden encode keeps its semantics, and an object with no proven
+    # list support is never handed one.
+    return [tokenizer(document, add_special_tokens=False, truncation=False)["input_ids"] for document in documents]
+
+
+def build_text_batch_row_processor(
+    tokenizer: PreTrainedTokenizer,
+    max_length: int,
+    text_field: str = "text",
+    append_eos: bool = True,
+    truncate: bool = True,
+) -> Callable[[dict[str, Any]], dict[str, Any]]:
+    """Batched form of :func:`build_text_row_processor`: encode natively where compatible and finish each document alone, so
+    an empty, invalid or over-length document keeps the single-row map's rejection, EOS and truncation rules."""
+    eos_id = tokenizer.eos_token_id
+
+    def process_batch(rows: dict[str, Any]) -> dict[str, Any]:
+        # A wrong text_field rejects every row, as the single-row map's ``row.get`` does, so the dropped split still
+        # raises the config message naming text_field rather than a KeyError.
+        texts = rows[text_field] if text_field in rows else [None] * len(next(iter(rows.values())))
+        documents = [text for text in texts if isinstance(text, str) and text]
+        # The mask returned here is discarded: every kept row's mask is rebuilt as all ones below.
+        encoded = _raw_text_batch_ids(tokenizer, documents) if documents else []
+        ids = iter(encoded)
+        finished = [
+            _complete_text_row(
+                next(ids), eos_id=eos_id, max_length=max_length, append_eos=append_eos, truncate=truncate
+            )
+            if isinstance(text, str) and text
+            else build_rejection_row()
+            for text in texts
+        ]
+        return {column: [row[column] for row in finished] for column in ("input_ids", "attention_mask")}
+
+    return process_batch
