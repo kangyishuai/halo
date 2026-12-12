@@ -7,10 +7,10 @@ description: Fine-tune Inkling 2 Mini to abstain when the supplied evidence does
 base_commit: 6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2
 run:
   command: python -B competition/reproduce.py train
-  config: competition/citation_scope/eval-lock.json
+  config: competition/citation_scope/recipe.yaml
   gpus: 1
   hardware: H200
-  minutes: 9.73
+  minutes: null
 result:
   metric: Strict evidence checks passed
   unit: checks out of 20
@@ -60,14 +60,25 @@ builds_on:
 - https://rajpurkar.github.io/SQuAD-explorer/
 writeup: https://huggingface.co/spaces/kang0110/halo-ft-inkling-citation-writeup
 artifacts:
-- competition/citation_scope/evidence
+- competition/citation_scope/recipe.yaml
+- competition/citation_scope/eval-lock.json
+- competition/citation_scope/evidence/general-results-42.jsonl
+- competition/citation_scope/evidence/general-results-43.jsonl
+- competition/citation_scope/evidence/general-results-44.jsonl
+- competition/citation_scope/evidence/repeat-adjudication.json
+- competition/citation_scope/evidence/results-42.jsonl
+- competition/citation_scope/evidence/results-43.jsonl
+- competition/citation_scope/evidence/results-44.jsonl
+- competition/citation_scope/evidence/training-code-origin.json
 agents:
 - name: Codex
   model: GPT-6.2 Sol
 - name: DeepSeek Harness
   model: DeepSeek V4.1 Flash
 notes: The inference adapter keeps the trained tensor bytes and reduces LoRA alpha from 32 to 24. Training ran
-  on the pinned Halo source commit e4048dd7cbbfbc71dacf58281fa0f9063675af9f.
+  on the pinned Halo source commit e4048dd7cbbfbc71dacf58281fa0f9063675af9f. The trainer reported 113.9 seconds
+  across 48 steps. The 9.73 minutes cover evaluation startup and three replays. End-to-end training time was
+  not recorded.
 limitations: Six evaluation groups use the same pair of Census releases. Generic controls comprise eight short-answer
   questions.
 extra:

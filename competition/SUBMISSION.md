@@ -3,7 +3,7 @@
 - Track: `ft-inkling`
 - Model: `thinkingmachines/Inkling-2-Mini`
 - Team lead: @kangyishuai
-- Planned public branch: `submission/ft-inkling-citation-scope`
+- Public branch: `submission/ft-inkling-citation-scope`
 
 ## Method
 
@@ -15,7 +15,9 @@ On one H200, every one of three greedy decoding reruns passed 19/20 strict evide
 
 ## Reproduce
 
-From the root of this branch, use one H200 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
+Use the final submission checkout for both the base model and the adapter. Both models start the answer with the same opening brace and decode greedily until a JSON object parses or 128 new tokens are generated. The general controls use a 24-token cap. Temperature and top_p are inactive. The base run disables the loaded adapter. The candidate enables the same trained weights with LoRA alpha reduced from 32 to 24.
+
+From the root of this branch, use one H200 in the Halo image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`. The first command repeats training with [the 48-step recipe](citation_scope/recipe.yaml). The [evaluation lock](citation_scope/eval-lock.json) identifies the fixed inputs and seeds. The loop scores the recorded base and published adapter separately, one seed per process.
 
 ```bash
 python -B competition/reproduce.py train
@@ -30,9 +32,13 @@ Each run prints a new output directory. To choose one, set `OUT` to a fresh abso
 
 The three reruns took about 10 minutes including application startup. The training recipe, pinned Halo source checkout and input reconstruction command are under `competition/citation_scope`.
 
+## Platforms used
+
+Modal hosted 48 H200 training steps on 96 examples and the paired evaluations. The trainer reported 113.9 seconds. The 9.73-minute measurement covers application startup and three evaluation replays. We did not measure the complete training command.
+
 ## Sources and scope
 
-The adapter builds on Inkling 2 Mini and SQuAD 2.0. Census and BTS documents supply the evaluation evidence. Six of the groups share one Census release pair. Modal provided the H200 for training and evaluation.
+The adapter builds on Inkling 2 Mini and SQuAD 2.0. Census and BTS documents supply the evaluation evidence. Six of the groups share one Census release pair.
 
 ## Acknowledgment
 
