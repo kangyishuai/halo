@@ -26,6 +26,8 @@ RESULTS_PATH = SCOPE / "results.json"
 PROVENANCE_PATH = SCOPE / "PROVENANCE.json"
 sys.path.insert(0, str(SCOPE))
 
+from verify import release_problems  # noqa: E402
+
 import harmony_scoring as scoring  # noqa: E402
 
 TOP_LEVEL_KEYS = {
@@ -212,32 +214,26 @@ class ManifestTests(unittest.TestCase):
                 for digest in record["source_summary_sha256"].values():
                     self.assertRegex(digest, r"^[0-9a-f]{64}$")
 
-    def test_public_links_are_blank_until_published(self):
-        manifest = self.manifest
-        self.assertIs(manifest["final_review"], False)
-        self.assertEqual(manifest["finetune"]["checkpoint"], "")
-        self.assertEqual(manifest["finetune"]["dataset"], "")
-        self.assertEqual(manifest["finetune"]["post"], "")
-        self.assertEqual(manifest["writeup"], "")
-        self.assertEqual(manifest["trajectories"], [])
-        self.assertEqual(manifest["partner_tracks"], [])
-        self.assertEqual(manifest["builds_on"], [])
-        self.assertEqual(manifest["partner"]["used"], "")
-        self.assertEqual(manifest["partner"]["url"], "")
-        self.assertEqual(manifest["partner"]["video"], "")
-        self.assertTrue(manifest["extra"]["checkpoint_status"].startswith("UNPUBLISHED"))
-        raw = MANIFEST_PATH.read_text(encoding="utf-8")
-        self.assertNotIn("http", raw.lower())
+    def test_bound_inputs_and_platform(self):
+        self.assertEqual(release_problems(self.manifest), [])
+        self.assertEqual(self.manifest["trajectories"], [])
+        self.assertEqual(self.manifest["builds_on"], [])
+        self.assertEqual(self.manifest["partner"]["url"], "")
+        self.assertEqual(self.manifest["partner"]["video"], "")
+        if not self.manifest["final_review"]:
+            self.assertTrue(self.manifest["extra"]["checkpoint_status"].startswith("UNPUBLISHED"))
+            self.assertNotIn("http", MANIFEST_PATH.read_text(encoding="utf-8").lower())
 
     def test_commands_and_paths_point_at_package_entries(self):
         manifest = self.manifest
-        self.assertIn("run_pipeline.sh", manifest["run"]["command"])
-        self.assertIn("eval.sh", manifest["finetune"]["eval_command"])
+        self.assertIn("run_pipeline.sh", manifest["finetune"]["command"])
+        self.assertEqual(manifest["finetune"]["eval_command"], "python -B competition/reproduce.py eval")
+        if not manifest["final_review"]:
+            self.assertTrue((ROOT / manifest["finetune"]["eval_data"]).is_file())
         for relative in (
             manifest["run"]["config"],
             manifest["finetune"]["recipe"],
             manifest["finetune"]["dataset_code"],
-            manifest["finetune"]["eval_data"],
             *manifest["artifacts"],
         ):
             self.assertTrue((ROOT / relative).is_file(), relative)
@@ -271,7 +267,7 @@ class ManifestTests(unittest.TestCase):
         self.assertIn("ft-gpt-oss", text)
         self.assertIn("openai/gpt-oss-20b", text)
         self.assertIn(MODEL_REVISION, text)
-        self.assertIn("final_review", text)
+        self.assertIn("competition/reproduce.py eval", text)
         self.assertIn("15.33", text)
         self.assertIn("94.67", text)
         self.assertNotIn("http", text.lower())

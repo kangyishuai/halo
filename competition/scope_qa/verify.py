@@ -136,6 +136,52 @@ def load_yaml(path):
     return yaml.safe_load(text)
 
 
+# Pinned inputs are compared locally. Publication and access are checked separately.
+FROZEN_SPLITS_AND_MODEL = {
+    "checkpoint": "https://huggingface.co/kang0110/halo-ft-gpt-oss-scope/tree/ad1c7922b9504df666f94d987f3b9946ac86408e",
+    "dataset": "https://huggingface.co/datasets/kang0110/halo-ft-gpt-oss-scope/blob/bd2cee75b0d6130f66289c695816b41ad96dba9d/train.jsonl",
+    "eval_data": "https://huggingface.co/datasets/kang0110/halo-ft-gpt-oss-scope/blob/bd2cee75b0d6130f66289c695816b41ad96dba9d/test.jsonl"
+}
+WRITEUP_SHA256 = [
+    "0ee1d886163e6d7a0dad5be82f3360bbcae39437f3bf28f151a1f82f2659e054",
+    "202dc49915f6477af86848006977262ab5534c464c489f56e46821135ade534d"
+]
+
+
+def release_problems(manifest):
+    """Check the draft or the bound manifest without accessing any host."""
+    errors = []
+    final = manifest.get("final_review")
+    fine = manifest.get("finetune", {})
+    run = manifest.get("run", {})
+    if type(final) is not bool:
+        errors.append("final_review must be a boolean")
+    if manifest.get("partner_tracks") != ["modal"] or "Modal" not in manifest.get("partner", {}).get("used", ""):
+        errors.append("Modal coverage must be disclosed")
+    if run.get("command") != "python -B competition/reproduce.py train" or run.get("config") != "competition/scope_qa/sft-gptoss-scope.yaml":
+        errors.append("wrong training entry or configuration")
+    if fine.get("command") != "bash competition/scope_qa/run_pipeline.sh --eval-seeds \"0 1 2\"":
+        errors.append("wrong training recipe command")
+    if fine.get("eval_command") != "python -B competition/reproduce.py eval":
+        errors.append("wrong single-model scoring command")
+    if not (ROOT / "competition/reproduce.py").is_file():
+        errors.append("missing reproduction entry")
+    fields = FROZEN_SPLITS_AND_MODEL if final else {"checkpoint": "", "dataset": "", "eval_data": "competition/scope_qa/PROVENANCE.json"}
+    for key, expected in fields.items():
+        if fine.get(key) != expected:
+            errors.append(f"unexpected finetune.{key}")
+    note = manifest.get("writeup")
+    post = fine.get("post")
+    if final:
+        if not isinstance(note, str) or hashlib.sha256(note.encode()).hexdigest() not in WRITEUP_SHA256:
+            errors.append("writeup does not match a reviewed version")
+        if not isinstance(post, str) or not re.fullmatch(r"https://x[.]com/[A-Za-z0-9_]{1,15}/status/[1-9][0-9]{0,20}", post):
+            errors.append("missing or malformed X post address")
+    elif note != "" or post != "":
+        errors.append("unbound draft must not claim a writeup or post")
+    return errors
+
+
 def check_manifest(checker, manifest, results, provenance):
     checker.equal(set(manifest), EXPECTED_MANIFEST_KEYS, "manifest holds exactly the template keys")
     checker.equal(set(manifest.get("run", {})), EXPECTED_RUN_KEYS, "run holds exactly the template keys")
@@ -148,29 +194,23 @@ def check_manifest(checker, manifest, results, provenance):
     checker.equal(manifest.get("schema"), 1, "manifest schema is 1")
     checker.equal(manifest.get("track"), "ft-gpt-oss", "track is ft-gpt-oss")
     checker.equal(manifest.get("base_commit"), "6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2", "base_commit is the official base")
-    checker.check(manifest.get("final_review") is False, "final_review is false")
-    checker.equal(manifest.get("partner_tracks"), [], "no partner track is claimed")
+    problems = release_problems(manifest)
+    checker.equal(problems, [], "bound platform, commands, writeup, post and Hub revisions")
     checker.equal(manifest.get("trajectories"), [], "no trajectory is claimed")
     checker.equal(manifest.get("builds_on"), [], "builds_on is empty")
-    checker.equal(manifest.get("writeup"), "", "writeup is explicitly empty")
-    checker.equal(manifest.get("finetune", {}).get("checkpoint", None), "", "checkpoint is explicitly empty")
-    checker.equal(manifest.get("finetune", {}).get("dataset", None), "", "training dataset is explicitly empty")
-    checker.equal(manifest.get("finetune", {}).get("post", None), "", "X post is explicitly empty")
-    for key in ("used", "url", "video"):
-        checker.equal(manifest.get("partner", {}).get(key, None), "", f"partner.{key} is empty")
-    checker.check(
-        str(manifest.get("extra", {}).get("checkpoint_status", "")).startswith("UNPUBLISHED"),
-        "checkpoint status is explicit",
-    )
-    checker.check(all(isinstance(value, str) for value in manifest.get("extra", {}).values()), "every extra value is a string")
-    raw = MANIFEST.read_text(encoding="utf-8")
-    checker.check("http" not in raw.lower(), "manifest claims no public URL")
+    for key in ("url", "video"):
+        checker.equal(manifest["partner"][key], "", f"partner.{key} is empty")
+    if manifest.get("final_review"):
+        checker.check("checkpoint_status" not in manifest["extra"], "no stale publication status")
+    else:
+        checker.check(manifest["extra"]["checkpoint_status"].startswith("UNPUBLISHED"), "draft checkpoint status")
+        checker.check("http" not in MANIFEST.read_text(encoding="utf-8").lower(), "draft manifest has no public URL")
+    checker.check(all(isinstance(v, str) for v in manifest["extra"].values()), "every extra value is a string")
 
     run = manifest.get("run", {})
     checker.equal(run.get("hardware"), "H100", "run.hardware is H100")
     checker.equal(run.get("gpus"), 1, "run.gpus is 1")
     checker.check(run.get("minutes") is None, "run.minutes is unmeasured")
-    checker.check(str(run.get("command", "")).startswith("bash "), "run.command calls bash")
     checker.check(
         bool(run.get("config")) and (ROOT / run["config"]).is_file(),
         "run.config exists",
@@ -201,11 +241,8 @@ def check_manifest(checker, manifest, results, provenance):
     for key in ("recipe", "dataset_code"):
         path = manifest.get("finetune", {}).get(key)
         checker.check(bool(path) and (ROOT / path).is_file(), f"finetune.{key} exists", str(path))
-    checker.check(
-        bool(manifest.get("finetune", {}).get("eval_data")) and (ROOT / manifest["finetune"]["eval_data"]).is_file(),
-        "finetune.eval_data exists",
-    )
-    checker.check(str(manifest.get("finetune", {}).get("eval_command", "")).startswith("bash "), "finetune.eval_command calls bash")
+    if not manifest.get("final_review"):
+        checker.check((ROOT / manifest["finetune"]["eval_data"]).is_file(), "draft evaluation provenance exists")
     checker.check(str(manifest.get("finetune", {}).get("command", "")).startswith("bash "), "finetune.command calls bash")
     for path in manifest.get("artifacts", []):
         checker.check((ROOT / path).is_file(), f"artifact exists: {path}")
@@ -226,7 +263,7 @@ def check_manifest(checker, manifest, results, provenance):
     submission_text = SUBMISSION.read_text(encoding="utf-8")
     checker.check("ft-gpt-oss" in submission_text, "SUBMISSION.md names the track")
     checker.check("openai/gpt-oss-20b" in submission_text, "SUBMISSION.md names the model")
-    checker.check("final_review" in submission_text, "SUBMISSION.md states final_review")
+    checker.check("competition/reproduce.py eval" in submission_text, "SUBMISSION.md gives the replay command")
     checker.check("http" not in submission_text.lower(), "SUBMISSION.md claims no public URL")
 
 
@@ -415,7 +452,7 @@ def main():
 
     paths = {
         "original": f"{results['model']['id']}@{results['model']['revision']}",
-        "product": "UNPUBLISHED: finetune.checkpoint is empty and no adapter URL is claimed",
+        "product": manifest["finetune"]["checkpoint"] or "No Hub address in this draft",
         "seed": "42 (training); 0/1/2 are evaluation seeds over one adapter",
         "train_rows": "generated or public-HF pinned: " + results["data"]["train"]["sha256"],
         "eval_rows": "generated or public-HF pinned: " + results["data"]["test"]["sha256"],
