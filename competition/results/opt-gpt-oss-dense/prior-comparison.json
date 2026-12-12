@@ -1,0 +1,44 @@
+{
+  "track": "opt-gpt-oss",
+  "code": "0d22c8bb8a4314678603e3cb91b770baccb4512d",
+  "old_stages": [
+    14731.879787860931,
+    14134.275618374559,
+    13914.011409489356
+  ],
+  "new_stages": [
+    15278.838808250573,
+    15146.925174189639,
+    15163.002274450342
+  ],
+  "ratios": [
+    1.037127578304049,
+    1.071644956073917,
+    1.089764973464746
+  ],
+  "ratio": 1.0727824109173616,
+  "prior_wall_s": [
+    21.6,
+    21.8,
+    21.9
+  ],
+  "new_wall_s": [
+    21.1,
+    21.3,
+    21.6
+  ],
+  "within_noise": false,
+  "noise_margin": 0.04644622436550668,
+  "checks": {
+    "inputs": true,
+    "batch_digests": true,
+    "cold_launches": true,
+    "whole_launch": true
+  },
+  "prior_wall_median": 21.8,
+  "new_wall_median": 21.3,
+  "all_inputs_matched": true,
+  "kit_pass": true,
+  "use_as_primary_kit_result": false,
+  "promote_for_review": true
+}
