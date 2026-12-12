@@ -35,7 +35,12 @@ def main():
     parser.add_argument("--adapter", required=True, help="Adapter directory or pinned Hugging Face model repo")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--verify-inputs-only", action="store_true", help="Check files and hashes without loading the model")
+    parser.add_argument("--arm", choices=("base", "candidate"), help="Default: evaluate both arms.")
+    parser.add_argument("--seed", type=int, help="Default: evaluate all locked seeds.")
     args = parser.parse_args()
+    locked = json.loads((HERE / "eval-lock.json").read_bytes())
+    if args.seed is not None and args.seed not in locked["eval_seeds"]:
+        parser.error("Choose a seed from eval-lock.json")
     output = args.output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     adapter = output / "adapter-75"
@@ -61,14 +66,20 @@ def main():
     env = {**os.environ, "HF_HUB_DISABLE_IMPLICIT_TOKEN": "1", "PYTHONDONTWRITEBYTECODE": "1"}
     for var in ("HF_TOKEN", "HUGGING_FACE_HUB_TOKEN", "HUGGINGFACEHUB_API_TOKEN"):
         env.pop(var, None)
-    subprocess.run([sys.executable, str(output / "probe.py")], cwd=output, env=env, check=True)
-    for seed in locked["eval_seeds"]:
+    selection = ["--arm", args.arm] if args.arm else []
+    seeds = [args.seed] if args.seed is not None else locked["eval_seeds"]
+    decode = [sys.executable, str(output / "probe.py"), *selection]
+    if args.seed is not None:
+        decode.extend(["--seed", str(args.seed)])
+    subprocess.run(decode, cwd=output, env=env, check=True)
+    for seed in seeds:
         scoring = output / f"seed-{seed}"
         scoring.mkdir()
         for name in ("prompts.json", "gold.json", "eval-lock.json", "score.py"):
             shutil.copyfile(output / name, scoring / name)
         shutil.copyfile(output / f"results-{seed}.jsonl", scoring / "results.jsonl")
-        subprocess.run([sys.executable, str(scoring / "score.py")], cwd=scoring, env=env, check=True)
+        score = [sys.executable, str(scoring / "score.py"), *selection, "--seed", str(seed)]
+        subprocess.run(score, cwd=scoring, env=env, check=True)
 
 
 if __name__ == "__main__":

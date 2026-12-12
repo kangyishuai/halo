@@ -15,9 +15,18 @@ On one H200, every one of three greedy decoding reruns passed 19/20 strict evide
 
 ## Reproduce
 
+From the root of this branch, use one H200 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
+
 ```bash
-python competition/citation_scope/run_eval.py --eval kang0110/halo-ft-inkling-citation-eval@266f9b365650fbcb477a06a58a196fe6cdcd4a1f --adapter kang0110/halo-ft-inkling-citation-verified@dbe307871da6affd0ef66fe757252774c71e50c7 --output /tmp/halo-inkling-citation-eval
+python -B competition/reproduce.py train
+for arm in base adapter; do
+  for seed in 42 43 44; do
+    ARM="$arm" SEED="$seed" python -B competition/reproduce.py eval || exit 1
+  done
+done
 ```
+
+Each run prints a new output directory. To choose one, set `OUT` to a fresh absolute path outside the checkout for that invocation. Leave `ADAPTER` unset for the pinned downloads. Both modes load the same verified checkpoint. The base disables its adapter, matching the original protocol.
 
 The three reruns took about 10 minutes including application startup. The training recipe, pinned Halo source checkout and input reconstruction command are under `competition/citation_scope`.
 

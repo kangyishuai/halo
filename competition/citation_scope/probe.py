@@ -1,4 +1,5 @@
 """Generate visible conclusions and citation excerpts with two fixed Inkling weights."""
+import argparse
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -60,6 +61,12 @@ def conversation(item):
 
 def main():
     lock = json.loads((here / "eval-lock.json").read_text())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--seed", type=int, choices=lock["eval_seeds"])
+    parser.add_argument("--arm", choices=("base", "candidate"))
+    selection = parser.parse_args()
+    arms = (selection.arm,) if selection.arm else ("base", "candidate")
+    seeds = [selection.seed] if selection.seed is not None else lock["eval_seeds"]
     raw = (here / "prompts.json").read_bytes()
     assert sha256(raw).hexdigest() == lock["prompts_sha256"]
     cases = json.loads(raw)
@@ -77,7 +84,7 @@ def main():
         assert marker == [200001, 200004]
         prefix = tokenizer.encode("{", add_special_tokens=False)
         assert len(prefix) == 1 and tokenizer.decode(prefix) == "{"
-        for seed in (42, 43, 44):
+        for seed in seeds:
             torch.manual_seed(seed)
             torch.cuda.manual_seed_all(seed)
             with torch.inference_mode(), (here / f"results-{seed}.jsonl").open("x", buffering=1) as out:
@@ -94,7 +101,7 @@ def main():
                     batch["attention_mask"] = torch.cat((mask, mask.new_ones((len(panel),len(suffix)))), dim=-1)
                     batch = batch.to("cuda:0")
                     offset = batch["input_ids"].shape[-1]
-                    for arm in ("base", "candidate"):
+                    for arm in arms:
                         if arm == "base":
                             model.disable_adapters()
                         else:
@@ -119,7 +126,7 @@ def main():
                         batch["attention_mask"]=torch.cat((mask,mask.new_ones((len(panel),len(marker)))),dim=-1)
                         batch=batch.to("cuda:0")
                         offset=batch["input_ids"].shape[-1]
-                        for arm in ("base","candidate"):
+                        for arm in arms:
                             if arm=="base":
                                 model.disable_adapters()
                             else:
