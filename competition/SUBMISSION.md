@@ -39,6 +39,8 @@ Earlier development used a Modal H100 node for three measured comparisons per ve
 
 The Unicode guard uses DerivedAge 17.0.0. The manifest credits the compatibility report that motivated the test and the Unicode data.
 
+This CPU-only benchmark used 16 CPU cores on a H100 host. The hardware field is blank for the CPU row.
+
 ## Limits
 
 Only the fixed text workload was measured. Scratch storage and memory are required. Startup and public download times vary. The data-processing clock does not measure model training.
