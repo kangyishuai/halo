@@ -25,11 +25,18 @@ Training and test share no table scene or nonempty table. Qwen and GPT-OSS share
 
 ## Reproduce
 
-Run both arms on one H100 in the official Halo Hopper image. Leave ADAPTER unset for the base. To reproduce the tuned arm, supply the verified local adapter or an immutable public model URL. Use evaluation seeds 42, 43 and 44 and a new output directory per run.
+From the root of this branch, use one H100 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
 
 ```bash
-python competition/scope_qa/replay_fixed.py --adapter "${ADAPTER:-}" --seed "$SEED" --out "$OUT"
+python -B competition/reproduce.py train
+for arm in base adapter; do
+  for seed in 42 43 44; do
+    ARM="$arm" SEED="$seed" python -B competition/reproduce.py eval || exit 1
+  done
+done
 ```
+
+Each run prints a new output directory. To choose one, set `OUT` to a fresh absolute path outside the checkout for that invocation. Leave `ADAPTER` unset for the pinned downloads. The adapter run verifies both checkpoint files before generation.
 
 The loader regenerates the 192 frozen rows and checks their SHA-256. The tuned arm checks the adapter bytes before inference. Team lead @kangyishuai. [Pinned Qwen base model and Apache-2.0 license](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/tree/cdbee75f17c01a7cc42f958dc650907174af0554)
 
