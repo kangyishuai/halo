@@ -311,3 +311,7 @@ Size `--num_shards` to the largest DP degree you train at; a multiple of it bala
 > of preparation, naming the resulting ceiling ("this dataset can only train at
 > `data_parallel_size <= N`"); only `shard_index.json` records the real per-split count
 > (`num_shards=len(shards)`), while `metadata.json` keeps the requested value.
+
+### Optional local Parquet input
+
+Set `HALO_DIRECT_TEXT_PARQUET=1` to try the direct Arrow reader for plain local text files. The file must have a string `text` column and may have a string `id` column. Metadata, nulls, an unsupported schema or a file over the 768 MiB decoded size limit select the regular dataset builder. Use the default loader when RAM is constrained. The direct reader returns the same train split in file order.
