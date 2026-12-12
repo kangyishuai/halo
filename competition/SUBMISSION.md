@@ -34,6 +34,8 @@ Earlier development used a Modal H100 node for three measured comparisons per ve
 
 ## What it builds on
 
+Multiple rows share our Arrow reader and batched encoding code. This measurement covers the model and stage above. Gains across models cannot be added.
+
 No other competition work was reused.
 
 This CPU-only benchmark used 16 CPU cores on a H100 host. The hardware field is blank for the CPU row.
