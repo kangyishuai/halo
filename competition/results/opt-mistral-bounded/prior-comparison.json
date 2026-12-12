@@ -1,0 +1,44 @@
+{
+  "track": "opt-mistral",
+  "code": "db83c67bb3c78201c6160ad322f741842d8a3641",
+  "old_stages": [
+    12236.906510034263,
+    12437.810945273633,
+    12140.342357654486
+  ],
+  "new_stages": [
+    13095.861707700367,
+    13058.239749281796,
+    13453.518094981839
+  ],
+  "ratios": [
+    1.070193818753274,
+    1.0498824758422562,
+    1.108166285483654
+  ],
+  "ratio": 1.070193818753274,
+  "prior_wall_s": [
+    22.7,
+    22.9,
+    22.8
+  ],
+  "new_wall_s": [
+    22.2,
+    22.5,
+    22.4
+  ],
+  "within_noise": false,
+  "noise_margin": 0.04861826596047339,
+  "checks": {
+    "inputs": true,
+    "batch_digests": true,
+    "cold_launches": true,
+    "whole_launch": true
+  },
+  "prior_wall_median": 22.8,
+  "new_wall_median": 22.4,
+  "all_inputs_matched": true,
+  "kit_pass": true,
+  "use_as_primary_kit_result": false,
+  "promote_for_review": true
+}
