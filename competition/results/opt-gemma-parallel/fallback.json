@@ -1,0 +1,9 @@
+{
+  "head": "c31f62c30b351145c0a7212e02fdffc21cda3666",
+  "ordered_id_digest": "9613f0d65be5d64ac055383c7ca1835c0b10276be383f923fa81969317d94186",
+  "input_rows": 100000,
+  "throughput": 12350007.064839028,
+  "stage_s": 8.383,
+  "host": "independent CPU16 check on an A800 node",
+  "path": "Optional C compiler absent. Fallback output matched the same 391 blocks."
+}

@@ -1,0 +1,156 @@
+{
+  "base": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "measurement": "CPU16, three timed launches of each version per model, on the same H100 PCIe host. The reference comparison discards one warm-up on each side.",
+  "common_files_sha256": {
+    "halo/data/preprocessed/overlap_text.py": "2c7556eca64bf6c5c30c25d576aaf2da27c6d99f15d0a9634734d5cde8e1efa4",
+    "halo/data/preprocessed/tokenization.py": "3f523687af620cf6079acdba8f3a87bea35c344b17e875f824468c50c9f27249",
+    "halo/data/sources/layout.c": "92785132027b868687bd09c6cf40795ec3c123e7f2ebab4a7c03d78b405a8258",
+    "halo/data/sources/loading.py": "c88b88925267344d394abed9f6a9e5e507219f718023592a6cd7e560b6e4a34c",
+    "halo/data/sources/parallel_pages.py": "3b4c2fd8a496740bf51edef03a1c2dacb1433b4819faaac11d89d79a02f2cd3d",
+    "halo/model_loading/tokenizer_backend.py": "2f6c03660271e69ac039d047b28d965354446a4bcac37a570b168a3cc7bbbf65"
+  },
+  "varying_paths": [
+    "halo/data/pipeline/text_rows.py",
+    "halo/data/preprocessed/arrow_text.py",
+    "halo/data/preprocessed/gemma_local.py",
+    "halo/data/preprocessed/prepare_dataset_tool.py"
+  ],
+  "distinction": "Each model has its own measurement commit. The helper name differs in two files. The Gemma entry adds a guarded tokenizer constructor and a call to it. Each row reports the entire enabled implementation against the Halo base. These are separate comparisons.",
+  "rows": [
+    {
+      "id": "gemma4-26b-a4b-tokenization-cpu16",
+      "model": "google/gemma-4-26B-A4B-it",
+      "track": "opt-gemma",
+      "measured": "c31f62c30b351145c0a7212e02fdffc21cda3666",
+      "command": "HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 HALO_OVERLAP_TEXT=1 HALO_PARALLEL_PAGES=1 HALO_LOCAL_GEMMA=1 python scripts/benchmarks/reference/compare.py measure gemma4-26b-a4b-tokenization-cpu16",
+      "tokens": 103527061,
+      "block_sha256": "9613f0d65be5d64ac055383c7ca1835c0b10276be383f923fa81969317d94186",
+      "result_sha256": "c5b50c46ba896c349102e1b781bea6ab43ced4defc99cb0045053b2ae97fdc9c",
+      "base": [
+        {
+          "rate": 2726186.674019635,
+          "stage": 37.975,
+          "worker": 57.7
+        },
+        {
+          "rate": 2657080.635463249,
+          "stage": 38.963,
+          "worker": 58.3
+        },
+        {
+          "rate": 2689603.9126175744,
+          "stage": 38.492,
+          "worker": 57.6
+        }
+      ],
+      "head": [
+        {
+          "rate": 20927453.40562681,
+          "stage": 4.947,
+          "worker": 23.0
+        },
+        {
+          "rate": 17968502.687288404,
+          "stage": 5.762,
+          "worker": 26.1
+        },
+        {
+          "rate": 21105840.93515581,
+          "stage": 4.905,
+          "worker": 22.8
+        }
+      ],
+      "gain": 7.780868144729835
+    },
+    {
+      "id": "qwen3-4b-tokenization-cpu16",
+      "model": "Qwen/Qwen3-4B-Instruct-2507",
+      "track": "opt-hf",
+      "measured": "575c6421d06db07065d4fc1a9289a99145c52f35",
+      "command": "HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 HALO_OVERLAP_TEXT=1 HALO_PARALLEL_PAGES=1 python scripts/benchmarks/reference/compare.py measure qwen3-4b-tokenization-cpu16",
+      "tokens": 103997880,
+      "block_sha256": "ad71cb432b21c683527c215f20412e6955248e7f7cf0c1723f3eb524f0438446",
+      "result_sha256": "93e03904104d6e0385018ccbe91d32f20ec4f0355ec39fb9f4cd059ff280f4ab",
+      "base": [
+        {
+          "rate": 2474450.421509247,
+          "stage": 42.029,
+          "worker": 59.6
+        },
+        {
+          "rate": 2617984.2449086527,
+          "stage": 39.724,
+          "worker": 61.0
+        },
+        {
+          "rate": 2874412.990804292,
+          "stage": 36.181,
+          "worker": 54.5
+        }
+      ],
+      "head": [
+        {
+          "rate": 36165513.68305074,
+          "stage": 2.876,
+          "worker": 23.3
+        },
+        {
+          "rate": 38174109.88906589,
+          "stage": 2.724,
+          "worker": 22.2
+        },
+        {
+          "rate": 30246637.074786227,
+          "stage": 3.438,
+          "worker": 23.8
+        }
+      ],
+      "gain": 13.814259483564094
+    },
+    {
+      "id": "inkling2-small-tokenization-cpu16",
+      "model": "thinkingmachines/Inkling-2-Small",
+      "track": "opt-inkling",
+      "measured": "24a22424a11131baae2a06b415efd382f4cdd1d4",
+      "command": "HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 HALO_OVERLAP_TEXT=1 HALO_PARALLEL_PAGES=1 python scripts/benchmarks/reference/compare.py measure inkling2-small-tokenization-cpu16",
+      "tokens": 110427680,
+      "block_sha256": "0f087edb94eb900e2b804c5aa2f8a28c69e94128a8d71646e25d48022e999776",
+      "result_sha256": "f4368b8c1ee543a5bc1b08fb9fd618269b73549739dc5aa473aa8603036aada0",
+      "base": [
+        {
+          "rate": 3295488.9302529152,
+          "stage": 33.509,
+          "worker": 54.4
+        },
+        {
+          "rate": 3223306.0211702753,
+          "stage": 34.259,
+          "worker": 53.7
+        },
+        {
+          "rate": 3134661.857252929,
+          "stage": 35.228,
+          "worker": 55.4
+        }
+      ],
+      "head": [
+        {
+          "rate": 28697288.50703109,
+          "stage": 3.848,
+          "worker": 22.4
+        },
+        {
+          "rate": 29668925.011504915,
+          "stage": 3.722,
+          "worker": 22.7
+        },
+        {
+          "rate": 25970994.365125585,
+          "stage": 4.252,
+          "worker": 25.9
+        }
+      ],
+      "gain": 8.903060497064457
+    }
+  ]
+}

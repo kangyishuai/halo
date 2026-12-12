@@ -1,0 +1,19 @@
+2026-12-12 18:29:45,548 INFO Loading tokenizer from /scratch/formal/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+2026-12-12 18:29:46,592 INFO Loaded the validated local Gemma tokenizer in a single parse.
+2026-12-12 18:29:46,655 INFO Tokenizer vocab size: 262144
+2026-12-12 18:29:46,655 INFO Pad token: <pad>
+2026-12-12 18:29:46,656 INFO EOS token: <eos>
+2026-12-12 18:29:46,656 INFO Loading dataset from /scratch/formal/results/sample/head-3/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet
+2026-12-12 18:29:46,908 INFO Loading dataset from local file: /scratch/formal/results/sample/head-3/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet
+2026-12-12 18:29:47,513 INFO Decoded local text pages in parallel.
+2026-12-12 18:29:47,519 INFO Loaded local text Parquet through bounded Arrow input.
+2026-12-12 18:29:48,152 INFO   train: 100000 examples
+2026-12-12 18:29:48,152 INFO     columns: ['id', 'text']
+2026-12-12 18:29:48,798 INFO Tokenizing with the gigatoken backend (IDs verified against /scratch/formal/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52).
+2026-12-12 18:29:50,453 INFO Tokenized train split (100000 examples) using Arrow text bake.
+2026-12-12 18:29:52,221 INFO Loading tokenizer from /scratch/formal/hf/hub/models--google--gemma-4-26B-A4B-it/snapshots/4d7ae4984b7db7de8f8457170b3f1a419ee76d52
+2026-12-12 18:29:53,199 INFO Loaded the validated local Gemma tokenizer in a single parse.
+2026-12-12 18:29:53,261 INFO Tokenizer vocab size: 262144
+2026-12-12 18:29:53,261 INFO Pad token: <pad>
+2026-12-12 18:29:53,262 INFO EOS token: <eos>
+[preparation] RESULT {"tokens_per_second": 21105840.93515581, "content_sha256": "dae5e4493a27859e2b32382bb5dc99205eb24b3ef391b0a552054c3283387cab", "workers": 16}
