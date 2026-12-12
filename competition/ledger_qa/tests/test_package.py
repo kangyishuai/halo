@@ -6,6 +6,7 @@ fixtures, compare the copied held-out evidence with the manifest, exercise the s
 and dry-run both shell entries.
 """
 
+import re
 import hashlib
 import json
 import os
@@ -99,6 +100,51 @@ def sha256(path):
     return digest.hexdigest()
 
 
+# Pinned inputs are compared locally. Publication and access are checked separately.
+FROZEN_SPLITS_AND_MODEL = {
+    "checkpoint": "https://huggingface.co/kang0110/halo-ft-gemma-verified/tree/dcf6551ee6abd89b67d29025ca955590ee3e1d5a",
+    "dataset": "https://huggingface.co/datasets/kang0110/halo-ft-gemma-verified/blob/b65aeb62fffbf08eb98804ccfec67eba422efbdd/train.jsonl",
+    "eval_data": "https://huggingface.co/datasets/kang0110/halo-ft-gemma-verified/blob/b65aeb62fffbf08eb98804ccfec67eba422efbdd/test.jsonl"
+}
+WRITEUP_SHA256 = [
+    "3caf6e269283c3f66c1220368d6042bed9218b597bfd9db3956c376deb84b03a"
+]
+
+
+def release_problems(manifest):
+    """Check the draft or the bound manifest without accessing any host."""
+    errors = []
+    final = manifest.get("final_review")
+    fine = manifest.get("finetune", {})
+    run = manifest.get("run", {})
+    if type(final) is not bool:
+        errors.append("final_review must be a boolean")
+    if manifest.get("partner_tracks") != ["modal"] or "Modal" not in manifest.get("partner", {}).get("used", ""):
+        errors.append("Modal coverage must be disclosed")
+    if run.get("command") != "python -B competition/reproduce.py train" or run.get("config") != "competition/ledger_qa/sft.yaml":
+        errors.append("wrong training entry or configuration")
+    if fine.get("command") != "bash competition/ledger_qa/run_pipeline.sh --train-only --seed 42 --output-dir /tmp/ft-gemma-ledger-train":
+        errors.append("wrong training recipe command")
+    if fine.get("eval_command") != "python -B competition/reproduce.py eval":
+        errors.append("wrong single-model scoring command")
+    if not (ROOT / "competition/reproduce.py").is_file():
+        errors.append("missing reproduction entry")
+    fields = FROZEN_SPLITS_AND_MODEL if final else {"checkpoint": "", "dataset": "", "eval_data": ""}
+    for key, expected in fields.items():
+        if fine.get(key) != expected:
+            errors.append(f"unexpected finetune.{key}")
+    note = manifest.get("writeup")
+    post = fine.get("post")
+    if final:
+        if not isinstance(note, str) or hashlib.sha256(note.encode()).hexdigest() not in WRITEUP_SHA256:
+            errors.append("writeup does not match a reviewed version")
+        if not isinstance(post, str) or not re.fullmatch(r"https://x[.]com/[A-Za-z0-9_]{1,15}/status/[1-9][0-9]{0,20}", post):
+            errors.append("missing or malformed X post address")
+    elif note != "" or post != "":
+        errors.append("unbound draft must not claim a writeup or post")
+    return errors
+
+
 class ManifestTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -162,23 +208,16 @@ class ManifestTests(unittest.TestCase):
             self.assertEqual(rows["base"]["pair_both_correct"], result["baseline"])
             self.assertEqual(rows["adapter"]["pair_both_correct"], result["value"])
 
-    def test_public_links_are_blank_until_published(self):
-        manifest = self.manifest
-        self.assertIs(manifest["final_review"], False)
-        self.assertEqual(manifest["finetune"]["checkpoint"], "")
-        self.assertEqual(manifest["finetune"]["dataset"], "")
-        self.assertEqual(manifest["finetune"]["post"], "")
-        self.assertEqual(manifest["writeup"], "")
-        self.assertEqual(manifest["trajectories"], [])
-        self.assertEqual(manifest["partner_tracks"], [])
-        self.assertEqual(manifest["partner"]["used"], "")
-        self.assertEqual(manifest["partner"]["url"], "")
-        self.assertEqual(manifest["partner"]["video"], "")
+    def test_publication_fields_and_shared_platform(self):
+        self.assertEqual(release_problems(self.manifest), [])
+        self.assertEqual(self.manifest["trajectories"], [])
+        self.assertEqual(self.manifest["partner"]["url"], "")
+        self.assertEqual(self.manifest["partner"]["video"], "")
 
     def test_commands_point_at_package_entries(self):
-        self.assertIn("run_pipeline.sh", self.manifest["run"]["command"])
+        self.assertIn("run_pipeline.sh", self.manifest["finetune"]["command"])
         self.assertTrue((LEDGER / "run_pipeline.sh").is_file())
-        self.assertIn("replay_fixed.py", self.manifest["finetune"]["eval_command"])
+        self.assertEqual(self.manifest["finetune"]["eval_command"], "python -B competition/reproduce.py eval")
         self.assertTrue((LEDGER / "replay_fixed.py").is_file())
 
     def test_artifact_paths_exist(self):
@@ -401,7 +440,7 @@ class SubmissionDraftTests(unittest.TestCase):
     def test_draft_is_one_page_and_names_the_track(self):
         text = SUBMISSION_PATH.read_text(encoding="utf-8")
         self.assertLessEqual(len(text.splitlines()), 80)
-        for phrase in ("ft-gemma", "Gemma 4 26B-A4B", "seeds 42, 43 and 44", "replay_fixed.py"):
+        for phrase in ("ft-gemma", "Gemma 4 26B-A4B", "seeds 42, 43 and 44", "competition/reproduce.py eval"):
             self.assertIn(phrase, text)
 
 

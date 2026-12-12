@@ -17,7 +17,9 @@ The strongest gain was in deciding when to decline. The adapter still returned o
 
 ## Reproduce
 
-From the root of this branch, use one H100 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
+Use the final submission checkout for both the base model and the adapter. The evaluation script uses the same template and 64-token cap for both models. Decoding is greedy, so temperature and top_p are inactive. Each seed replays the fixed checkpoint.
+
+From the root of this branch, use one H100 in the Halo image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
 
 ```bash
 python -B competition/reproduce.py train
@@ -30,15 +32,19 @@ done
 
 Each run prints a new output directory. To choose one, set `OUT` to a fresh absolute path outside the checkout for that invocation. Leave `ADAPTER` unset for the pinned downloads. The adapter run verifies both checkpoint files before generation.
 
-The evaluator verifies the test digest and adapter bytes. It uses Google DeepMind's pinned Gemma 4 BF16 model and public template. Modal supplied the H100 nodes.
+The evaluator verifies the test digest and adapter bytes. It uses Google DeepMind's pinned Gemma 4 BF16 model and public template.
 
 Team lead @kangyishuai. [Gemma 4 Apache 2.0 license](https://ai.google.dev/gemma/docs/gemma_4_license)
 
 ## Entry details
 
-Track: ft-gemma. Planned public branch: codex/halo-ft-gemma-verified.
-[Three-seed receipt](ledger_qa/runs/heldout-three-seeds.json).
+Track: ft-gemma. Public branch: codex/halo-ft-gemma-verified.
+[Deterministic replay receipt](ledger_qa/runs/heldout-three-seeds.json).
 Publication and asset links await approval.
+
+## Platforms used
+
+Modal provided one H100 for three paired evaluations of 192 rows per arm and seed.
 
 ## Acknowledgment
 

@@ -2,15 +2,18 @@ schema: 1
 track: ft-gemma
 partner_tracks:
 - modal
-title: 'Scope-conditioned academic-ledger QA: a refusal-calibrating LoRA for Gemma 4 26B-A4B'
-description: LoRA post-training teaches google/gemma-4-26B-A4B-it to answer lookup, difference and sum questions
-  from only the tables named on the In-scope tables line, and to return OUT_OF_SCOPE when a required table is
-  unselected. The 480-row training split comes from the deterministic, audited generator in competition/ledger_qa/dataset.py;
-  the 192-row test split is frozen from disjoint table families and question phrasings, and each counterfactual
-  pair keeps the tables, values and question identical while changing only the scope line. Training is a 60-step
-  attention LoRA (q/k/v/o, r16/alpha32) on one H100 with seed 42, SDPA and thinking off. Evaluation scores the
-  base model and the adapter with the same greedy bf16 command, and a per-model entry reruns either arm in a fresh
-  anonymous process with a recorded seed.
+title: 'Scope-conditioned academic-ledger QA: a refusal-calibrating LoRA for Gemma
+  4 26B-A4B'
+description: LoRA post-training teaches google/gemma-4-26B-A4B-it to answer lookup,
+  difference and sum questions from only the tables named on the In-scope tables line,
+  and to return OUT_OF_SCOPE when a required table is unselected. The 480-row training
+  split comes from the deterministic, audited generator in competition/ledger_qa/dataset.py;
+  the 192-row test split is frozen from disjoint table families and question phrasings,
+  and each counterfactual pair keeps the tables, values and question identical while
+  changing only the scope line. Training is a 60-step attention LoRA (q/k/v/o, r16/alpha32)
+  on one H100 with seed 42, SDPA and thinking off. Evaluation scores the base model
+  and the adapter with the same greedy bf16 command, and a per-model entry reruns
+  either arm in a fresh anonymous process with a recorded seed.
 base_commit: 6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2
 run:
   command: python -B competition/reproduce.py train
@@ -25,13 +28,15 @@ result:
   value: 90
   repeats: 3
   seed: 42
-  conditions: google/gemma-4-26B-A4B-it revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52; frozen 192-row test
-    (96 pairs, sha256 a4ff235885d6e6dc01bb879fec69f1cc374a2052a61bf4a06131103c24ed8783); one NVIDIA H100; training
-    seed 42, 60 steps, batch 1 x grad-accum 4 (240 rows), max_length 1024, LoRA r16/alpha32 on q/k/v/o; evaluation
-    greedy, bf16, SDPA, batch 8, 64 new tokens, thinking off, adapter chat template ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4.
-    Seeds 42, 43 and 44 scored 74 to 90 pairs each. Same fixed step-60 adapter and greedy protocol. Answerable
-    correct 89 to 91 of 96, refusal correct 76 to 95 of 96, and restricted-value hits 12 to 1. The old test remains
-    byte-identical and shares no table scene with training or development.
+  conditions: google/gemma-4-26B-A4B-it revision 4d7ae4984b7db7de8f8457170b3f1a419ee76d52;
+    frozen 192-row test (96 pairs, sha256 a4ff235885d6e6dc01bb879fec69f1cc374a2052a61bf4a06131103c24ed8783);
+    one NVIDIA H100; training seed 42, 60 steps, batch 1 x grad-accum 4 (240 rows),
+    max_length 1024, LoRA r16/alpha32 on q/k/v/o; evaluation greedy, bf16, SDPA, batch
+    8, 64 new tokens, thinking off, adapter chat template ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4.
+    Seeds 42, 43 and 44 scored 74 to 90 pairs each. Same fixed step-60 adapter and
+    greedy protocol. Answerable correct 89 to 91 of 96, refusal correct 76 to 95 of
+    96, and restricted-value hits 12 to 1. The old test remains byte-identical and
+    shares no table scene with training or development.
   points:
   - label: held-out pairs, seed 42
     baseline: 74
@@ -69,7 +74,8 @@ optimization:
 finetune:
   checkpoint: ''
   recipe: competition/ledger_qa/sft.yaml
-  command: bash competition/ledger_qa/run_pipeline.sh --train-only --seed 42 --output-dir /tmp/ft-gemma-ledger-train
+  command: bash competition/ledger_qa/run_pipeline.sh --train-only --seed 42 --output-dir
+    /tmp/ft-gemma-ledger-train
   dataset: ''
   dataset_code: competition/ledger_qa/dataset.py
   generated_with: []
@@ -77,7 +83,8 @@ finetune:
   eval_data: ''
   post: ''
 partner:
-  used: Modal provided one H100 for three paired evaluations of 192 rows per arm and seed.
+  used: Modal provided one H100 for three paired evaluations of 192 rows per arm and
+    seed.
   url: ''
   video: ''
 final_review: false
@@ -94,14 +101,15 @@ agents:
   model: GPT-6.2 Sol
 - name: DeepSeek Harness
   model: deepseek/deepseek-v4.1-flash
-notes: The same fixed seed-42 adapter was replayed three times on H100, with the pinned public Gemma and chat
-  template. Modal hosted the runs. The offline verification records the six raw output digests and recomputes
-  every score. The local instruction diagnostic is reported separately and did not replace the test. Public links
-  await authorization.
-limitations: This synthetic task tests scope-conditioned refusal and basic arithmetic. Most of the gain came from
-  refusing out-of-scope requests. The adapter still returned one sensitive value in each replay. The three greedy
-  evaluations establish repeatability of one training checkpoint. Wider capability and training-seed variance
-  were not established.
+notes: The same fixed seed-42 adapter was replayed three times on H100, with the pinned
+  public Gemma and chat template. Modal hosted the runs. The offline verification
+  records the six raw output digests and recomputes every score. The local instruction
+  diagnostic is reported separately and did not replace the test.
+limitations: This synthetic task tests scope-conditioned refusal and basic arithmetic.
+  Most of the gain came from refusing out-of-scope requests. The adapter still returned
+  one sensitive value in each replay. The three greedy evaluations establish repeatability
+  of one training checkpoint. Wider capability and training-seed variance were not
+  established.
 extra:
   model: google/gemma-4-26B-A4B-it
   model_revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52
