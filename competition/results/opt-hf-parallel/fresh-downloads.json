@@ -1,0 +1,50 @@
+{
+  "base": {
+    "retried_before_worker": false,
+    "initial_timeout_seconds": null,
+    "code": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+    "anonymous": true,
+    "started_empty": true,
+    "wall_seconds": 571.79,
+    "launch_seconds": 78.4,
+    "stage_seconds": 51.355,
+    "outside_worker_seconds": 493.39,
+    "hardware": "Separate A800 host using 16 pinned x86 CPUs. GPU idle.",
+    "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "run_type": "One successful reference measure invocation with empty input and model caches. Wall time includes network access through a proxy on a different host. Any initial timeout is reported separately. The primary timing uses a different host.",
+    "reference": {
+      "row": "qwen3-4b-tokenization-cpu16",
+      "workers": 16,
+      "tokenizer_sha256": "41e00eccf531cffc2e562d38bdd879d41e5044ea279af5b73c6a32aabcc8fe04",
+      "sample_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
+      "batch_digests_sha256": "ad71cb432b21c683527c215f20412e6955248e7f7cf0c1723f3eb524f0438446"
+    },
+    "inputs": 100000,
+    "total_tokens": 103997880,
+    "blocks": 391
+  },
+  "head": {
+    "retried_before_worker": true,
+    "initial_timeout_seconds": 720,
+    "code": "575c6421d06db07065d4fc1a9289a99145c52f35",
+    "anonymous": true,
+    "started_empty": true,
+    "wall_seconds": 589.803,
+    "launch_seconds": 30.4,
+    "stage_seconds": 3.373,
+    "outside_worker_seconds": 559.403,
+    "hardware": "Separate A800 host using 16 pinned x86 CPUs. GPU idle.",
+    "tokenizer_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "run_type": "One successful reference measure invocation with empty input and model caches. Wall time includes network access through a proxy on a different host. Any initial timeout is reported separately. The primary timing uses a different host.",
+    "reference": {
+      "row": "qwen3-4b-tokenization-cpu16",
+      "workers": 16,
+      "tokenizer_sha256": "41e00eccf531cffc2e562d38bdd879d41e5044ea279af5b73c6a32aabcc8fe04",
+      "sample_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf",
+      "batch_digests_sha256": "ad71cb432b21c683527c215f20412e6955248e7f7cf0c1723f3eb524f0438446"
+    },
+    "inputs": 100000,
+    "total_tokens": 103997880,
+    "blocks": 391
+  }
+}

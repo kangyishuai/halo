@@ -1,0 +1,50 @@
+{
+  "track": "opt-hf",
+  "measurement": "CPU",
+  "hardware": "NVIDIA H100 PCIe",
+  "cpu_count": 16,
+  "command": "HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 HALO_OVERLAP_TEXT=1 HALO_PARALLEL_PAGES=1 python scripts/benchmarks/reference/compare.py measure qwen3-4b-tokenization-cpu16",
+  "measured_commit": "575c6421d06db07065d4fc1a9289a99145c52f35",
+  "reference_commit": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.24.1",
+    "tokenizers": "0.23.1",
+    "datasets": "5.0.1",
+    "pyarrow": "24.0.0",
+    "gigatoken": "0.9.0",
+    "python": "3.12.3"
+  },
+  "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+  "image_digest": "public.ecr.aws/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5",
+  "ordered_id_digest": "ad71cb432b21c683527c215f20412e6955248e7f7cf0c1723f3eb524f0438446",
+  "kit_config": "scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml",
+  "summary_cpu_tests": "830 passed, 33 skipped, 38 warnings, 4167 subtests passed in 563.31s (0:09:23)",
+  "configuration": "Configuration: HF. Candidate fast path: equivalence-checked native batch encoder (gigatoken).",
+  "evidence": "Team measurements. Each side has one discarded warm-up and three timed launches. CPU-only work on an H100 host.",
+  "dataset": {
+    "id": "HuggingFaceFW/fineweb-edu",
+    "config": "sample-10BT",
+    "split": "train",
+    "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+    "file": "sample/10BT/000_00000.parquet",
+    "rows": 100000,
+    "text_sha256": "387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5"
+  },
+  "model": {
+    "id": "Qwen/Qwen3-4B-Instruct-2507",
+    "revision": "cdbee75f17c01a7cc42f958dc650907174af0554"
+  },
+  "earlier_commit": "a5a00e1051467c8bc73c0275b5636cd5835cfab7",
+  "report_sha256": "30aadb04323d30358eb77c564779a8d5e8dbe5c2599cafb5d745a41296cda7f7",
+  "stage_label": "Tokenizer and sample loading plus tokenization",
+  "illustrative_row": {
+    "source": "scripts/benchmarks/reference/rows.yaml at the base commit, fits field",
+    "runs": 1,
+    "throughput_millions": 4.36,
+    "stage_seconds": 23.8,
+    "approximate_launch_seconds": 38,
+    "tokens": 103997880
+  },
+  "platform_note": "The team used NVIDIA Brev via MASSEDCOMPUTE for the reference comparison. Allocation and billing identities are omitted. The recorded hardware identifies the GPU present, although the worker ran on CPU."
+}

@@ -1,0 +1,81 @@
+{
+  "verified": true,
+  "host": "A800",
+  "worker": "16 pinned CPUs",
+  "reuse_raw_inputs": true,
+  "order": [
+    "base",
+    "head",
+    "head",
+    "base"
+  ],
+  "arm_order": [
+    "base",
+    "head",
+    "head",
+    "base"
+  ],
+  "base": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "head": "575c6421d06db07065d4fc1a9289a99145c52f35",
+  "wall_seconds": 911.1579,
+  "command": "HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 HALO_OVERLAP_TEXT=1 HALO_PARALLEL_PAGES=1 python scripts/benchmarks/reference/compare.py measure qwen3-4b-tokenization-cpu16",
+  "measures": [
+    {
+      "arm": "base",
+      "code": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+      "started_empty": true,
+      "wall_seconds": 752.8825,
+      "worker_seconds": 80.6,
+      "stage_seconds": 51.215,
+      "blocks": 391,
+      "rows": 100000,
+      "tokens": 103997880,
+      "block_sha256": "ad71cb432b21c683527c215f20412e6955248e7f7cf0c1723f3eb524f0438446",
+      "tokenizer_sha256": "41e00eccf531cffc2e562d38bdd879d41e5044ea279af5b73c6a32aabcc8fe04",
+      "input_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf"
+    },
+    {
+      "arm": "head",
+      "code": "575c6421d06db07065d4fc1a9289a99145c52f35",
+      "started_empty": false,
+      "wall_seconds": 34.0577,
+      "worker_seconds": 29.7,
+      "stage_seconds": 3.381,
+      "blocks": 391,
+      "rows": 100000,
+      "tokens": 103997880,
+      "block_sha256": "ad71cb432b21c683527c215f20412e6955248e7f7cf0c1723f3eb524f0438446",
+      "tokenizer_sha256": "41e00eccf531cffc2e562d38bdd879d41e5044ea279af5b73c6a32aabcc8fe04",
+      "input_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf"
+    },
+    {
+      "arm": "head",
+      "code": "575c6421d06db07065d4fc1a9289a99145c52f35",
+      "started_empty": false,
+      "wall_seconds": 35.0612,
+      "worker_seconds": 30.7,
+      "stage_seconds": 3.354,
+      "blocks": 391,
+      "rows": 100000,
+      "tokens": 103997880,
+      "block_sha256": "ad71cb432b21c683527c215f20412e6955248e7f7cf0c1723f3eb524f0438446",
+      "tokenizer_sha256": "41e00eccf531cffc2e562d38bdd879d41e5044ea279af5b73c6a32aabcc8fe04",
+      "input_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf"
+    },
+    {
+      "arm": "base",
+      "code": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+      "started_empty": false,
+      "wall_seconds": 82.3831,
+      "worker_seconds": 78.0,
+      "stage_seconds": 50.562,
+      "blocks": 391,
+      "rows": 100000,
+      "tokens": 103997880,
+      "block_sha256": "ad71cb432b21c683527c215f20412e6955248e7f7cf0c1723f3eb524f0438446",
+      "tokenizer_sha256": "41e00eccf531cffc2e562d38bdd879d41e5044ea279af5b73c6a32aabcc8fe04",
+      "input_sha256": "6c28be092469c33d983d50786511908b4a77261e8dda3c677e8c2d04f1889bcf"
+    }
+  ],
+  "scope": "Four serial commands. Clean outputs and separate checkouts. The CPU preparation command does not train a model."
+}
