@@ -21,6 +21,7 @@ from halo.data.collators.collator_rules import reject_unpackable_family
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS
 from halo.data.pipeline.coordinated_map import dataset_num_proc_override, ensure_cache_dir, scratch_dataset_maps
 from halo.data.preprocessed.metadata import PreprocessingConfig
+from halo.data.preprocessed.overlap_text import during_load, remember_tokenizer
 from halo.data.preprocessed.preparation import preprocess_dataset
 from halo.data.render_columns import reject_missing_render_column
 from halo.data.sources.loading import load_dataset_from_source, split_train_test
@@ -90,6 +91,7 @@ def load_tokenizer(config: PreprocessingConfig) -> PreTrainedTokenizer:
     logger.info(f"Pad token: {tokenizer.pad_token}")
     logger.info(f"EOS token: {tokenizer.eos_token}")
 
+    remember_tokenizer(tokenizer, config)
     return tokenizer
 
 
@@ -111,7 +113,8 @@ def load_input_dataset(args: PrepareDatasetArguments) -> DatasetDict:
     """A DatasetDict with a ``train`` split, its test split cut by ``test_size`` when set."""
     logger.info(f"Loading dataset from {args.input}")
 
-    dataset = load_dataset_from_source(args.input)
+    with during_load(args.input):
+        dataset = load_dataset_from_source(args.input)
 
     if isinstance(dataset, Dataset):
         if args.test_size:

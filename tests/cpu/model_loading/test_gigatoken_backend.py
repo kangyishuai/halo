@@ -5,6 +5,8 @@ optional extra."""
 import pickle
 
 import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as parquet
 import pytest
 from datasets import Dataset
 from PIL import Image
@@ -20,7 +22,7 @@ from halo.model_loading.tokenizer_backend import (
     resolve_tokenizer_backend,
 )
 from halo.model_loading.tokenizer_setup import configure_run_tokenizer
-from tests.common.models import PINNED_REVISIONS, QWEN2_5_VL_3B, QWEN3_0_6B
+from tests.common.models import PINNED_REVISIONS, QWEN2_5_VL_3B, QWEN3_0_6B, QWEN3_4B_INSTRUCT
 from tests.common.tokenizers import load_cached_processor, load_cached_tokenizer
 
 MODEL_NAME = QWEN3_0_6B
@@ -114,6 +116,98 @@ def test_proxy_pickle_roundtrip():
     restored = pickle.loads(pickle.dumps(proxy))
     text = tokenizer.apply_chat_template(CONVERSATIONS[1], tokenize=False)
     assert list(restored(text)["input_ids"]) == tokenizer(text)["input_ids"]
+
+
+@pytest.mark.parametrize("preset", [False, True])
+def test_equivalence_checks_leave_encoding_options_unchanged(preset):
+    pytest.importorskip("gigatoken")
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    raw = tokenizer.backend_tokenizer
+    if preset:
+        raw.enable_truncation(max_length=25, stride=1, direction="left")
+        raw.enable_padding(direction="left", length=32)
+    before = raw.truncation, raw.padding
+    proxy = resolve_tokenizer_backend(tokenizer, "gigatoken")
+    assert (raw.truncation, raw.padding) == before
+    proxy.raw_text_encoder()
+    assert (raw.truncation, raw.padding) == before
+
+
+def test_failed_equivalence_check_restores_backend():
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    raw = tokenizer.backend_tokenizer
+    raw.enable_truncation(max_length=13, direction="left")
+    before = raw.truncation, raw.padding
+
+    def divergent(text, **kwargs):
+        return {"input_ids": [-1]}
+
+    with pytest.raises(ValueError, match="diverges"):
+        tb._verify_backend_equivalence(tokenizer, divergent)
+    assert (raw.truncation, raw.padding) == before
+
+
+def test_raw_text_bake_uses_native_batch(monkeypatch):
+    pytest.importorskip("gigatoken")
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    texts = ["Unicode café 🚀", "", "abc " * 40, "<|im_end|>"]
+    dataset = Dataset.from_dict({"text": texts})
+    batches = []
+    encode = GigatokenTokenizerProxy.encode_raw_text_batch
+
+    def record(self, documents):
+        batches.append(documents)
+        return encode(self, documents)
+
+    monkeypatch.setattr(GigatokenTokenizerProxy, "encode_raw_text_batch", record)
+    args = {"model_name_or_path": MODEL_NAME, "mode": "text", "max_length": 16, "num_proc": 1}
+    expected = tokenize_dataset(dataset, tokenizer, PreprocessingConfig(tokenizer_backend="hf", **args))[:]
+    actual = tokenize_dataset(dataset, tokenizer, PreprocessingConfig(tokenizer_backend="gigatoken", **args))[:]
+
+    assert batches == [[text for text in texts if text]]
+    assert actual == expected
+
+
+def test_raw_text_batch_probe_error_preserves_compatible_encoding(monkeypatch, caplog):
+    pytest.importorskip("gigatoken")
+    tokenizer = load_cached_tokenizer(MODEL_NAME)
+    proxy = resolve_tokenizer_backend(tokenizer, "gigatoken")
+
+    def broken_native(*args):
+        raise RuntimeError("Native initialization failed")
+
+    monkeypatch.setattr(tb.gigatoken, "Tokenizer", broken_native)
+    text = "An ordinary raw document"
+    assert proxy.encode_raw_text_batch([text]) is None
+    assert proxy.encode_raw_text_batch([text]) is None
+    assert caplog.text.count("Gigatoken raw-text batch probe failed") == 1
+    assert (
+        list(proxy(text, add_special_tokens=False)["input_ids"])
+        == tokenizer(text, add_special_tokens=False)["input_ids"]
+    )
+
+
+@pytest.mark.parametrize("layout", ["plain", "indexed", "nullable"])
+def test_arrow_text_bake_preserves_ids_and_row_order(layout, monkeypatch, tmp_path, caplog):
+    pytest.importorskip("gigatoken")
+    tokenizer = load_cached_tokenizer(QWEN3_4B_INSTRUCT)
+    rows = ["one", "你好 🤖", "two\n"] if layout != "nullable" else ["one", None, "two\n"]
+    source = tmp_path / "text.parquet"
+    parquet.write_table(pa.table({"text": rows}), source)
+    dataset = Dataset.from_parquet(str(source), cache_dir=str(tmp_path / "dataset_cache"))
+    if layout == "indexed":
+        dataset = dataset.select([2, 0, 1])
+    config = PreprocessingConfig(
+        model_name_or_path=QWEN3_4B_INSTRUCT, mode="text", max_length=2, num_proc=1, pack_sequences=True
+    )
+    monkeypatch.delenv("HALO_ARROW_TEXT_BAKE", raising=False)
+    expected = tokenize_dataset(dataset, tokenizer, config)
+    monkeypatch.setenv("HALO_ARROW_TEXT_BAKE", "1")
+    caplog.set_level("INFO", logger="halo.data.preprocessed.tokenization")
+    actual = tokenize_dataset(dataset, tokenizer, config)
+
+    assert actual[:] == expected[:]
+    assert ("using Arrow text bake" in caplog.text) == (layout == "plain")
 
 
 def test_proxy_transparency():
