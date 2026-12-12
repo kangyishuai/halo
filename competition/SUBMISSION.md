@@ -54,15 +54,20 @@ disclosed as a shared harness, not an independent dataset.
 
 ## How to reproduce
 
+From the root of this branch, use one H100 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
+
 ```bash
-bash competition/scope_qa/run_pipeline.sh --eval-seeds "0 1 2"
+python -B competition/reproduce.py train
+for arm in base adapter; do
+  for seed in 0 1 2; do
+    ARM="$arm" SEED="$seed" python -B competition/reproduce.py eval || exit 1
+  done
+done
 ```
 
-One H100: rebuilds the pinned train and test splits outside the repository, trains the 60-step seed-42 adapter,
-then scores the base model and the adapter for evaluation seeds 0, 1 and 2. Everything is written outside the
-repository tree. Change the evaluation seeds with `--eval-seeds "0 1 2"` (training seed with `--seed`); score
-one model with `bash competition/scope_qa/eval.sh --adapter <path-or-hub-id> --seed 0`. The run is anonymous: no
-HuggingFace token, no telemetry. Wall time was not measured end to end.
+Each run prints a new output directory. To choose one, set `OUT` to a fresh absolute path outside the checkout for that invocation. Leave `ADAPTER` unset for the pinned downloads. The adapter run verifies both checkpoint files before generation.
+
+Wall time was not measured end to end.
 
 ## What it builds on
 

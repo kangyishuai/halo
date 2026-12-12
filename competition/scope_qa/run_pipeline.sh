@@ -3,7 +3,7 @@
 # seed-42 LoRA, then score the base model and the adapter with the requested eval seeds.
 #
 # Usage: bash competition/scope_qa/run_pipeline.sh [--seed N] [--eval-seeds "0 1 2"]
-#            [--output-dir DIR] [--adapter PATH_OR_HUB_ID] [--skip-train] [--dry-run]
+#            [--output-dir DIR] [--adapter PATH_OR_HUB_ID] [--skip-train] [--train-only] [--dry-run]
 # Every output, including the rebuilt rows, stays outside the repository tree.
 set -euo pipefail
 
@@ -16,6 +16,7 @@ TMP_ROOT="${TMP_ROOT%/}"
 OUTPUT_DIR="${OUTPUT_DIR:-$TMP_ROOT/ft-gpt-oss-scope-pipeline}"
 ADAPTER=""
 SKIP_TRAIN=0
+TRAIN_ONLY=0
 DRY_RUN=0
 PYTHON_BIN="${PYTHON_BIN:-python}"
 
@@ -30,6 +31,7 @@ while [[ $# -gt 0 ]]; do
     --adapter) ADAPTER="$2"; shift 2 ;;
     --adapter=*) ADAPTER="${1#*=}"; shift ;;
     --skip-train) SKIP_TRAIN=1; shift ;;
+    --train-only) TRAIN_ONLY=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
     *) echo "unknown argument: $1" >&2; exit 2 ;;
@@ -71,6 +73,11 @@ TRAIN_DATA="$DATA_DIR/train.jsonl"
 TEST_DATA="$DATA_DIR/test.jsonl"
 EVAL_DIR="$OUTPUT_DIR/eval"
 
+if [[ "$TRAIN_ONLY" == 1 && ( -n "$ADAPTER" || "$SKIP_TRAIN" == 1 ) ]]; then
+  echo "--train-only needs a training run" >&2
+  exit 2
+fi
+
 if [[ -n "$ADAPTER" ]]; then
   SKIP_TRAIN=1
 elif [[ "$SKIP_TRAIN" -eq 1 ]]; then
@@ -93,6 +100,7 @@ if [[ "$DRY_RUN" -eq 1 ]]; then
     printf '%q ' "$PYTHON_BIN" scripts/training/sft.py "$TRAIN_CONFIG"
     printf '\n'
   fi
+  if [[ "$TRAIN_ONLY" == 1 ]]; then exit 0; fi
   printf 'ADAPTER=%q\n' "$effective_adapter"
   printf 'EVAL: ADAPTER=%q DATASET=%q OUT=%q SEEDS=%q bash %q\n' \
     "$effective_adapter" "$TEST_DATA" "$EVAL_DIR" "$EVAL_SEEDS" "$SCOPE/compare_gptoss.sh"
@@ -136,6 +144,11 @@ PY
     exit 1
   fi
   ADAPTER="$CHECKPOINT"
+fi
+
+if [[ "$TRAIN_ONLY" == 1 ]]; then
+  printf 'checkpoint: %s\n' "$CHECKPOINT"
+  exit 0
 fi
 
 if [[ "$ADAPTER" == /* || "$ADAPTER" == ./* || "$ADAPTER" == ../* ]]; then
