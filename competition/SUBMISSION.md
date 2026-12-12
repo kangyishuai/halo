@@ -26,13 +26,15 @@ Run on one H100 using `public.ecr.aws/whitecircle/halo:hopper-1.3.0` with the ba
 HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 python scripts/benchmarks/reference/compare.py measure gpt-oss-20b-data-processing-cpu16
 ```
 
-The pinned input comes from HuggingFaceFW/fineweb-edu (sample-10BT). See the [recorded comparison](results/opt-gpt-oss-bounded/report.txt) and [offline verifier](results/opt-gpt-oss-bounded/verify_replay.py).
+The pinned input comes from HuggingFaceFW/fineweb-edu (sample-10BT). See the [recorded comparison](results/opt-gpt-oss-dense/report.txt) and [offline verifier](results/opt-gpt-oss-dense/verify_replay.py).
 
 ## Platforms used
 
 Earlier development used a Modal H100 node for three measured comparisons per version. The reported run used a single NVIDIA Brev H100 PCIe instance on Hyperstack, with 16 pinned CPUs. It included one warm-up and three timed launches per version. Two additional independent launches included downloads.
 
 ## What it builds on
+
+Multiple rows share our Arrow reader and batched encoding code. This measurement covers the model and stage above. Gains across models cannot be added.
 
 The code here was developed independently. The implementation builds on the Halo loader and its supported tokenizers.
 
