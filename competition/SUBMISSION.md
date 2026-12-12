@@ -34,6 +34,8 @@ Earlier development used a Modal H100 node for three measured comparisons per ve
 
 ## What it builds on
 
+Multiple rows share our Arrow reader and batched encoding code. This measurement covers the model and stage above. Gains across models cannot be added.
+
 - https://huggingface.co/spaces/shiran-yu/halo-opt-nemotron/blob/2554275298e7613a585f99a5ddc9b7f52761446d/index.html
 - https://www.unicode.org/Public/17.0.0/ucd/DerivedAge.txt
 
