@@ -23,8 +23,14 @@ from halo.data.completion_spans import (
 from halo.data.conversation import TEMPLATE_COLUMN_KNOBS, reject_unsupported_media_parts, resolve_json_value
 from halo.data.pipeline.coordinated_map import coordinated_filter, coordinated_map, resolve_map_num_proc
 from halo.data.pipeline.rejected_rows import is_valid_example, report_rejected_rows
-from halo.data.pipeline.text_rows import build_chat_row_processor, build_text_row_processor, text_render_kwargs
+from halo.data.pipeline.text_rows import (
+    TEXT_TOKENIZE_BATCH_ROWS,
+    build_chat_row_processor,
+    build_text_batch_row_processor,
+    text_render_kwargs,
+)
 from halo.data.pipeline.vlm_rows import build_vlm_history
+from halo.data.preprocessed.arrow_text import bake_arrow_text
 from halo.data.preprocessed.metadata import PreprocessingConfig
 from halo.data.turn_markers import resolve_eos_token_ids, tokenize_response_template
 from halo.data.vlm_render import (
@@ -34,6 +40,7 @@ from halo.data.vlm_render import (
     resolve_image_token_ids,
     run_vlm_processor,
 )
+from halo.env import env_flag
 from halo.kernels.logprobs import LABEL_IGNORE_INDEX
 from halo.model_loading.model_preparation import find_generation_config
 from halo.model_loading.tokenizer_backend import install_processor_backend, resolve_tokenizer_backend
@@ -42,6 +49,7 @@ from halo.model_loading.tokenizer_setup import (
     reject_unrendered_reasoning_effort,
     resolve_tokenizer,
 )
+from halo.runtime.ranks import launcher_global_world_size
 
 logger = logging.getLogger(__name__)
 
@@ -152,24 +160,31 @@ def _reject_fully_masked_labels(tokenized: Dataset, split_name: str) -> None:
         )
 
 
-def _row_processor(
+def _row_map(
     config: PreprocessingConfig, tokenizer: PreTrainedTokenizer, eos_token_ids: frozenset[int] | None
-) -> Callable:
-    """A packed raw-text artifact leaves the overflow to the strategy."""
+) -> tuple[Callable, dict[str, Any]]:
+    """The row map and the ``Dataset.map`` arguments it runs under. Raw text batches one tokenizer call per
+    :data:`TEXT_TOKENIZE_BATCH_ROWS` rows; a packed artifact leaves the overflow to the strategy."""
     if config.mode == "text":
-        return build_text_row_processor(
+        return (
+            build_text_batch_row_processor(
+                tokenizer=tokenizer,
+                max_length=config.max_length,
+                text_field=config.text_field,
+                append_eos=config.append_eos,
+                truncate=not config.pack_sequences,
+            ),
+            {"batched": True, "batch_size": TEXT_TOKENIZE_BATCH_ROWS},
+        )
+    return (
+        build_chat_row_processor(
             tokenizer=tokenizer,
             max_length=config.max_length,
-            text_field=config.text_field,
-            append_eos=config.append_eos,
-            truncate=not config.pack_sequences,
-        )
-    return build_chat_row_processor(
-        tokenizer=tokenizer,
-        max_length=config.max_length,
-        add_generation_prompt=False,
-        eos_token_ids=eos_token_ids,
-        **text_render_kwargs(config),
+            add_generation_prompt=False,
+            eos_token_ids=eos_token_ids,
+            **text_render_kwargs(config),
+        ),
+        {},
     )
 
 
@@ -226,18 +241,32 @@ def tokenize_dataset(
     Refuses ``reasoning_effort_field`` under a template that renders no level, as run setup does, since a run training
     the baked rows renders none of them."""
     reject_unrendered_reasoning_effort(tokenizer, config.reasoning_effort_field)
+    if (
+        env_flag("HALO_ARROW_TEXT_BAKE")
+        and config.mode == "text"
+        and config.pack_sequences
+        and config.append_eos
+        and not config.train_on_completions_only
+        and launcher_global_world_size() == 1
+    ):
+        tokenized = bake_arrow_text(dataset, tokenizer, config.text_field)
+        if tokenized is not None:
+            logger.info("Tokenized %s split (%d examples) using Arrow text bake.", split_name, len(tokenized))
+            return tokenized
     tokenizer = resolve_tokenizer_backend(tokenizer, config.tokenizer_backend)
     if config.mode != "text" and eos_token_ids is None:
         eos_token_ids = resolve_label_eos_token_ids(config, tokenizer)
 
     logger.info(f"Tokenizing {split_name} split ({len(dataset)} examples)...")
+    row_map, map_kwargs = _row_map(config, tokenizer, eos_token_ids)
     tokenized = coordinated_map(
         dataset,
-        _row_processor(config, tokenizer, eos_token_ids),
+        row_map,
         desc=f"tokenizing {split_name}",
         num_proc=resolve_map_num_proc(config.num_proc),
         # Every source column goes, as at runtime: a source `labels` column would otherwise be baked as targets.
         remove_columns=list(dataset.column_names),
+        **map_kwargs,
     )
     tokenized = _drop_rejected_rows(
         tokenized,

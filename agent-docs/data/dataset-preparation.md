@@ -82,7 +82,9 @@ If dropping empties a split the script raises and names the usual cause: a wrong
 assistant turn. The same two causes are caught again after the label bake, where a probe of the first
 and last 64 rows raises when every label is `-100`.
 
-`--tokenizer_backend gigatoken`, from the optional extra `halo[gigatoken]`, encodes text to ids with the [gigatoken](https://github.com/marcelroed/gigatoken) Rust encoder, while chat templating and decoding stay on the model's tokenizer (`halo/model_loading/tokenizer_backend.py`). Tokenization ran about 6× faster on UltraChat 200K with Qwen3-0.6B. Token IDs are verified against the HF tokenizer at startup, and any divergence raises. VLM mode swaps the processor's inner tokenizer the same way, but image processing dominates there, so the gain is small. Training takes the same choice through its own `tokenizer_backend` field ([Configuration Reference](../reference/configuration-reference.md#commonscriptarguments)).
+`--tokenizer_backend gigatoken`, from the optional extra `halo[gigatoken]`, encodes text to ids with the [gigatoken](https://github.com/marcelroed/gigatoken) Rust encoder, while chat templating and decoding stay on the model's tokenizer (`halo/model_loading/tokenizer_backend.py`). Raw-text preparation uses native batches for plain compatible tokenizers. A batch encoder that disagrees with the HF probes falls back to per-document compatibility mode with a warning. The compatibility mode's own token IDs are checked against the HF tokenizer at startup, and any divergence raises. VLM mode swaps the processor's inner tokenizer the same way, but image processing dominates there, so the gain is small. Training takes the same choice through its own `tokenizer_backend` field ([Configuration Reference](../reference/configuration-reference.md#commonscriptarguments)).
+
+`HALO_ARROW_TEXT_BAKE=1` builds Arrow token and attention-mask columns directly with Gigatoken for single-process, packed raw-text bakes with EOS. This opt-in bypasses the configured tokenizer backend for eligible inputs and keeps intermediate tokens in memory. Indexed, formatted, empty or nullable inputs, completion masking, and tokenizers that fail the equivalence probes use the configured preparation path.
 
 With `--train_on_completions_only` the completion-only `labels` are baked into the saved dataset under the span policy the artifact's own runtime collator applies (`mask_batch_to_completion_spans`): marker tokens trained, each turn's terminator bounded by the next marker start and the next turn of another role, and a span restarting after a block the template writes into the model's own turn (Gemma 4's tool reply, [Collators](collators.md#eos-pad-and-the-response-template)).
 
@@ -311,3 +313,25 @@ Size `--num_shards` to the largest DP degree you train at; a multiple of it bala
 > of preparation, naming the resulting ceiling ("this dataset can only train at
 > `data_parallel_size <= N`"); only `shard_index.json` records the real per-split count
 > (`num_shards=len(shards)`), while `metadata.json` keeps the requested value.
+
+### Optional local Parquet input
+
+Set `HALO_DIRECT_TEXT_PARQUET=1` to try the direct Arrow reader for plain local text files. The file must have a string `text` column and may have a string `id` column. Metadata, nulls, an unsupported schema or a file over the 768 MiB decoded size limit select the regular dataset builder. Use the default loader when RAM is constrained. The direct reader returns the same train split in file order.
+
+### Optional concurrent text preparation
+
+Set `HALO_OVERLAP_TEXT=1` for this option. Overlap optional encoder construction with local text input and serialize Arrow writes one batch behind encoding.
+
+Set `HALO_PARALLEL_PAGES=1` for this option. Try bounded parallel V1 PLAIN Snappy decoding on eligible local text files. Uses a C compiler and falls back to Arrow.
+
+Set `HALO_LOCAL_GEMMA=1` for this option. Construct the supported local Gemma tokenizer with a single parser. Changed assets or library versions use AutoTokenizer.
+
+Enable `HALO_DIRECT_TEXT_PARQUET` and `HALO_ARROW_TEXT_BAKE` together to use the combined path with
+a compatible packed plain-text dataset. The benchmark includes tokenizer and input loading.
+Only the Arrow conversion of an already encoded batch runs in the background during the next batch.
+The caller waits for publication of every batch in input order. The fast path does not reuse encodings across runs.
+
+The page reader is restricted to single-row-group, non-nested UTF-8 inputs and at most 768 MiB of
+decoded columns. It reads an optional leading dictionary segment with Arrow. It uses up to eight
+threads within the process affinity, validates decoded text as UTF-8, and falls back to the existing
+reader if a schema, encoding, checksum or local compiler is unsupported. Compilation is local and timed.
