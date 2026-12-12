@@ -18,8 +18,8 @@ result:
   value: 0.828125
   repeats: 3
   seed: 20261210
-  conditions: Frozen 192 rows, same H200 model and adapter, BF16 SDPA, no thinking, greedy; evaluation seeds 20261210,
-    20261211, 20261212. Both output files reproduce byte for byte across all three seeds.
+  conditions: Frozen 192 rows, same H200 model and adapter, BF16 SDPA, no thinking, greedy; evaluation seeds
+    20261210, 20261211, 20261212. Both output files reproduce byte for byte across all three seeds.
   points:
   - label: frozen test, seed 20261210
     baseline: 0.34375
@@ -57,6 +57,8 @@ builds_on: []
 writeup: ''
 artifacts:
 - competition/results/ft-nemotron/h200-evidence.json
+- competition/results/ft-nemotron/treasury-transfer.md
+- competition/evidence_qa/RUNBOOK.md
 agents:
 - name: Codex
   model: GPT-6.2 Sol

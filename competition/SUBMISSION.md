@@ -3,8 +3,7 @@
 - Track: ft-nemotron
 - Model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 - Team lead: @kangyishuai
-- Planned public branch: `codex/halo-ft-nemotron-evidence`
-- Partner platform: Modal for training. Hugging Face Jobs for evaluation.
+- Public branch: `codex/halo-ft-nemotron-evidence`
 
 ## What changed
 
@@ -26,7 +25,9 @@ also checks whether the answer and refusal behavior transfers to real public rep
 
 ## Reproduce and limits
 
-From the root of this branch, use one H200 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
+Use the final submission checkout for both the base model and the adapter. For both models the replay script disables thinking, uses BF16 and SDPA, and limits inputs to 2,048 tokens and outputs to 64 new tokens. Greedy decoding keeps temperature and top_p inactive. Use the replay command below to retain these settings.
+
+From the root of this branch, use one H200 in the Halo image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
 
 ```bash
 python -B competition/reproduce.py train
@@ -41,7 +42,11 @@ Each run prints a new output directory. To choose one, set `OUT` to a fresh abso
 
 [Replay details](evidence_qa/RUNBOOK.md).
 Public artifact links are pending. The benchmark covers a synthetic task.
-The three evaluation seeds use the same checkpoint.
+The 192 rows form 96 pairs. Each of the three seeds replays the same checkpoint with greedy decoding.
+
+## Platforms used
+
+Modal hosted the single H200 training job that produced the evaluated adapter. Hugging Face Jobs hosted H200 evaluation.
 
 ## Acknowledgment
 
