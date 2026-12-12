@@ -12,11 +12,18 @@ All three greedy evaluations used the same seed-42 checkpoint. The new table sce
 
 ## Reproduce
 
-In the Halo Hopper image on one H100, set ADAPTER to the public adapter ID or a local path for the trained arm. Leave it unset to measure the base. Use evaluation seeds 20300101, 20300102 and 20300103 and a new output path for every arm and seed.
+From the root of this branch, use one H100 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
 
 ```bash
-bash competition/ft_mistral/eval_entry.sh --output "$OUT" --seed "$SEED" ${ADAPTER:+--adapter "$ADAPTER"}
+python -B competition/reproduce.py train
+for arm in base adapter; do
+  for seed in 20300101 20300102 20300103; do
+    ARM="$arm" SEED="$seed" python -B competition/reproduce.py eval || exit 1
+  done
+done
 ```
+
+Each run prints a new output directory. To choose one, set `OUT` to a fresh absolute path outside the checkout for that invocation. Leave `ADAPTER` unset for the pinned downloads. The adapter run verifies both checkpoint files before generation.
 
 The evaluator pins the base model and checks the template SHA-256. The source model is the Apache-2.0 `mistralai/Ministral-3-14B-Instruct-2512-BF16`. The training data are synthetic. Modal hosted the H100 evaluations. Public checkpoint, dataset, writeup and post links remain pending.
 

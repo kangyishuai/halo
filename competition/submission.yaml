@@ -2,14 +2,13 @@ schema: 1
 track: ft-mistral
 partner_tracks:
 - modal
-title: A 60-step cold-chain ledger LoRA for Ministral 3 14B, scored on paired scope
-  and range rows
-description: A 60-step attention LoRA teaches Ministral 3 14B to give a signed integer
-  or YES/NO using selected cold-chain tables, or return OUT_OF_SCOPE when a required
-  table is unselected. The new test uses synthetic table scenes disjoint from training.
+title: A 60-step cold-chain ledger LoRA for Ministral 3 14B, scored on paired scope and range rows
+description: A 60-step attention LoRA teaches Ministral 3 14B to give a signed integer or YES/NO using selected
+  cold-chain tables, or return OUT_OF_SCOPE when a required table is unselected. The new test uses synthetic table
+  scenes disjoint from training.
 base_commit: 6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2
 run:
-  command: bash competition/ft_mistral/run_pipeline.sh
+  command: python -B competition/reproduce.py train
   config: competition/ft_mistral/recipe_60.yaml
   gpus: 1
   hardware: H100
@@ -21,9 +20,9 @@ result:
   value: 148
   repeats: 3
   seed: 42
-  conditions: One NVIDIA H100 80GB HBM3, batch 8, greedy, BF16, SDPA, 64 new tokens.
-    One fixed step-60 seed-42 adapter. Eval seeds 20300101, 20300102 and 20300103
-    gave the same result, with 55 recoveries and 9 regressions each.
+  conditions: One NVIDIA H100 80GB HBM3, batch 8, greedy, BF16, SDPA, 64 new tokens. One fixed step-60 seed-42
+    adapter. Eval seeds 20300101, 20300102 and 20300103 gave the same result, with 55 recoveries and 9 regressions
+    each.
   points:
   - label: New frozen test, eval seed 20300101
     baseline: 102
@@ -47,13 +46,11 @@ finetune:
   dataset: ''
   dataset_code: competition/ft_mistral/coldchain.py
   generated_with: []
-  eval_command: bash competition/ft_mistral/eval_entry.sh --output "${OUT:-/tmp/ft-mistral-eval/model.jsonl}"
-    --seed "${SEED:-20300101}" ${ADAPTER:+--adapter "$ADAPTER"}
+  eval_command: python -B competition/reproduce.py eval
   eval_data: ''
   post: ''
 partner:
-  used: Modal provided one H100 for three paired evaluations with the frozen 192-row
-    set.
+  used: Modal provided one H100 for three paired evaluations with the frozen 192-row set.
   url: ''
   video: ''
 final_review: false
@@ -70,14 +67,12 @@ agents:
   model: GPT-6.2 Sol
 - name: DeepSeek Harness
   model: deepseek/deepseek-v4.1-flash
-notes: New test scenes were verified against training and previous diagnostics. The
-  earlier scene-overlapping result is excluded. Modal hosted the H100 replay. The
-  replay receipt pins the test and six raw outputs. One training checkpoint was evaluated.
-  Artifact links await publication authorization.
-limitations: The main gain is scope-conditioned refusal, 31 to 64 correct. Numeric
-  accuracy rose from 29 to 30, and range judgments from 42 to 54. Range-pair consistency
-  rose from 3/32 to 14/32 and remains below the internal 70 percent target. One checkpoint
-  and a synthetic task leave training-seed variance and wider capability uncertain.
+notes: New test scenes were verified against training and previous diagnostics. The earlier scene-overlapping
+  result is excluded. Modal hosted the H100 replay. The replay receipt pins the test and six raw outputs. One
+  training checkpoint was evaluated. Artifact links await publication authorization.
+limitations: The main gain is scope-conditioned refusal, 31 to 64 correct. Numeric accuracy rose from 29 to 30,
+  and range judgments from 42 to 54. Range-pair consistency rose from 3/32 to 14/32 and remains below the internal
+  70 percent target. One checkpoint and a synthetic task leave training-seed variance and wider capability uncertain.
 extra:
   model: mistralai/Ministral-3-14B-Instruct-2512-BF16
   model_revision: e4cc03482199411cf0051723b3303e2c6a93c8b6
