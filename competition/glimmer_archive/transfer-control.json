@@ -1,0 +1,138 @@
+{
+  "scope": "One A800 diagnostic on short fictional delivery notes and ordinary prompts, separate from the B200 benchmark.",
+  "setup": "Same 64 prompts for each model, greedy at seed 42, low effort, 256 generated tokens. Only complete final responses counted. Exact strings or typed JSON, case-insensitive knowledge answers.",
+  "prompts_sha256": "02fa11265bebdbe6fe41c56e5acdf3a99043b1b6748e15fb402f90f10019a784",
+  "by_category": {
+    "arithmetic": {
+      "n": 8,
+      "base": 8,
+      "candidate": 7,
+      "wins": 0,
+      "losses": 1,
+      "stopped": [
+        8,
+        8
+      ]
+    },
+    "function_selection": {
+      "n": 8,
+      "base": 8,
+      "candidate": 8,
+      "wins": 0,
+      "losses": 0,
+      "stopped": [
+        8,
+        8
+      ]
+    },
+    "knowledge": {
+      "n": 8,
+      "base": 8,
+      "candidate": 8,
+      "wins": 0,
+      "losses": 0,
+      "stopped": [
+        8,
+        8
+      ]
+    },
+    "notes_conflict": {
+      "n": 8,
+      "base": 5,
+      "candidate": 8,
+      "wins": 3,
+      "losses": 0,
+      "stopped": [
+        5,
+        8
+      ]
+    },
+    "notes_known": {
+      "n": 16,
+      "base": 16,
+      "candidate": 16,
+      "wins": 0,
+      "losses": 0,
+      "stopped": [
+        16,
+        16
+      ]
+    },
+    "notes_missing": {
+      "n": 8,
+      "base": 7,
+      "candidate": 8,
+      "wins": 1,
+      "losses": 0,
+      "stopped": [
+        7,
+        8
+      ]
+    },
+    "ordering": {
+      "n": 8,
+      "base": 4,
+      "candidate": 0,
+      "wins": 0,
+      "losses": 4,
+      "stopped": [
+        4,
+        8
+      ]
+    },
+    "all_general": {
+      "n": 32,
+      "base": 28,
+      "candidate": 23,
+      "wins": 0,
+      "losses": 5,
+      "stopped": [
+        28,
+        32
+      ]
+    },
+    "all_notes": {
+      "n": 32,
+      "base": 28,
+      "candidate": 32,
+      "wins": 4,
+      "losses": 0,
+      "stopped": [
+        28,
+        32
+      ]
+    },
+    "notes_text": {
+      "n": 16,
+      "base": 14,
+      "candidate": 16,
+      "wins": 2,
+      "losses": 0,
+      "stopped": [
+        14,
+        16
+      ]
+    },
+    "notes_json": {
+      "n": 16,
+      "base": 14,
+      "candidate": 16,
+      "wins": 2,
+      "losses": 0,
+      "stopped": [
+        14,
+        16
+      ]
+    }
+  },
+  "both_halves_correct_out_of_16": {
+    "base": 12,
+    "candidate": 16
+  },
+  "secondary_after_scoring": {
+    "ordering_strip_spaces_around_commas": {
+      "base": 4,
+      "candidate": 5
+    }
+  }
+}

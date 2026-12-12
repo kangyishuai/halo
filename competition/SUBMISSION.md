@@ -8,9 +8,15 @@ On one B200, the base scored **29/192** and the fixed LoRA scored **192/192** on
 
 The base hit the output cap on 108 examples in the original run. On the separate 512-token development comparison, both arms completed all 96 examples. Exact-format scores were 27→93. Correct answer and citation scores with relaxed formatting were 90→93. On 25 ordinary instruction examples run on A800, strict scores went from 23→19, including six regressions among the 23 examples both arms completed. The adapter is intended for the archive task.
 
+At the 256-token cap, both models finished 84 of the same items. Strict scores there were 29/84 and 84/84. Allowing formatting differences, answer and citation scores were 80/84 and 84/84.
+
+A [separate A800 check](glimmer_archive/transfer-control.json) changed the requested format. Delivery-note tasks rose from 28/32 to 32/32, with four more completed outputs. General checks fell from 28/32 to 23/32. Four losses involved sorting and one involved arithmetic. We kept the original scoring rules.
+
 ## Reproduce
 
-From the root of this branch, use one B200 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
+Use the final submission checkout for both the base model and the adapter. Both models use the low reasoning setting and greedy decoding with a 256-token cap. Temperature is set to zero and top_p is inactive. The training template uses its default high setting.
+
+From the root of this branch, use one B200 in the Halo image `public.ecr.aws/whitecircle/halo:blackwell-1.3.0`. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
 
 ```bash
 python -B competition/reproduce.py train
@@ -25,7 +31,7 @@ Each run prints a new output directory. To choose one, set `OUT` to a fresh abso
 
 A clean checkout produced a new checkpoint with the same three paired scores. The published adapter is the original measured checkpoint. Training-seed variance remains unmeasured.
 
-[Adapter](https://huggingface.co/kang0110/halo-ft-glimmer-archive) · [Synthetic train, development and test data](https://huggingface.co/datasets/kang0110/halo-ft-glimmer-archive/tree/15baef6178aa1a85dbdf39dce304a751fe1dd61b) · [Public writeup](https://huggingface.co/spaces/kang0110/halo-ft-glimmer-archive).
+[Adapter](https://huggingface.co/kang0110/halo-ft-glimmer-archive) · [Synthetic train, development and test data](https://huggingface.co/datasets/kang0110/halo-ft-glimmer-archive/tree/15baef6178aa1a85dbdf39dce304a751fe1dd61b) · [Public writeup](https://huggingface.co/spaces/kang0110/halo-ft-glimmer-archive-halo-final).
 
 ## What it builds on
 
