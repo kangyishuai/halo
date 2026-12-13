@@ -41,7 +41,7 @@ done
 Each run prints a new output directory. To choose one, set `OUT` to a fresh absolute path outside the checkout for that invocation. Leave `ADAPTER` unset for the pinned downloads. The adapter run verifies both checkpoint files before generation.
 
 [Replay details](evidence_qa/RUNBOOK.md).
-Public artifact links are pending. The benchmark covers a synthetic task.
+The fixed artifact URLs are in the submission manifest. The benchmark covers a synthetic task.
 The 192 rows form 96 pairs. Each of the three seeds replays the same checkpoint with greedy decoding.
 
 ## Platforms used

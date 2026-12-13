@@ -3,7 +3,8 @@ track: ft-nemotron
 partner_tracks:
 - modal
 title: Teach Nemotron to refuse unsupported table answers
-description: Train a 60-step LoRA on paired synthetic table questions that differ only in evidence sufficiency.
+description: Train a 60-step LoRA on paired synthetic table questions that differ
+  only in evidence sufficiency.
 base_commit: 6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2
 run:
   command: python -B competition/reproduce.py train
@@ -18,8 +19,9 @@ result:
   value: 0.828125
   repeats: 3
   seed: 20261210
-  conditions: Frozen 192 rows, same H200 model and adapter, BF16 SDPA, no thinking, greedy; evaluation seeds
-    20261210, 20261211, 20261212. Both output files reproduce byte for byte across all three seeds.
+  conditions: Frozen 192 rows, same H200 model and adapter, BF16 SDPA, no thinking,
+    greedy; evaluation seeds 20261210, 20261211, 20261212. Both output files reproduce
+    byte for byte across all three seeds.
   points:
   - label: frozen test, seed 20261210
     baseline: 0.34375
@@ -37,24 +39,24 @@ optimization:
   dataset_reason: ''
   post: ''
 finetune:
-  checkpoint: ''
+  checkpoint: https://huggingface.co/kang0110/halo-ft-nemotron-evidence-qa/tree/e2fc3b7fba508dd8f26aed84aaade126301ae0d1
   recipe: competition/evidence_qa/sft/nemotron-3.5-lightning-evidence-qa-60.yaml
   command: bash competition/evidence_qa/reproduce.sh train
-  dataset: ''
+  dataset: https://huggingface.co/datasets/kang0110/halo-ft-nemotron-evidence-qa/blob/25d3e2f91b52202afbbf44e8a1a340925df2888b/train.jsonl
   dataset_code: competition/evidence_qa/generate.py
   generated_with: []
   eval_command: python -B competition/reproduce.py eval
-  eval_data: competition/evidence_qa/data/contract.json
-  post: ''
+  eval_data: https://huggingface.co/datasets/kang0110/halo-ft-nemotron-evidence-qa/blob/25d3e2f91b52202afbbf44e8a1a340925df2888b/test.jsonl
+  post: https://x.com/nano940412/status/2132208538990821535
 partner:
-  used: Modal hosted the single H200 training job that produced the evaluated adapter. Hugging Face Jobs hosted
-    H200 evaluation.
+  used: Modal hosted the single H200 training job that produced the evaluated adapter.
+    Hugging Face Jobs hosted H200 evaluation.
   url: ''
   video: ''
-final_review: false
+final_review: true
 trajectories: []
 builds_on: []
-writeup: ''
+writeup: https://huggingface.co/spaces/kang0110/halo-ft-nemotron-evidence-qa
 artifacts:
 - competition/results/ft-nemotron/h200-evidence.json
 - competition/results/ft-nemotron/treasury-transfer.md
@@ -65,7 +67,8 @@ agents:
 - name: DeepSeek Harness
   model: deepseek/deepseek-v4.1-flash
 notes: ''
-limitations: Synthetic evidence-QA on a fixed holdout. The same fixed adapter was evaluated with three greedy
-  seeds; independent training and real-data generalization are separate.
+limitations: Synthetic evidence-QA on a fixed holdout. The same fixed adapter was
+  evaluated with three greedy seeds; independent training and real-data generalization
+  are separate.
 extra:
   model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
