@@ -2,6 +2,7 @@ schema: 1
 track: opt-mistral
 partner_tracks:
 - modal
+- lovable
 title: Mistral Small 4 packed data preparation with Arrow
 description: Read bounded local text files directly into Arrow and reuse a verified
   native encoder.
@@ -56,7 +57,12 @@ partner:
   used: Earlier development used a Modal H100 node for three measured comparisons
     per version. The reported run used a single NVIDIA Brev H100 PCIe instance on
     Hyperstack, with 16 pinned CPUs. It included one warm-up and three timed launches
-    per version. Two additional independent launches included downloads.
+    per version. Two additional independent launches included downloads. Lovable built
+    the interactive results viewer. It shows the benchmark comparison, hardware, fixed
+    submission and reproduction command. The existing private preview was checked
+    against four previously verified versions. For this candidate, the Mistral card
+    is staged for refresh using the results above. The public preview and anonymous
+    replay were checked after binding the final card (https://halo-benchmark-compass.lovable.app/).
   url: ''
   video: ''
 final_review: true

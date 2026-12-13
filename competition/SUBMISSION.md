@@ -7,7 +7,7 @@
 - Model: `mistralai/Mistral-Small-4-119B-2603`
 - Category: `data-processing`
 - Reference row: `mistral-small-4-data-processing-cpu16`
-- Best-use tracks: `modal`
+- Best-use tracks: `modal`, `lovable`
 - Public fork branch: `codex/halo-opt-mistral-preprocessing`
 
 ## What changed and why
@@ -50,3 +50,9 @@ Only the fixed text workload was measured. Scratch storage and memory are requir
 ## Acknowledgment
 
 - Rules read and accepted by: @kangyishuai, 2026-12-02
+
+## Lovable results viewer
+
+Lovable built the interactive results viewer. It shows the benchmark comparison, hardware, fixed submission and reproduction command. The [public Lovable preview](https://halo-benchmark-compass.lovable.app/) was checked without signing in.
+
+[Lovable app source](https://github.com/kangyishuai/halo-benchmark-compass/tree/5ccaec99c1cb94b3d31a2a77054bb718501036bc)
