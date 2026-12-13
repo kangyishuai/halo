@@ -4,14 +4,17 @@ partner_tracks:
 - modal
 - baseten
 title: A 60-step LoRA that teaches Muse Glimmer 30B the archive evidence contract
-description: 'A synthetic closed-book archive task for ft-meta: read short fictional prose dispatches, answer
-  a count or date from the documents that state it, cite exactly those documents, and refuse with CITE: NONE
-  when the archive omits the value or two documents conflict. The corpus, one-edit pairs, independent audit,
-  strict CPU scorer and eval entry live in competition/glimmer_archive. A 60-step LoRA (r64/alpha128 on the language
-  model''s seven projections, one B200, seed 42) teaches the pinned Muse Glimmer 30B the two-line answer contract
-  and the sufficiency rule. On the frozen 192-row test the adapter is 192/192 joint exact against 29/192 for
-  the base model; a CPU diagnostic of the same base completions shows 100/192 already contain the right block,
-  so the gain mixes protocol compliance with task behavior and does not establish a factual-capability gain.'
+description: 'A synthetic closed-book archive task for ft-meta: read short fictional
+  prose dispatches, answer a count or date from the documents that state it, cite
+  exactly those documents, and refuse with CITE: NONE when the archive omits the value
+  or two documents conflict. The corpus, one-edit pairs, independent audit, strict
+  CPU scorer and eval entry live in competition/glimmer_archive. A 60-step LoRA (r64/alpha128
+  on the language model''s seven projections, one B200, seed 42) teaches the pinned
+  Muse Glimmer 30B the two-line answer contract and the sufficiency rule. On the frozen
+  192-row test the adapter is 192/192 joint exact against 29/192 for the base model;
+  a CPU diagnostic of the same base completions shows 100/192 already contain the
+  right block, so the gain mixes protocol compliance with task behavior and does not
+  establish a factual-capability gain.'
 base_commit: 6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2
 run:
   command: python -B competition/reproduce.py train
@@ -26,14 +29,17 @@ result:
   value: 192
   repeats: 3
   seed: 42
-  conditions: meta-models/Muse-Glimmer-30B revision 1297fd7dfeac4598948a5d15886968435c81c2b7; pinned template
-    jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja sha256 d3b1ddb2ded615b720b6d853099747af76e6a141a5f5797856b905bb0e51bc56
-    on both arms; frozen test data data/test.jsonl sha256 48b9d81d36b2abdc6ed0bcfbef0a8ee8a76954f065af6845fe99dac883944d72;
-    one NVIDIA B200; training seed 42, 60 steps, batch 1 x gradient accumulation 8, max_length 2048, LoRA r64
-    alpha128 on the language model's seven projections; greedy decoding, bf16, SDPA, left padding, 256 new tokens,
-    batch 8, reasoning effort low and the same template. Three pairs ran in one job with a fixed checkpoint and
-    evaluation seeds 42, 43 and 44. The training render used the template's default reasoning strength high because
-    the recipe sets no reasoning_effort_field, while evaluation renders low.
+  conditions: meta-models/Muse-Glimmer-30B revision 1297fd7dfeac4598948a5d15886968435c81c2b7;
+    pinned template jinja-templates/muse-glimmer/muse-glimmer-reasoning-effort.jinja
+    sha256 d3b1ddb2ded615b720b6d853099747af76e6a141a5f5797856b905bb0e51bc56 on both
+    arms; frozen test data data/test.jsonl sha256 48b9d81d36b2abdc6ed0bcfbef0a8ee8a76954f065af6845fe99dac883944d72;
+    one NVIDIA B200; training seed 42, 60 steps, batch 1 x gradient accumulation 8,
+    max_length 2048, LoRA r64 alpha128 on the language model's seven projections;
+    greedy decoding, bf16, SDPA, left padding, 256 new tokens, batch 8, reasoning
+    effort low and the same template. Three pairs ran in one job with a fixed checkpoint
+    and evaluation seeds 42, 43 and 44. The training render used the template's default
+    reasoning strength high because the recipe sets no reasoning_effort_field, while
+    evaluation renders low.
   points:
   - label: frozen test 192 rows, evaluation seed 42
     baseline: 29
@@ -59,19 +65,20 @@ finetune:
   generated_with: []
   eval_command: python -B competition/reproduce.py eval
   eval_data: https://huggingface.co/datasets/kang0110/halo-ft-glimmer-archive/blob/15baef6178aa1a85dbdf39dce304a751fe1dd61b/archives/test.jsonl
-  post: ''
+  post: https://x.com/nano940412/status/2132208272027631751
 partner:
-  used: Modal provided one B200 for the Glimmer comparison. Baseten Model APIs served 28 hosted Spark diagnostic
-    requests; eight matched prompts ran at both output caps, and the Halo scorer replay is included. Total observed
-    Baseten credit usage was $0.09 over both screens. These prompts are independent of the Glimmer training and
-    test data. TAI hosted the ordinary instruction check on one A800. ModelScope supplied the public base weights,
-    which we verified by digest.
+  used: Modal provided one B200 for the Glimmer comparison. Baseten Model APIs served
+    28 hosted Spark diagnostic requests; eight matched prompts ran at both output
+    caps, and the Halo scorer replay is included. Total observed Baseten credit usage
+    was $0.09 over both screens. These prompts are independent of the Glimmer training
+    and test data. TAI hosted the ordinary instruction check on one A800. ModelScope
+    supplied the public base weights, which we verified by digest.
   url: https://huggingface.co/spaces/kang0110/halo-ft-glimmer-archive
   video: ''
-final_review: false
+final_review: true
 trajectories: []
 builds_on: []
-writeup: https://huggingface.co/spaces/kang0110/halo-ft-glimmer-archive
+writeup: https://huggingface.co/spaces/kang0110/halo-ft-glimmer-archive-halo-final
 artifacts:
 - competition/artifacts/ft-glimmer/readback.json
 - competition/baseten_replay/verified-profile-summary.json
@@ -82,19 +89,23 @@ agents:
   model: GPT-6.2 Sol
 - name: DeepSeek Harness
   model: deepseek/deepseek-v4.1-flash
-notes: All three B200 evaluation pairs on the frozen split scored 29/192 for the base and 192/192 for the same
-  60-step adapter. The raw responses are evaluated with the same strict joint check for answer and citation.
-  The synthetic corpus has 480 training rows, 96 development rows and 192 test rows. The versioned generator
-  and split digests allow the evaluator to reconstruct the data in a clean checkout. A separate clean-checkout
-  retrain also reproduced all six scores. The public adapter is the original measured checkpoint.
-limitations: The historical 256-token run truncated 108 of 192 base responses. At the 512-token budget on the
-  separate development split, both arms completed all 96 tasks. Strict scores were 27 to 93, and the answer and
-  citation count was 90 to 93 when allowing the final answer outside the exact two-line format. In a separate
-  25-item instruction diagnostic on A800, strict scores went from 23 to 19. Six tasks regressed among the 23
-  both arms completed, and two previously truncated tasks passed. The fixed adapter is for the archive task.
-  The three greedy evaluations reused one checkpoint, so training-seed variance remains unmeasured. Training
-  used the default high reasoning prompt while evaluation used low. The end-to-end clean-checkout training pipeline
-  wall time is unmeasured.
+notes: All three B200 evaluation pairs on the frozen split scored 29/192 for the base
+  and 192/192 for the same 60-step adapter. The raw responses are evaluated with the
+  same strict joint check for answer and citation. The synthetic corpus has 480 training
+  rows, 96 development rows and 192 test rows. The versioned generator and split digests
+  allow the evaluator to reconstruct the data in a clean checkout. A separate clean-checkout
+  retrain also reproduced all six scores. The public adapter is the original measured
+  checkpoint.
+limitations: The historical 256-token run truncated 108 of 192 base responses. At
+  the 512-token budget on the separate development split, both arms completed all
+  96 tasks. Strict scores were 27 to 93, and the answer and citation count was 90
+  to 93 when allowing the final answer outside the exact two-line format. In a separate
+  25-item instruction diagnostic on A800, strict scores went from 23 to 19. Six tasks
+  regressed among the 23 both arms completed, and two previously truncated tasks passed.
+  The fixed adapter is for the archive task. The three greedy evaluations reused one
+  checkpoint, so training-seed variance remains unmeasured. Training used the default
+  high reasoning prompt while evaluation used low. The end-to-end clean-checkout training
+  pipeline wall time is unmeasured.
 extra:
   model: meta-models/Muse-Glimmer-30B
   model_revision: 1297fd7dfeac4598948a5d15886968435c81c2b7
