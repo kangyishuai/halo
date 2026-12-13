@@ -1,3 +1,7 @@
+# Historical package preflight
+
+This note records the initial private draft. See [the current guide](../SUBMISSION.md) for commands and [the evidence index](partner_sources.json) for the selected partners.
+
 # ft-hf clean candidate: preflight and open gaps
 
 Status: a clean candidate for main-session sign-off. `final_review` is `false`; nothing

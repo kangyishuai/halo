@@ -7,11 +7,11 @@ import unittest
 
 from grading.budget import (
     BudgetBlocked,
+    BudgetError,
     Ledger,
     check_estimate,
     estimate_cost,
     gate,
-    load_budget,
 )
 from tests.helpers import PACKAGE_ROOT
 
@@ -189,15 +189,40 @@ class LedgerTests(unittest.TestCase):
         ledger = Ledger(gate(confirmed_budget(), "live"))
         other = Ledger(gate(confirmed_budget(), "live"))
         reservation = other.reserve(cost_usd=Decimal("0.10"))
-        with self.assertRaises(Exception):
+        with self.assertRaisesRegex(BudgetError, "does not belong"):
             ledger.settle(reservation, cost_usd=Decimal("0.10"))
 
+    def test_equal_values_on_different_ledgers_do_not_transfer(self):
+        first = Ledger(gate(confirmed_budget(), "live"))
+        second = Ledger(gate(confirmed_budget(), "live"))
+        left = first.reserve(cost_usd=Decimal("0.10"))
+        right = second.reserve(cost_usd=Decimal("0.10"))
+        self.assertEqual(left, right)
+        self.assertIsNot(left, right)
+        before = first.snapshot(), second.snapshot()
+        for account, wrong in ((first, right), (second, left)):
+            with self.assertRaisesRegex(BudgetError, "does not belong"):
+                account.settle(wrong, cost_usd=Decimal("0.04"))
+            self.assertEqual((first.snapshot(), second.snapshot()), before)
+        first.settle(left, cost_usd=Decimal("0.03"))
+        second.settle(right, cost_usd=Decimal("0.08"))
+        self.assertEqual((first.spent, second.spent), (Decimal("0.03"), Decimal("0.08")))
+
+    def test_failed_settlement_preserves_its_own_reservation(self):
+        account = Ledger(gate(confirmed_budget(), "live"))
+        ticket = account.reserve(cost_usd=Decimal("0.10"))
+        before = account.snapshot()
+        with self.assertRaisesRegex(BudgetError, "finite non-negative"):
+            account.settle(ticket, cost_usd=Decimal("NaN"))
+        self.assertEqual(account.snapshot(), before)
+        account.settle(ticket, cost_usd=Decimal("0.02"))
+        self.assertEqual(account.spent, Decimal("0.02"))
 
     def test_settle_is_single_use(self):
         ledger = Ledger(gate(confirmed_budget(), "live"))
         reservation = ledger.reserve(cost_usd=Decimal("0.30"))
         ledger.settle(reservation, cost_usd=Decimal("0.10"))
-        with self.assertRaises(Exception):
+        with self.assertRaisesRegex(BudgetError, "already settled"):
             ledger.settle(reservation, cost_usd=Decimal("0.10"))
 
 

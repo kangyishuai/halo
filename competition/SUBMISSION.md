@@ -12,20 +12,26 @@ A pair has identical tables and questions with two different scope selections. B
 | Answerable rows correct | 5/96 | 47/96 |
 | Refusals correct | 0/96 | 95/96 |
 
-Training and test share no table scene or nonempty table. Qwen and GPT-OSS share this exact test. The adapter still missed more than half of the answerable rows. On separate development questions with a deterministic access check and calculator, the original model scored 237/240 and R2 scored 235/240. That comparison measures the whole pipeline. The main test scores direct model responses.
+Training and test share no table scene or nonempty table. Qwen and GPT-OSS share this exact test. Of the 49 missed answerable rows, five were false refusals and 44 were other errors. On separate development questions with a deterministic access check and calculator, the original model scored 237/240 and R2 scored 235/240. That comparison measures the whole pipeline. The main test scores direct model responses.
 
 ## Platforms used
 
+[The evidence index](scope_qa/partner_sources.json) maps each platform to its role and the files a reviewer can check.
+
 - **Firecrawl** fetched public field definitions for synthetic Census and electricity tasks. Adding the Census dictionary increased correct outputs from 3 to 10 out of 12 with the same model. Census JSON supplied the same definitions and gave identical prompts. The gain measures the field dictionary. The replay bundle recomputes the paired result offline.
 - **OpenRouter** hosted two auxiliary judge rounds of 48 requests each, using fictional outputs. On 47 comparable items, agreement on the detailed labels rose from 22 to 28. Agreement on pass or fail fell from 47 to 45. Rules therefore remain the primary scorer. The two rounds used $0.06522 in provider credits.
-- **White Circle** supplied saved tool-trace rewards for a separate paired experiment from the primary R2 checkpoint. The assisted arm reduced reads from nine to six on 12 new fictional cases and retained all six necessary reads. Both arms answered nine questions correctly. The main scope benchmark uses the original R2 adapter.
+- **White Circle** supplied saved tool-trace rewards for a separate paired experiment from the primary R2 checkpoint. The assisted arm reduced reads from nine to six on 12 new fictional cases and retained all six necessary reads. Both arms answered nine questions correctly. The separate training experiment used $0.24 in White Circle credits. The main scope benchmark uses the original R2 adapter.
 - **Modal** hosted the fixed-checkpoint H100 replay. Its measured billing increase was $0.34.
 
-- **Nebius Token Factory through OpenRouter** generated six accepted fictional input sets for 12 supplementary Qwen coverage cases. The four provider calls used $0.00571170 in OpenRouter competition credit. The supplementary cases did not change the frozen benchmark score or training material.
+- **Nebius Token Factory through OpenRouter** generated six accepted fictional input sets for 12 supplementary Qwen coverage cases. The four calls used $0.00571170 in OpenRouter competition credit with provider fallback disabled. The supplementary cases did not change the frozen benchmark score or training material.
+
+Of [four calls pinned to Nebius](partner_evidence/nebius/routing.json), one supplied all six fictional scenarios. We wrote the expected answers and compared the base model and adapter locally on 12 prompts. Exact matches rose from 0 to 12. This tests the adapter on those prompts. It does not isolate the effect of the provider.
 
 ## Reproduce
 
-From the root of this branch, use one H100 in the specified Halo image. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
+Use the final submission checkout for both the base model and the adapter. Both models use the same chat template, greedy decoding and a 32-token output cap. Temperature and top_p are inactive. The three seeds replay one fixed checkpoint.
+
+From the root of this branch, use one H100 in the Halo image `public.ecr.aws/whitecircle/halo:hopper-1.3.0`. The first command repeats training. The loop scores the recorded base and published adapter separately, one seed per process.
 
 ```bash
 python -B competition/reproduce.py train
@@ -40,7 +46,7 @@ Each run prints a new output directory. To choose one, set `OUT` to a fresh abso
 
 The loader regenerates the 192 frozen rows and checks their SHA-256. The tuned arm checks the adapter bytes before inference. Team lead @kangyishuai. [Pinned Qwen base model and Apache-2.0 license](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/tree/cdbee75f17c01a7cc42f958dc650907174af0554)
 
-The planned public branch is codex/halo-ft-hf-verified. The release includes [the H100 receipt](scope_qa/H100-REPLAY.json), [the Firecrawl replay](partner_evidence/firecrawl/README.md) and [the OpenRouter audit](partner_evidence/openrouter/README.md). Publication and asset URLs await approval.
+The public branch is codex/halo-ft-hf-verified. The release includes [the H100 receipt](scope_qa/H100-REPLAY.json), [the Firecrawl replay](partner_evidence/firecrawl/README.md) and [the OpenRouter audit](partner_evidence/openrouter/README.md). Publication and asset URLs await approval.
 
 ## Acknowledgment
 

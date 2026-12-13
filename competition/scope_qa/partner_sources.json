@@ -1,71 +1,73 @@
 {
-  "schema": 1,
-  "policy": "This table records partner usage for a later decision. It is not part of competition/submission.yaml and does not add partner_tracks. Raw partner records and keys stay outside the candidate; this file carries metadata only.",
-  "include_in_manifest": false,
+  "schema": 2,
   "sources": [
     {
-      "provider": "modal",
-      "usage": "H100 training and evaluation of the ft-hf adapter candidates",
-      "claimed_in_manifest": false,
-      "public_url": null,
-      "materials_in_candidate": false,
-      "decision": "pending: add to partner_tracks and the writeup's Platforms used section only if the participant claims the Modal best-use track"
+      "provider": "firecrawl",
+      "claimed_in_manifest": true,
+      "role": "Collected public Census and electricity definitions. The comparison tests retrieval context with the adapter fixed.",
+      "local": "competition/partner_evidence/firecrawl/verify.py",
+      "download": "qwen-partner-comparison.zip",
+      "local_sha256": "153083d7faf74104fb15fc1f63ece3eef03515ba39c69c5cb12979a922cb05b9"
     },
     {
       "provider": "openrouter",
-      "usage": "private contract cross-check on synthetic prompts; not a headline result",
-      "claimed_in_manifest": false,
-      "public_url": null,
-      "materials_in_candidate": false,
-      "decision": "pending: no public claim; raw run records stay outside the candidate"
-    },
-    {
-      "provider": "firecrawl",
-      "usage": "one keyless schema scrape; the separate EIA migration evaluation is not part of this headline",
-      "claimed_in_manifest": false,
-      "public_url": null,
-      "materials_in_candidate": false,
-      "decision": "pending: disclose only if the participant claims the Firecrawl best-use track"
-    },
-    {
-      "provider": "lovable",
-      "usage": "none; no account, site or public URL",
-      "claimed_in_manifest": false,
-      "public_url": null,
-      "materials_in_candidate": false,
-      "decision": "not used"
-    },
-    {
-      "provider": "aws",
-      "usage": "none; no account, quota or job",
-      "claimed_in_manifest": false,
-      "public_url": null,
-      "materials_in_candidate": false,
-      "decision": "not used"
-    },
-    {
-      "provider": "baseten",
-      "usage": "none",
-      "claimed_in_manifest": false,
-      "public_url": null,
-      "materials_in_candidate": false,
-      "decision": "not used"
-    },
-    {
-      "provider": "nebius",
-      "usage": "none",
-      "claimed_in_manifest": false,
-      "public_url": null,
-      "materials_in_candidate": false,
-      "decision": "not used"
+      "claimed_in_manifest": true,
+      "role": "Routed two 48-request checks of synthetic grading. This auxiliary evaluation did not assign the headline labels.",
+      "local": "competition/partner_evidence/openrouter/README.md",
+      "download": "qwen-partner-comparison.zip",
+      "local_sha256": "92e5e957a5dd929e220b3f2218bacc72dab50a91220e90acb697a006d29d043c"
     },
     {
       "provider": "white-circle",
-      "usage": "competition organizer; not a best-use partner track",
-      "claimed_in_manifest": false,
-      "public_url": null,
-      "materials_in_candidate": false,
-      "decision": "not a partner track"
+      "claimed_in_manifest": true,
+      "role": "Supplied tool-use rewards in a separate training experiment starting from R2. Compare the rule and assisted policies on the same 12 cases.",
+      "download": "white-circle-comparison.zip",
+      "verification": "verify.py",
+      "counts": {
+        "rule": {
+          "reads": 9,
+          "needed": 6,
+          "exact": 9
+        },
+        "white_circle": {
+          "reads": 6,
+          "needed": 6,
+          "exact": 9
+        }
+      },
+      "training": {
+        "provider_events": 96,
+        "differing_reward_groups": 5,
+        "context_events": 80,
+        "target_verdicts": 16,
+        "contest_credit_usd": "0.24"
+      },
+      "comparison_json_sha256": "590c6487354a6a4654859f0b0ba90f8685601f97a57ddd4e8552a5bb7304f288"
+    },
+    {
+      "provider": "nebius",
+      "claimed_in_manifest": true,
+      "role": "Four provider-pinned requests through OpenRouter. One response supplied scenario seeds. The 12-case comparison measures the local LoRA. OpenRouter credits paid for the calls.",
+      "local": "competition/partner_evidence/nebius/routing.json",
+      "download": "nebius-routing-and-usage.json",
+      "paired_replay": "nebius-qwen-scope-replay.zip",
+      "follow_up": "qwen-nebius-missing-position-replay.zip",
+      "local_sha256": "ba42ab8abb5145998413868695c5036190f973d84d02dfc4340a8c52f6a020e8"
+    },
+    {
+      "provider": "modal",
+      "claimed_in_manifest": true,
+      "role": "Hosted the paired H100 evaluation of base and fixed R2. The measurements include all three evaluation seeds.",
+      "local": "competition/scope_qa/H100-REPLAY.json",
+      "local_sha256": "107b28162f055ac8eea2dabbdee40fd4c86a54529edd090ea6de51a1a975899a"
     }
-  ]
+  ],
+  "policy": "The manifest identifies the selected writeup. Use its Downloads section to get these files. Check each SHA-256 below before replaying locally. The two supplementary training and grading comparisons are separate from the primary R2 evaluation.",
+  "download_sha256": {
+    "nebius-qwen-scope-replay.zip": "d3fd21ab47c11f03258e5daf0a19922c4085b055f103ca1d83b5eba41be8cc41",
+    "nebius-routing-and-usage.json": "ba42ab8abb5145998413868695c5036190f973d84d02dfc4340a8c52f6a020e8",
+    "qwen-nebius-missing-position-replay.zip": "e07f97fc02e581adbbaf21e310b51cd2e3ee8c4da67b63bef16c0a85ccde95ab",
+    "qwen-partner-comparison.zip": "ab57658f057ee176967b47308c3dddbc57dbd2fa847895fa223229c57644b5d6",
+    "white-circle-comparison.zip": "fce8ce71571d2e62efb47271838128f712b9bd94df2796a790b858eaa9bbe123"
+  }
 }

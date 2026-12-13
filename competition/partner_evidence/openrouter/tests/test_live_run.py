@@ -7,6 +7,7 @@ import unittest
 
 from grading.catalog import CatalogBlocked, parse_catalog
 from grading.live import LiveBlocked, run_live
+from grading.pipeline import ValidationError
 from grading.transport import HttpResponse, read_api_key_from_env
 from tests.helpers import item_by_variant, load_items, payload_json
 from tests.test_openrouter_transport import (
@@ -172,7 +173,7 @@ class LiveRunTests(unittest.TestCase):
     def test_only_existing_synthetic_items_are_accepted(self):
         bad_item = dict(self.item)
         bad_item["synthetic"] = False
-        with self.assertRaises(Exception):
+        with self.assertRaisesRegex(ValidationError, "synthetic must be true"):
             run_live(
                 [bad_item],
                 items_sha256="a" * 64,

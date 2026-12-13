@@ -311,6 +311,7 @@ class Ledger:
         self.spent = Decimal("0")
         self.simulated = result.simulated
         self._settled: set[int] = set()
+        self._pending: dict[int, Reservation] = {}
 
     def reserve(self, *, cost_usd: Decimal = Decimal("0")) -> Reservation:
         if not isinstance(cost_usd, Decimal):
@@ -323,7 +324,9 @@ class Ledger:
             raise BudgetBlocked(["LEDGER_SPEND_CAP"])
         self.requests += 1
         self.spent += cost_usd
-        return Reservation(index=self.requests, reserved_usd=cost_usd)
+        reservation = Reservation(index=self.requests, reserved_usd=cost_usd)
+        self._pending[reservation.index] = reservation
+        return reservation
 
     def settle(self, reservation: Reservation, *, cost_usd: Decimal) -> bool:
         """Replace a reservation's worst-case cost with the observed cost.
@@ -343,11 +346,16 @@ class Ledger:
             raise BudgetError("reservation does not belong to this ledger")
         if reservation.index in self._settled:
             raise BudgetError("reservation was already settled")
+        # Different ledgers can issue equal reservation values. Only the original
+        # pending object belongs to this ledger, even when the index and cost match.
+        if self._pending.get(reservation.index) is not reservation:
+            raise BudgetError("reservation does not belong to this ledger")
         delta = cost_usd - reservation.reserved_usd
         if self.spent + delta < 0:
             raise BudgetError("settlement would make spend negative")
         self.spent += delta
         self._settled.add(reservation.index)
+        del self._pending[reservation.index]
         return (
             self.result.spend_cap_usd is not None
             and self.spent > self.result.spend_cap_usd

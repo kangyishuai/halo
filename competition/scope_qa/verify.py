@@ -7,6 +7,7 @@ No network, GPU, model, token or write outside a temporary directory.
 
 import argparse
 import hashlib
+from decimal import Decimal
 import json
 import re
 import subprocess
@@ -76,6 +77,28 @@ EXPECTED_MANIFEST_KEYS = {
 }
 
 
+DRAFT_SPLITS = {
+    "dataset": "0e384c7c36219444963032bbae75739d135657e69519d8e06d14e83a31f20eed",
+    "eval_data": "231193ee4fb3498862d3a64a631f098e7197bf7373a463a61f0949719892112a"
+}
+EXPECTED_INPUTS = {
+    "checkpoint": "https://huggingface.co/kang0110/halo-ft-hf-verified/tree/1de91d1c7767b9fc2a8c980da2010f365fcbd049",
+    "dataset": "https://huggingface.co/datasets/kang0110/halo-ft-hf-verified-release/blob/a62bf4fe9a8c98b20f8ea6a09324e962ee1a2e99/train.jsonl",
+    "eval_data": "https://huggingface.co/datasets/kang0110/halo-ft-hf-verified-release/blob/a62bf4fe9a8c98b20f8ea6a09324e962ee1a2e99/test.jsonl",
+    "command": "bash competition/scope_qa/train_r2.sh --seed 42",
+    "recipe": "competition/scope_qa/r2/sft.yaml",
+    "dataset_code": "competition/scope_qa/r2/generator.py",
+    "eval_command": "python -B competition/reproduce.py eval"
+}
+DRAFT_WRITEUP = "https://huggingface.co/spaces/kang0110/halo-ft-hf-verified"
+WRITEUP_IDS = [
+    "7d3b28f479b1cc1ba8e87fb84b2abc501e6588554490bc19948dee7b954d4ac2",
+    "e5e84d01629049b26d1a1181127c88ea86b870d7f44806b5298e2437916b8ee4",
+    "ee9016d8c216cd6a9b8c700ed0640ed34e549eb24aa82d144d74f86ac592ee7b"
+]
+PARTNER_INDEX_SHA256 = "684a400b60ddb818c1eb990a4feee38d61cfebf2ca168995e6b86f70d7b6a073"
+
+
 class Checker:
     def __init__(self):
         self.checks = []
@@ -120,27 +143,73 @@ def check_manifest(checker, manifest, results):
         "e4048dd7cbbfbc71dacf58281fa0f9063675af9f",
         "base_commit is the official base",
     )
-    checker.check(manifest.get("final_review") is False, "final_review is false")
-    checker.equal(manifest.get("partner_tracks"), ["firecrawl", "openrouter"], "verified partner tracks")
-    checker.equal(manifest.get("writeup"), "", "writeup is explicitly empty")
-    checker.equal(manifest.get("finetune", {}).get("checkpoint", None), "", "checkpoint is explicitly empty")
-    checker.equal(manifest.get("finetune", {}).get("dataset", None), "", "training dataset is explicitly empty")
-    checker.equal(
-        manifest.get("finetune", {}).get("eval_data"),
-        "competition/scope_qa/r3/PROVENANCE.json",
-        "eval_data points at the pinned generator record",
-    )
-    for key in ("command", "config"):
-        checker.check(bool(manifest.get("run", {}).get(key)), f"run.{key} is set")
-    checker.check(str(manifest.get("run", {}).get("command", "")).startswith("bash "), "run.command calls bash")
+    fine = manifest.get("finetune", {})
+    run = manifest.get("run", {})
+    checker.equal(run.get("command"), "python -B competition/reproduce.py train", "training command")
+    checker.equal(run.get("config"), "competition/scope_qa/r2/sft.yaml", "training config")
+    checker.check((ROOT / "competition/reproduce.py").is_file(), "unified entry exists")
+    status = manifest.get("final_review")
+    for key, value in EXPECTED_INPUTS.items():
+        if status is False and key in DRAFT_SPLITS:
+            actual = fine.get(key)
+            checker.check(
+                isinstance(actual, str) and hashlib.sha256(actual.encode()).hexdigest() == DRAFT_SPLITS[key],
+                f"draft finetune.{key}",
+            )
+        else:
+            checker.equal(fine.get(key), value, f"fixed finetune.{key}")
+    checker.check(type(status) is bool, "final_review must be boolean")
+    address = manifest.get("writeup", "")
+    if status:
+        checker.check(
+            isinstance(address, str) and hashlib.sha256(address.encode()).hexdigest() in WRITEUP_IDS,
+            "writeup matches a reviewed version",
+        )
+        post = fine.get("post", "")
+        checker.check(
+            isinstance(post, str) and re.fullmatch(r"https://x[.]com/[A-Za-z0-9_]{1,15}/status/[1-9][0-9]{0,20}", post),
+            "X post has the expected URL structure",
+        )
+    else:
+        checker.equal(address, DRAFT_WRITEUP, "draft writeup")
+        checker.equal(fine.get("post"), "", "no post claimed in a draft")
+    index = SCOPE / "partner_sources.json"
+    checker.equal(sha256(index), PARTNER_INDEX_SHA256, "partner evidence index")
+    sources = json.loads(index.read_bytes())["sources"]
+    checker.equal(manifest.get("partner_tracks"), [item["provider"] for item in sources], "partner list")
+    listed = manifest.get("artifacts", [])
+    checker.check("competition/scope_qa/partner_sources.json" in listed, "partner index listed")
+    wc = next(s for s in sources if s["provider"] == "white-circle")
+    usage = wc["training"]
+    checker.equal(usage["context_events"] + usage["target_verdicts"], 96, "White Circle events")
+    checker.equal(usage["contest_credit_usd"], "0.24", "White Circle credit")
+    routing_path = "competition/partner_evidence/nebius/routing.json"
+    checker.check(routing_path in listed, "Nebius route listed")
+    route = json.loads((ROOT / routing_path).read_bytes())
+    calls = route["calls"]
+    checker.equal(len(calls), 4, "provider requests")
     checker.check(
-        str(manifest.get("finetune", {}).get("eval_command", "")).startswith("python competition/scope_qa/replay_fixed.py "),
-        "finetune.eval_command runs the fixed replay",
+        all(c["provider"] == "Nebius" and c["provider_only"] == ["nebius"]
+            and c["allow_fallbacks"] is False for c in calls),
+        "each call pinned without fallback",
     )
-    checker.check(
-        str(manifest.get("finetune", {}).get("command", "")).startswith("bash "),
-        "finetune.command calls bash",
-    )
+    selected = [c["role"] for c in calls if c["selected_for_supplement"] is True]
+    checker.equal(selected, ["accepted fixture source"], "one accepted response")
+    checker.equal(route["billing_platform"], "OpenRouter competition credits", "billing source")
+    checker.check(route["paid_by_nebius_credits"] is False, "no Nebius credits claimed")
+    charge = sum(Decimal(c["billed_openrouter_credit_usd"]) for c in calls)
+    checker.equal(charge, Decimal("0.00571170"), "four charges")
+    checker.equal(charge, Decimal(route["total"]["openrouter_credit_usd"]), "charge total")
+    checker.equal([route["scenario_count"], route["local_prompt_count"]], [6, 12], "local coverage")
+    checker.equal(route["local_scores"]["exact"], {"base": 0, "adapter": 12}, "local exact scores")
+    for item in sources:
+        local = item.get("local")
+        if local:
+            location = ROOT / local
+            checker.check(
+                location.resolve().is_relative_to(ROOT) and location.is_file() and sha256(location) == item["local_sha256"],
+                f"supporting evidence for {item['provider']}",
+            )
     for key in ("recipe", "dataset_code"):
         path = manifest.get("finetune", {}).get(key)
         checker.check(bool(path) and (ROOT / path).is_file(), f"finetune.{key} exists", str(path))
@@ -287,10 +356,8 @@ def main():
 
     paths = {
         "original": f"{results['model']['id']}@{results['model']['revision']}",
-        "product": (
-            "UNPUBLISHED: competition/submission.yaml finetune.checkpoint is empty "
-            "and no adapter URL is claimed"
-        ),
+        "product": manifest["finetune"]["checkpoint"],
+        "verification": "Offline content check only. Online availability and authorship are checked separately.",
         "seed": "42 (primary); 101 and 211 are cross-seed checks",
         "train_rows": "generated or public-HF pinned: " + results["data"]["train"]["sha256"],
         "eval_rows": "generated or public-HF pinned: " + results["data"]["eval"]["sha256"],

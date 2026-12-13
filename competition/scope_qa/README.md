@@ -73,17 +73,15 @@ error paths, dry-run the shell entries, and validate the manifest and its report
 model download, network request or token. `verify.py` is the same check as one command and also prints the
 original/product/seed paths.
 
-## Outstanding before the final submission
+## Evaluation, usage and downloads
 
-- Publish the adapter and the 480-row training dataset (or record a decision to rely on the generator) on
-  Hugging Face, fill `finetune.checkpoint` and `finetune.dataset`, and make both public with competition cards.
-- Publish the frozen R3 rows with a card, or explicitly accept the generator-rebuild loader path.
-- Run the pipeline from a clean clone in `halo:hopper` on one H100, record three seeds and the wall time.
-- Publish the writeup and the X post, fill `writeup` and `finetune.post`, and scan/redact trajectories if the
-  trajectory-judged tracks are entered.
-- Disclose that the R3 test is shared with the ft-gpt-oss entry, or separate the data and re-run.
-- Push the final branch to the public fork; set `final_review: true` only when the participant says so.
-- Decide whether to claim Modal, OpenRouter or Firecrawl in `partner_tracks`; `partner_sources.json` is
-  metadata only and the raw partner records stay outside the candidate.
+Start with [the branch instructions](../SUBMISSION.md) and [the manifest](../submission.yaml).
+The training and single-model evaluation commands run from the repository root.
+The offline loader can regenerate the pinned splits. The manifest separately identifies their Hub versions.
 
-No cloud job, credential read, commit, push, publish or submission was performed for this candidate.
+[Partner evidence](partner_sources.json) records how each platform was used, which files can be checked
+in the branch and which are available from the selected writeup. To check a download, compare its SHA-256
+with the entry for that filename. Run the verifier in a fresh directory after unpacking the comparison.
+The White Circle comparison comes from a separate reward experiment. It does not change the primary score.
+
+[Redacted routing receipt](../partner_evidence/nebius/routing.json) covers the four requests. The paired model outputs come from a local run.

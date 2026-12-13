@@ -1,0 +1,89 @@
+{
+  "billing_platform": "OpenRouter competition credits",
+  "provider_reported_by_router": "Nebius Token Factory",
+  "public_provider_reference": "https://openrouter.ai/provider/nebius",
+  "calls": [
+    {
+      "role": "initial proposal",
+      "public_model_slug": "z-ai/glm-5.3-flash-20260826",
+      "provider": "Nebius",
+      "billed_openrouter_credit_usd": "0.0016278",
+      "native_prompt_tokens": 852,
+      "native_completion_tokens": 3000,
+      "provider_only": [
+        "nebius"
+      ],
+      "allow_fallbacks": false,
+      "selected_for_supplement": false,
+      "provider_receipt_sha256": "6e91df03a17e543ce165b96655b13c43b38e9837709980a708b9eca81ace4b0a",
+      "request_sha256": "0ff8612426699a474df2e6de11b175c723cb9d57be7ad5a4a25107ab7e9ce71d"
+    },
+    {
+      "role": "scope audit",
+      "public_model_slug": "qwen/qwen3.8-27b-20260814",
+      "provider": "Nebius",
+      "billed_openrouter_credit_usd": "0.00163515",
+      "native_prompt_tokens": 2887,
+      "native_completion_tokens": 112,
+      "provider_only": [
+        "nebius"
+      ],
+      "allow_fallbacks": false,
+      "selected_for_supplement": false,
+      "provider_receipt_sha256": "1b37b2d1d30a42a13a80404055e6b5cbc093489c7b469e701a63a1877e445e1b",
+      "request_sha256": "9deadbe0f3e9e8e7dbea3677e42dc248463d91c71df1d5a62d17cc40bafece25"
+    },
+    {
+      "role": "discarded fixture draft",
+      "public_model_slug": "qwen/qwen3.8-27b-20260814",
+      "provider": "Nebius",
+      "billed_openrouter_credit_usd": "0.00126165",
+      "native_prompt_tokens": 97,
+      "native_completion_tokens": 406,
+      "provider_only": [
+        "nebius"
+      ],
+      "allow_fallbacks": false,
+      "selected_for_supplement": false,
+      "provider_receipt_sha256": "96f0d0eed1da6e7fc4961c0acfdc9f0f4666457a05908f1a95acbea3c3aa88ef",
+      "request_sha256": "c2cfa91afd697745f928a37742172e286b3e335f193fb88c5ed712baafefeaef"
+    },
+    {
+      "role": "accepted fixture source",
+      "public_model_slug": "qwen/qwen3.8-27b-20260814",
+      "provider": "Nebius",
+      "billed_openrouter_credit_usd": "0.0011871",
+      "native_prompt_tokens": 98,
+      "native_completion_tokens": 381,
+      "provider_only": [
+        "nebius"
+      ],
+      "allow_fallbacks": false,
+      "selected_for_supplement": true,
+      "provider_receipt_sha256": "961e65befbb9903b40dc7a2ab3f66c011688006af77a6fce7712553b8abb38c4",
+      "request_sha256": "fbd4d4e1f0e75eb0d29448738cc881c7be43b036c38ba45b232338e8d884524f"
+    }
+  ],
+  "total": {
+    "input_tokens": 3934,
+    "output_tokens": 3899,
+    "openrouter_credit_usd": "0.00571170"
+  },
+  "scenario_count": 6,
+  "local_prompt_count": 12,
+  "local_paired_evaluation": "BF16, 96-token cap, frozen Qwen adapter versus base model",
+  "local_scores": {
+    "final_line": {
+      "base": 8,
+      "adapter": 12
+    },
+    "exact": {
+      "base": 0,
+      "adapter": 12
+    }
+  },
+  "paid_by_nebius_credits": false,
+  "partner_eligibility_confirmed": true,
+  "confirmation_date": "2026-12-12",
+  "receipt_scope": "Provider-attributed fields only. Authentication, private identifiers and request contents omitted."
+}

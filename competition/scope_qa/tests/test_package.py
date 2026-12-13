@@ -6,6 +6,7 @@ download, network request or token is used.
 """
 
 import hashlib
+import importlib.util
 import json
 import os
 import subprocess
@@ -13,13 +14,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 SCOPE_DIR = Path(__file__).resolve().parents[1]
 ROOT = SCOPE_DIR.parents[1]
 sys.path.insert(0, str(SCOPE_DIR))
 
 from scoring import outcome, pair_metrics  # noqa: E402, I001
-from verify import PARTNER_FIXTURES  # noqa: E402
+from verify import EXPECTED_INPUTS, PARTNER_FIXTURES, Checker, check_manifest  # noqa: E402
 
 FORBIDDEN_DATA_SUFFIXES = {
     ".jsonl",
@@ -330,15 +332,18 @@ class CandidateLayoutTest(unittest.TestCase):
         self.assertEqual(results["general_regression"]["seed42"]["correct"], 116)
         self.assertFalse(results["final_review"])
 
-    def test_partner_sources_are_separate_and_metadata_only(self):
-        partner = read_json(SCOPE_DIR / "partner_sources.json")
-        self.assertFalse(partner["include_in_manifest"])
-        providers = {entry["provider"] for entry in partner["sources"]}
-        self.assertTrue({"modal", "openrouter", "firecrawl", "lovable", "aws"} <= providers)
-        for entry in partner["sources"]:
-            self.assertFalse(entry["claimed_in_manifest"])
-            self.assertFalse(entry["materials_in_candidate"])
-            self.assertIsNone(entry["public_url"])
+    def test_partner_index_matches_the_manifest(self):
+        manifest = load_yaml_text((ROOT / "competition/submission.yaml").read_text(encoding="utf-8"))
+        index = read_json(SCOPE_DIR / "partner_sources.json")
+        self.assertEqual(index["schema"], 2)
+        self.assertEqual([row["provider"] for row in index["sources"]], manifest["partner_tracks"])
+        for row in index["sources"]:
+            self.assertTrue(row["claimed_in_manifest"])
+            self.assertTrue(row["role"])
+            if "download" in row:
+                self.assertRegex(index["download_sha256"][row["download"]], r"^[0-9a-f]{64}$")
+            if "local" in row:
+                self.assertEqual(hashlib.sha256((ROOT / row["local"]).read_bytes()).hexdigest(), row["local_sha256"])
 
     def test_upstream_kit_and_setup_are_kept(self):
         for path in (
@@ -404,21 +409,20 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(self.manifest["schema"], 1)
         self.assertEqual(self.manifest["track"], "ft-hf")
         self.assertEqual(self.manifest["base_commit"], "e4048dd7cbbfbc71dacf58281fa0f9063675af9f")
-        self.assertIs(self.manifest["final_review"], False)
-        self.assertEqual(self.manifest["partner_tracks"], ["firecrawl", "openrouter"])
-        self.assertEqual(self.manifest["writeup"], "")
-        self.assertEqual(self.manifest["finetune"]["checkpoint"], "")
-        self.assertEqual(self.manifest["finetune"]["dataset"], "")
+        checker = Checker()
+        check_manifest(checker, self.manifest, read_json(SCOPE_DIR / "results.json"))
+        self.assertEqual(checker.failures, [])
+        if self.manifest["final_review"]:
+            self.assertEqual({k: self.manifest["finetune"][k] for k in EXPECTED_INPUTS}, EXPECTED_INPUTS)
         self.assertEqual(self.manifest["extra"]["model"], "Qwen/Qwen3-4B-Instruct-2507")
         self.assertTrue(all(isinstance(value, str) for value in self.manifest["extra"].values()))
         self.assertIn(self.manifest["run"]["hardware"], {"H100", "H200", "B200", "B300", "RTX 6000 PRO"})
-        self.assertTrue(self.manifest["run"]["command"].startswith("bash "))
-        self.assertTrue(self.manifest["finetune"]["eval_command"].startswith("python competition/scope_qa/replay_fixed.py "))
+        self.assertEqual(self.manifest["run"]["command"], "python -B competition/reproduce.py train")
+        self.assertEqual(self.manifest["finetune"]["eval_command"], "python -B competition/reproduce.py eval")
         for path in (
             self.manifest["run"]["config"],
             self.manifest["finetune"]["recipe"],
             self.manifest["finetune"]["dataset_code"],
-            self.manifest["finetune"]["eval_data"],
         ):
             self.assertTrue((ROOT / path).is_file(), path)
         for path in self.manifest["artifacts"]:
@@ -444,23 +448,32 @@ class ManifestTest(unittest.TestCase):
         self.assertIn("116/128", self.manifest["notes"])
 
     def test_manifest_commands_dry_run(self):
-        environment = dict(os.environ)
-        environment.pop("ADAPTER", None)
-        commands = (
-            self.manifest["run"]["command"],
-            self.manifest["finetune"]["command"],
-            self.manifest["finetune"]["eval_command"],
+        subprocess.run(
+            ["bash", "competition/scope_qa/train_r2.sh", "--seed", "42", "--dry-run"],
+            cwd=ROOT, check=True, capture_output=True, text=True,
         )
-        for command in commands:
-            with self.subTest(command=command):
-                subprocess.run(
-                    ["bash", "-c", f"{command} --dry-run"],
-                    cwd=ROOT,
-                    env=environment,
-                    check=True,
-                    capture_output=True,
-                    text=True,
-                )
+        spec = importlib.util.spec_from_file_location("scope_launcher", ROOT / "competition/reproduce.py")
+        launcher = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(launcher)
+        for mode, arm in [("train", "base"), ("eval", "base"), ("eval", "adapter")]:
+            with (
+                self.subTest(mode=mode, arm=arm),
+                tempfile.TemporaryDirectory() as tmp,
+                patch.object(sys, "argv", ["reproduce.py", mode]),
+                patch.dict(os.environ, {"ARM": arm, "SEED": "43"}, clear=True),
+                patch.object(launcher, "destination", return_value=Path(tmp)),
+                patch.object(launcher, "published_adapter", return_value="pinned") as adapter,
+                patch.object(launcher.subprocess, "run") as launch,
+            ):
+                launcher.main()
+                launch.assert_called_once()
+                args = launch.call_args.args[0]
+                if mode == "train":
+                    self.assertEqual(args[:4], ["bash", "competition/scope_qa/train_r2.sh", "--seed", "42"])
+                else:
+                    target = "pinned" if arm == "adapter" else ""
+                    self.assertEqual(args[1:6], ["competition/scope_qa/replay_fixed.py", "--adapter", target, "--seed", "43"])
+                self.assertEqual(adapter.call_count, int(arm == "adapter"))
 
 
 class PreflightTest(unittest.TestCase):

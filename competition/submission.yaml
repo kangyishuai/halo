@@ -76,8 +76,8 @@ partner:
     matched experiment starting from the primary R2 checkpoint. On 12 new cases the White Circle-assisted decision
     adapter read records six times versus nine times for the rule-reward adapter. Both retained all six necessary
     reads and scored 9/12. Nebius Token Factory supplied six fictional scenario seeds through an explicitly pinned
-    OpenRouter route. The seeds produced 12 supplemental scope tests with local gold labels. Four calls used $0.00571170
-    in sponsored credit.
+    OpenRouter route. The seeds produced 12 supplemental scope tests with local gold labels. Four calls used
+    $0.00571170 in sponsored credit.
   url: ''
   video: ''
 final_review: false
@@ -99,21 +99,23 @@ artifacts:
 - competition/scope_qa/PREFLIGHT.md
 - competition/scope_qa/r2/PROVENANCE.json
 - competition/scope_qa/r3/PROVENANCE.json
+- competition/scope_qa/partner_sources.json
+- competition/partner_evidence/nebius/routing.json
 agents:
 - name: Codex
   model: GPT-6.2 Sol
 - name: DeepSeek Harness
   model: deepseek/deepseek-v4.1-flash
 notes: The test reproduces from the fixed R3 generator and has no table scene or nonempty table shared with R2
-  training. The same test bytes are shared with ft-gpt-oss. The H100 evidence pins the fixed seed-42 adapter and
-  all six raw outputs. A separate GSM8K diagnostic scored 109/128 for the base and 116/128 for the seed-42 adapter.
-  Firecrawl and OpenRouter are documented with actual usage and saved replay inputs. Public model, dataset, writeup
-  and X post links await authorization.
+  training. The same test bytes are shared with ft-gpt-oss. The H100 evidence pins the fixed seed-42 adapter
+  and all six raw outputs. A separate GSM8K diagnostic scored 109/128 for the base and 116/128 for the seed-42
+  adapter. The evidence index links the Firecrawl, OpenRouter, White Circle and Modal contributions and Nebius.
+  The tool-use comparison is separate from the main benchmark.
 limitations: 46 of 96 pairs are fully correct. More than half of answerable rows remain wrong, with five false
   refusals. A separate local development comparison found the base and R2 selection-plus-calculator systems at
-  237 and 235 correct of 240. Greedy replays measure repeatability of one checkpoint, not training variance. Firecrawl's
-  field-dictionary test isolates the value of definitions. OpenRouter misscored some refusal cases and did not
-  replace the official rules.
+  237 and 235 correct of 240. Greedy replays measure repeatability of one checkpoint, not training variance.
+  Firecrawl's field-dictionary test isolates the value of definitions. OpenRouter misscored some refusal cases
+  and did not replace the official rules.
 extra:
   model: Qwen/Qwen3-4B-Instruct-2507
   model_revision: cdbee75f17c01a7cc42f958dc650907174af0554
