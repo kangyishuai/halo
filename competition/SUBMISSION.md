@@ -27,6 +27,8 @@ Training and test share no table scene or nonempty table. Qwen and GPT-OSS share
 
 Of [four calls pinned to Nebius](partner_evidence/nebius/routing.json), one supplied all six fictional scenarios. We wrote the expected answers and compared the base model and adapter locally on 12 prompts. Exact matches rose from 0 to 12. This tests the adapter on those prompts. It does not isolate the effect of the provider.
 
+All four requests were restricted to the Nebius provider with provider fallback disabled. OpenRouter competition credits, not direct Nebius credits, covered $0.00571170. One accepted response seeded 12 local evaluation cases. The accompanying writeup links the redacted provider-attributed receipts.
+
 ## Reproduce
 
 Use the final submission checkout for both the base model and the adapter. Both models use the same chat template, greedy decoding and a 32-token output cap. Temperature and top_p are inactive. The three seeds replay one fixed checkpoint.
@@ -46,7 +48,7 @@ Each run prints a new output directory. To choose one, set `OUT` to a fresh abso
 
 The loader regenerates the 192 frozen rows and checks their SHA-256. The tuned arm checks the adapter bytes before inference. Team lead @kangyishuai. [Pinned Qwen base model and Apache-2.0 license](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/tree/cdbee75f17c01a7cc42f958dc650907174af0554)
 
-The public branch is codex/halo-ft-hf-verified. The release includes [the H100 receipt](scope_qa/H100-REPLAY.json), [the Firecrawl replay](partner_evidence/firecrawl/README.md) and [the OpenRouter audit](partner_evidence/openrouter/README.md). Publication and asset URLs await approval.
+The public branch is codex/halo-ft-hf-verified. The release includes [the H100 receipt](scope_qa/H100-REPLAY.json), [the Firecrawl replay](partner_evidence/firecrawl/README.md) and [the OpenRouter audit](partner_evidence/openrouter/README.md). The fixed artifact URLs are in the submission manifest.
 
 ## Acknowledgment
 
