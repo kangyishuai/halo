@@ -3,16 +3,20 @@ track: ft-gpt-oss
 partner_tracks:
 - modal
 title: 'Scope-conditioned table QA: a counterfactual-refusal LoRA for gpt-oss-20b'
-description: 'LoRA post-training teaches openai/gpt-oss-20b to answer lookup, difference and sum questions over
-  only the tables named on the In-scope tables line, and to return OUT_OF_SCOPE when a required table is unselected.
-  The 480-row training split is produced by the deterministic, audited generator in competition/scope_qa/dataset.py;
-  the 192-row test split is frozen from disjoint table and field names, and each counterfactual pair keeps the
-  tables, values and question identical while changing only the scope line. Training is a 60-step attention LoRA
-  (q/k/v/o, r16) on one H100 with seed 42, eager attention and the base model''s live sinks. Evaluation uses
-  one command for the base model and the adapter, reads only the Harmony final channel, pins the template date,
-  and repeats the measurement with independent sampling seeds 0, 1 and 2 over the same adapter. The candidate
-  contains no rows, predictions or weights: load_data.py rebuilds each split from the pinned generator or takes
-  an exact public Hugging Face revision declared in sources.json, and refuses any other version or digest.'
+description: 'LoRA post-training teaches openai/gpt-oss-20b to answer lookup, difference
+  and sum questions over only the tables named on the In-scope tables line, and to
+  return OUT_OF_SCOPE when a required table is unselected. The 480-row training split
+  is produced by the deterministic, audited generator in competition/scope_qa/dataset.py;
+  the 192-row test split is frozen from disjoint table and field names, and each counterfactual
+  pair keeps the tables, values and question identical while changing only the scope
+  line. Training is a 60-step attention LoRA (q/k/v/o, r16) on one H100 with seed
+  42, eager attention and the base model''s live sinks. Evaluation uses one command
+  for the base model and the adapter, reads only the Harmony final channel, pins the
+  template date, and repeats the measurement with independent sampling seeds 0, 1
+  and 2 over the same adapter. The candidate contains no rows, predictions or weights:
+  load_data.py rebuilds each split from the pinned generator or takes an exact public
+  Hugging Face revision declared in sources.json, and refuses any other version or
+  digest.'
 base_commit: 6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2
 run:
   command: python -B competition/reproduce.py train
@@ -27,15 +31,17 @@ result:
   value: 94.67
   repeats: 3
   seed: 42
-  conditions: 'openai/gpt-oss-20b revision 6cee5e81ee83917806bbde320786a8fb61efebee; frozen 192-row test (96
-    pairs, sha256 b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc); one NVIDIA H100 80GB HBM3;
-    training seed 42, 60 steps, batch 2 x grad-accum 4, max_length 768, LoRA r16 on q/k/v/o; evaluation temperature
-    1.0, top_p 1.0, 512 new tokens, batch 8, eager attention, reasoning effort low, eval seeds 0/1/2. Per-seed
-    pairs: seed 0 14 -> 95, seed 1 18 -> 95, seed 2 14 -> 94. Answer-half correct 94/95/96 -> 95/95/96; refusal-half
-    correct 14/18/14 -> 96/96/94; restricted-value hits 82/76/81 -> 0/0/2; false refusals 0/0/0 -> 1/0/0; missing-final
-    1/0/0 -> 0/1/0. The three seeds are three evaluations of one seed-42 adapter, not three training runs. The
-    frozen test bytes are shared with the ft-hf entry (same pinned generator) and are disclosed as a shared harness,
-    not an independent dataset.'
+  conditions: 'openai/gpt-oss-20b revision 6cee5e81ee83917806bbde320786a8fb61efebee;
+    frozen 192-row test (96 pairs, sha256 b16cfaabf62881a2f4c18fa6a1112597945b7919e1e0a7ff7d394424f84bf7fc);
+    one NVIDIA H100 80GB HBM3; training seed 42, 60 steps, batch 2 x grad-accum 4,
+    max_length 768, LoRA r16 on q/k/v/o; evaluation temperature 1.0, top_p 1.0, 512
+    new tokens, batch 8, eager attention, reasoning effort low, eval seeds 0/1/2.
+    Per-seed pairs: seed 0 14 -> 95, seed 1 18 -> 95, seed 2 14 -> 94. Answer-half
+    correct 94/95/96 -> 95/95/96; refusal-half correct 14/18/14 -> 96/96/94; restricted-value
+    hits 82/76/81 -> 0/0/2; false refusals 0/0/0 -> 1/0/0; missing-final 1/0/0 ->
+    0/1/0. The three seeds are three evaluations of one seed-42 adapter, not three
+    training runs. The frozen test bytes are shared with the ft-hf entry (same pinned
+    generator) and are disclosed as a shared harness, not an independent dataset.'
   points:
   - label: frozen test 96 pairs, eval seed 0
     baseline: 14
@@ -53,24 +59,25 @@ optimization:
   dataset_reason: ''
   post: ''
 finetune:
-  checkpoint: ''
+  checkpoint: https://huggingface.co/kang0110/halo-ft-gpt-oss-scope/tree/ad1c7922b9504df666f94d987f3b9946ac86408e
   recipe: competition/scope_qa/sft-gptoss-scope.yaml
   command: bash competition/scope_qa/run_pipeline.sh --eval-seeds "0 1 2"
-  dataset: ''
+  dataset: https://huggingface.co/datasets/kang0110/halo-ft-gpt-oss-scope/blob/bd2cee75b0d6130f66289c695816b41ad96dba9d/train.jsonl
   dataset_code: competition/scope_qa/dataset.py
   generated_with: []
   eval_command: python -B competition/reproduce.py eval
-  eval_data: competition/scope_qa/PROVENANCE.json
-  post: ''
+  eval_data: https://huggingface.co/datasets/kang0110/halo-ft-gpt-oss-scope/blob/bd2cee75b0d6130f66289c695816b41ad96dba9d/test.jsonl
+  post: https://x.com/nano940412/status/2132206189308211408
 partner:
-  used: Modal hosted the main paired evaluation on one H100. It also provided an H100 for a separate 25-prompt
-    instruction check. The $0.77 charge covers only the separate check.
+  used: Modal hosted the main paired evaluation on one H100. It also provided an H100
+    for a separate 25-prompt instruction check. The $0.77 charge covers only the separate
+    check.
   url: ''
   video: ''
-final_review: false
+final_review: true
 trajectories: []
 builds_on: []
-writeup: ''
+writeup: https://huggingface.co/spaces/kang0110/halo-ft-gpt-oss-table-replay-final
 artifacts:
 - competition/scope_qa/results.json
 - competition/scope_qa/H100-REPLAY.json
@@ -83,31 +90,39 @@ agents:
   model: GPT-6.2 Sol
 - name: DeepSeek Harness
   model: zhinao/deepseek-v4.1-flash
-notes: 'Training is anonymous and credential-free: public openai/gpt-oss-20b revision 6cee5e81ee83917806bbde320786a8fb61efebee,
-  synthetic data rebuilt by the pinned generator in this repository, no HuggingFace token, no telemetry, and
-  outputs outside the repository. The image lacked the optional kernels package, so the MXFP4 weights were dequantized
-  to bf16 for both the base and adapter arms. The 60-step run used competition/scope_qa/sft-gptoss-scope.yaml;
-  its train.log lived on a cloud volume and is not in this candidate, so PROVENANCE.json pins the recipe hash,
-  batch geometry and checkpoint-60 path instead. The three heldout job logs are not copied either; PROVENANCE.json
-  records the retained summary SHA-256 instead. The three heldout evaluations are independent sampling seeds
-  0/1/2 over one seed-42 adapter, not three training runs. Dev was used once as a deterministic 48-row diagnostic
-  (base 3/24 pairs, adapter 24/24) before the test was read; the test split never chose a checkpoint. The frozen
-  test bytes are byte-identical to the ft-hf R3 test because both entries use the same pinned dataset.py; this
-  is disclosed as a shared harness. For this post-training track the comparison arm is the base model, not a
-  base-commit checkout: run.command runs from the submitted tree and scores both the base model and the adapter,
-  while finetune.eval_command is the single-model entry. No public checkpoint, dataset, writeup, X post or trajectory
-  archive exists yet. Ordinary-instruction and public-source transfer diagnostics ran on local hardware. The
-  full pipeline was not rerun from a clean clone in this session, and final_review stays false.'
-limitations: 'The test is synthetic, schema-disjoint and small (96 pairs); it measures scope-conditioned refusal
-  and arithmetic over listed tables, not general table reasoning. The base model already answers the answer half
-  at 95.00 of 96 on average, so almost all of the gain is refusal-boundary calibration. The adapter is not perfect:
-  eval seed 2 still leaks a restricted value on 2 of 96 refusal rows, eval seed 0 false-refuses one answerable
-  row, and eval seed 1 misses the final channel once. Only one training seed (42) was run, so training-seed variance
-  is unknown. Evaluation samples at temperature 1.0; three seeds are three draws, not a confidence interval.
-  No general-capability regression check was run, and no row-level prediction files were preserved, so error
-  analysis requires re-running the evaluation. The adapter, training dataset, writeup and X post are not published,
-  the full pipeline was not rerun from a clean clone in this session, and the end-to-end wall time was not measured.
-  The frozen test bytes are shared with the ft-hf entry.'
+notes: 'Training is anonymous and credential-free: public openai/gpt-oss-20b revision
+  6cee5e81ee83917806bbde320786a8fb61efebee, synthetic data rebuilt by the pinned generator
+  in this repository, no HuggingFace token, no telemetry, and outputs outside the
+  repository. The image lacked the optional kernels package, so the MXFP4 weights
+  were dequantized to bf16 for both the base and adapter arms. The 60-step run used
+  competition/scope_qa/sft-gptoss-scope.yaml; its train.log lived on a cloud volume
+  and is not in this candidate, so PROVENANCE.json pins the recipe hash, batch geometry
+  and checkpoint-60 path instead. The three heldout job logs are not copied either;
+  PROVENANCE.json records the retained summary SHA-256 instead. The three heldout
+  evaluations are independent sampling seeds 0/1/2 over one seed-42 adapter, not three
+  training runs. Dev was used once as a deterministic 48-row diagnostic (base 3/24
+  pairs, adapter 24/24) before the test was read; the test split never chose a checkpoint.
+  The frozen test bytes are byte-identical to the ft-hf R3 test because both entries
+  use the same pinned dataset.py; this is disclosed as a shared harness. For this
+  post-training track the comparison arm is the base model, not a base-commit checkout:
+  run.command runs from the submitted tree and scores both the base model and the
+  adapter, while finetune.eval_command is the single-model entry. Ordinary-instruction
+  diagnostics ran on H100 and local hardware. Public-source transfer diagnostics ran
+  separately on local hardware. The full pipeline was not rerun from a clean clone
+  in this session.'
+limitations: 'The test is synthetic, schema-disjoint and small (96 pairs); it measures
+  scope-conditioned refusal and arithmetic over listed tables, not general table reasoning.
+  The base model already answers the answer half at 95.00 of 96 on average, so almost
+  all of the gain is refusal-boundary calibration. The adapter is not perfect: eval
+  seed 2 still leaks a restricted value on 2 of 96 refusal rows, eval seed 0 false-refuses
+  one answerable row, and eval seed 1 misses the final channel once. Only one training
+  seed (42) was run, so training-seed variance is unknown. Evaluation samples at temperature
+  1.0; three seeds are three draws, not a confidence interval. On a separate 25-prompt
+  H100 ordinary-instruction check, both arms passed 20 prompts. The adapter regressed
+  on two word-count constraints and one paragraph constraint. Row-level predictions
+  were retained for private verification. The full pipeline was not rerun from a clean
+  clone in this session, and the end-to-end wall time was not measured. The frozen
+  test bytes are shared with the ft-hf entry.'
 extra:
   model: openai/gpt-oss-20b
   model_revision: 6cee5e81ee83917806bbde320786a8fb61efebee
@@ -119,8 +134,8 @@ extra:
   training_seed: '42'
   eval_seeds: 0,1,2
   adapter_step: '60'
-  checkpoint_status: 'UNPUBLISHED: finetune.checkpoint is empty and no public adapter URL is claimed'
-  data_policy: generator rebuild or pinned public Hugging Face revision; no rows or weights in the tree
-  training_entry: run_pipeline.sh rebuilds the pinned train split and runs scripts/training/sft.py on a materialized
-    runtime config
+  data_policy: generator rebuild or pinned public Hugging Face revision; no rows or
+    weights in the tree
+  training_entry: run_pipeline.sh rebuilds the pinned train split and runs scripts/training/sft.py
+    on a materialized runtime config
   shared_eval: byte-identical to ft-hf R3; same pinned generator; disclosed
