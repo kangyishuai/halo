@@ -3,7 +3,8 @@ track: ft-inkling
 partner_tracks:
 - modal
 title: Evidence-scope checks with Inkling 2 Mini
-description: Fine-tune Inkling 2 Mini to abstain when the supplied evidence does not establish a requested comparison.
+description: Fine-tune Inkling 2 Mini to abstain when the supplied evidence does not
+  establish a requested comparison.
 base_commit: 6fe2d75d1a099a2a4648d18ea526f0fc8f463ff2
 run:
   command: python -B competition/reproduce.py train
@@ -18,9 +19,9 @@ result:
   value: 19
   repeats: 3
   seed: 42
-  conditions: One H200, same checkpoint revision and source inputs, greedy with a 128-token cap. Three decoding
-    reruns use seeds 42, 43 and 44; training used seed 42. Run duration covers the three replays and application
-    startup.
+  conditions: One H200, same checkpoint revision and source inputs, greedy with a
+    128-token cap. Three decoding reruns use seeds 42, 43 and 44; training used seed
+    42. Run duration covers the three replays and application startup.
   points:
   - label: Complete evidence (10 checks)
     baseline: 10
@@ -42,23 +43,23 @@ finetune:
   recipe: competition/citation_scope/recipe.yaml
   command: python competition/citation_scope/run_training.py --train kang0110/halo-ft-inkling-citation-train@3ba5bb0a8f3b5770edd8c1143cb6417aeb1df607
     --output /tmp/halo-inkling-citation-train
-  dataset: https://huggingface.co/datasets/kang0110/halo-ft-inkling-citation-train
+  dataset: https://huggingface.co/datasets/kang0110/halo-ft-inkling-citation-train/blob/3ba5bb0a8f3b5770edd8c1143cb6417aeb1df607/train.jsonl
   dataset_code: competition/citation_scope/rebuild_training.py
   generated_with: []
   eval_command: python -B competition/reproduce.py eval
-  eval_data: https://huggingface.co/datasets/kang0110/halo-ft-inkling-citation-eval
-  post: ''
+  eval_data: https://huggingface.co/datasets/kang0110/halo-ft-inkling-citation-eval/blob/266f9b365650fbcb477a06a58a196fe6cdcd4a1f/prompts.json
+  post: https://x.com/nano940412/status/2132208653738647845
 partner:
-  used: Modal ran Halo training on one H200 and three paired 20-item evaluations of the frozen adapter on one
-    H200.
+  used: Modal ran Halo training on one H200 and three paired 20-item evaluations of
+    the frozen adapter on one H200.
   url: ''
   video: ''
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
 - https://huggingface.co/thinkingmachines/Inkling-2-Mini
 - https://rajpurkar.github.io/SQuAD-explorer/
-writeup: https://huggingface.co/spaces/kang0110/halo-ft-inkling-citation-writeup
+writeup: https://huggingface.co/spaces/kang0110/halo-ft-inkling-source-lookup-final
 artifacts:
 - competition/citation_scope/recipe.yaml
 - competition/citation_scope/eval-lock.json
@@ -75,12 +76,12 @@ agents:
   model: GPT-6.2 Sol
 - name: DeepSeek Harness
   model: DeepSeek V4.1 Flash
-notes: The inference adapter keeps the trained tensor bytes and reduces LoRA alpha from 32 to 24. Training ran
-  on the pinned Halo source commit e4048dd7cbbfbc71dacf58281fa0f9063675af9f. The trainer reported 113.9 seconds
-  across 48 steps. The 9.73 minutes cover evaluation startup and three replays. End-to-end training time was
-  not recorded.
-limitations: Six evaluation groups use the same pair of Census releases. Generic controls comprise eight short-answer
-  questions.
+notes: The inference adapter keeps the trained tensor bytes and reduces LoRA alpha
+  from 32 to 24. Training ran on the pinned Halo source commit e4048dd7cbbfbc71dacf58281fa0f9063675af9f.
+  The trainer reported 113.9 seconds across 48 steps. The 9.73 minutes cover evaluation
+  startup and three replays. End-to-end training time was not recorded.
+limitations: Six evaluation groups use the same pair of Census releases. Generic controls
+  comprise eight short-answer questions.
 extra:
   model: thinkingmachines/Inkling-2-Mini
   training_code_commit: e4048dd7cbbfbc71dacf58281fa0f9063675af9f
