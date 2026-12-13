@@ -72,25 +72,25 @@ optimization:
   dataset_reason: ''
   post: ''
 finetune:
-  checkpoint: ''
+  checkpoint: https://huggingface.co/kang0110/halo-ft-gemma-verified/tree/dcf6551ee6abd89b67d29025ca955590ee3e1d5a
   recipe: competition/ledger_qa/sft.yaml
   command: bash competition/ledger_qa/run_pipeline.sh --train-only --seed 42 --output-dir
     /tmp/ft-gemma-ledger-train
-  dataset: ''
+  dataset: https://huggingface.co/datasets/kang0110/halo-ft-gemma-verified/blob/b65aeb62fffbf08eb98804ccfec67eba422efbdd/train.jsonl
   dataset_code: competition/ledger_qa/dataset.py
   generated_with: []
   eval_command: python -B competition/reproduce.py eval
-  eval_data: ''
-  post: ''
+  eval_data: https://huggingface.co/datasets/kang0110/halo-ft-gemma-verified/blob/b65aeb62fffbf08eb98804ccfec67eba422efbdd/test.jsonl
+  post: https://x.com/nano940412/status/2132206039596736597
 partner:
   used: Modal provided one H100 for three paired evaluations of 192 rows per arm and
     seed.
   url: ''
   video: ''
-final_review: false
+final_review: true
 trajectories: []
 builds_on: []
-writeup: ''
+writeup: https://huggingface.co/spaces/kang0110/halo-ft-gemma-verified-halo-final
 artifacts:
 - competition/ledger_qa/runs/heldout-three-seeds.json
 - competition/ledger_qa/runs/heldout-r1.json

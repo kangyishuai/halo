@@ -40,7 +40,7 @@ Team lead @kangyishuai. [Gemma 4 Apache 2.0 license](https://ai.google.dev/gemma
 
 Track: ft-gemma. Public branch: codex/halo-ft-gemma-verified.
 [Deterministic replay receipt](ledger_qa/runs/heldout-three-seeds.json).
-Publication and asset links await approval.
+The fixed artifact URLs are in the submission manifest.
 
 ## Platforms used
 
