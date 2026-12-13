@@ -1,0 +1,35 @@
+{
+  "command": "HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 HALO_OVERLAP_TEXT=1 HALO_PARALLEL_PAGES=1 python scripts/benchmarks/reference/compare.py measure nemotron-3.5-lightning-data-processing-cpu16",
+  "head": "035ed6b231c9781f8e5726cfb05edf48c8235305",
+  "base": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "runs": [
+    {
+      "side": "base",
+      "stage_s": 35.797,
+      "worker_s": 56.3,
+      "seconds": 112.0375
+    },
+    {
+      "side": "head",
+      "stage_s": 5.609,
+      "worker_s": 24.9,
+      "seconds": 79.4964
+    },
+    {
+      "side": "head",
+      "stage_s": 6.917,
+      "worker_s": 28.9,
+      "seconds": 83.265
+    },
+    {
+      "side": "base",
+      "stage_s": 40.13,
+      "worker_s": 60.4,
+      "seconds": 116.6407
+    }
+  ],
+  "independent_directories": 4,
+  "elapsed_s": 395.787,
+  "with_container_s": 396.541,
+  "excluded": "VM provisioning and the container image pull. New application directories do not establish empty system, proxy or network caches."
+}

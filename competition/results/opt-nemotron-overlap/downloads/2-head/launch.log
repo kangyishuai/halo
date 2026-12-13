@@ -1,0 +1,454 @@
+/tmp/halo-empty-me0mbl1k/tmp/ref-7b982672bcf7/tmpkzft50gs/cuda_utils.c:1:10: fatal error: cuda.h: No such file or directory
+    1 | #include "cuda.h"
+      |          ^~~~~~~~
+compilation terminated.
+/usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:62: UserWarning: Triton is not supported on current platform, roll back to CPU.
+  _cpu_device_warning()
+/tmp/halo-empty-me0mbl1k/tmp/ref-7b982672bcf7/tmp15sehxew/cuda_utils.c:1:10: fatal error: cuda.h: No such file or directory
+    1 | #include "cuda.h"
+      |          ^~~~~~~~
+compilation terminated.
+/usr/local/lib/python3.12/dist-packages/fla/utils/hardware.py:157: UserWarning: Triton is not supported on current platform, roll back to CPU.
+  _cpu_device_warning()
+/tmp/halo-empty-me0mbl1k/tmp/ref-7b982672bcf7/tmpvzcgew_0/cuda_utils.c:1:10: fatal error: cuda.h: No such file or directory
+    1 | #include "cuda.h"
+      |          ^~~~~~~~
+compilation terminated.
+/tmp/halo-empty-me0mbl1k/tmp/ref-7b982672bcf7/tmpimw2f6me/cuda_utils.c:1:10: fatal error: cuda.h: No such file or directory
+    1 | #include "cuda.h"
+      |          ^~~~~~~~
+compilation terminated.
+/tmp/halo-empty-me0mbl1k/tmp/ref-7b982672bcf7/tmps2l2vsks/cuda_utils.c:1:10: fatal error: cuda.h: No such file or directory
+    1 | #include "cuda.h"
+      |          ^~~~~~~~
+compilation terminated.
+[INFO|configuration_utils.py:1035] 2026-12-13 02:25:56,578 >> loading configuration file /tmp/halo-empty-me0mbl1k/hf/hub/models--nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/snapshots/a9904d24bcc1d289a1950fa9d2b978c47cf903b9/config.json
+[INFO|configuration_utils.py:1109] 2026-12-13 02:25:56,581 >> Model config NemotronHConfig {
+  "architectures": [
+    "NemotronHForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 1,
+  "chunk_size": 128,
+  "conv_kernel": 4,
+  "dtype": "bfloat16",
+  "eos_token_id": 2,
+  "expand": 2,
+  "head_dim": 128,
+  "hidden_dropout": 0.0,
+  "hidden_size": 2688,
+  "initializer_range": 0.02,
+  "intermediate_size": 1856,
+  "layer_norm_epsilon": 1e-05,
+  "layers_block_type": [
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe"
+  ],
+  "mamba_head_dim": 64,
+  "mamba_hidden_act": "silu",
+  "mamba_num_heads": 64,
+  "mamba_proj_bias": false,
+  "mamba_ssm_cache_dtype": "float32",
+  "max_position_embeddings": 262144,
+  "mlp_bias": false,
+  "mlp_hidden_act": "relu2",
+  "model_type": "nemotron_h",
+  "moe_intermediate_size": 1856,
+  "moe_latent_size": null,
+  "moe_shared_expert_intermediate_size": 3712,
+  "moe_shared_expert_overlap": true,
+  "mtp_layers_block_type": [
+    "full_attention",
+    "moe"
+  ],
+  "n_group": 1,
+  "n_groups": 8,
+  "n_routed_experts": 128,
+  "n_shared_experts": 1,
+  "norm_eps": 1e-05,
+  "norm_topk_prob": true,
+  "num_attention_heads": 32,
+  "num_experts_per_tok": 6,
+  "num_key_value_heads": 2,
+  "num_logits_to_keep": 1,
+  "num_nextn_predict_layers": 1,
+  "output_router_logits": false,
+  "pad_token_id": 0,
+  "partial_rotary_factor": 1.0,
+  "rescale_prenorm_residual": true,
+  "residual_in_fp32": false,
+  "rope_theta": 10000,
+  "routed_scaling_factor": 2.5,
+  "sliding_window": null,
+  "ssm_state_size": 128,
+  "tie_word_embeddings": false,
+  "time_step_floor": 0.0001,
+  "time_step_limit": [
+    0.0,
+    {
+      "__float__": "Infinity"
+    }
+  ],
+  "time_step_max": 0.1,
+  "time_step_min": 0.001,
+  "topk_group": 1,
+  "transformers_version": "5.24.1",
+  "use_bias": false,
+  "use_cache": true,
+  "use_conv_bias": true,
+  "use_mamba_kernels": true,
+  "vocab_size": 131072
+}
+
+2026-12-13 02:25:56,581 INFO ============================================================
+2026-12-13 02:25:56,582 INFO Dataset Preprocessing (Text SFT)
+2026-12-13 02:25:56,582 INFO ============================================================
+2026-12-13 02:25:56,582 INFO Input: /tmp/halo-empty-me0mbl1k/halo/reference/measure/nemotron-3.5-lightning-data-processing-cpu16/sample/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet
+2026-12-13 02:25:56,582 INFO Output: /tmp/halo-empty-me0mbl1k/halo/reference/measure/nemotron-3.5-lightning-data-processing-cpu16/sample/output/prepared (type: local)
+2026-12-13 02:25:56,582 INFO Model: /tmp/halo-empty-me0mbl1k/hf/hub/models--nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/snapshots/a9904d24bcc1d289a1950fa9d2b978c47cf903b9
+2026-12-13 02:25:56,582 INFO Max length: 4096
+2026-12-13 02:25:56,582 INFO Pack sequences: True
+2026-12-13 02:25:56,582 INFO Num shards: 1
+2026-12-13 02:25:56,582 INFO ============================================================
+2026-12-13 02:25:56,583 INFO Loading tokenizer from /tmp/halo-empty-me0mbl1k/hf/hub/models--nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/snapshots/a9904d24bcc1d289a1950fa9d2b978c47cf903b9
+[INFO|configuration_utils.py:1035] 2026-12-13 02:25:56,584 >> loading configuration file /tmp/halo-empty-me0mbl1k/hf/hub/models--nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/snapshots/a9904d24bcc1d289a1950fa9d2b978c47cf903b9/config.json
+[INFO|configuration_utils.py:1109] 2026-12-13 02:25:56,586 >> Model config NemotronHConfig {
+  "architectures": [
+    "NemotronHForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 1,
+  "chunk_size": 128,
+  "conv_kernel": 4,
+  "dtype": "bfloat16",
+  "eos_token_id": 2,
+  "expand": 2,
+  "head_dim": 128,
+  "hidden_dropout": 0.0,
+  "hidden_size": 2688,
+  "initializer_range": 0.02,
+  "intermediate_size": 1856,
+  "layer_norm_epsilon": 1e-05,
+  "layers_block_type": [
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe"
+  ],
+  "mamba_head_dim": 64,
+  "mamba_hidden_act": "silu",
+  "mamba_num_heads": 64,
+  "mamba_proj_bias": false,
+  "mamba_ssm_cache_dtype": "float32",
+  "max_position_embeddings": 262144,
+  "mlp_bias": false,
+  "mlp_hidden_act": "relu2",
+  "model_type": "nemotron_h",
+  "moe_intermediate_size": 1856,
+  "moe_latent_size": null,
+  "moe_shared_expert_intermediate_size": 3712,
+  "moe_shared_expert_overlap": true,
+  "mtp_layers_block_type": [
+    "full_attention",
+    "moe"
+  ],
+  "n_group": 1,
+  "n_groups": 8,
+  "n_routed_experts": 128,
+  "n_shared_experts": 1,
+  "norm_eps": 1e-05,
+  "norm_topk_prob": true,
+  "num_attention_heads": 32,
+  "num_experts_per_tok": 6,
+  "num_key_value_heads": 2,
+  "num_logits_to_keep": 1,
+  "num_nextn_predict_layers": 1,
+  "output_router_logits": false,
+  "pad_token_id": 0,
+  "partial_rotary_factor": 1.0,
+  "rescale_prenorm_residual": true,
+  "residual_in_fp32": false,
+  "rope_theta": 10000,
+  "routed_scaling_factor": 2.5,
+  "sliding_window": null,
+  "ssm_state_size": 128,
+  "tie_word_embeddings": false,
+  "time_step_floor": 0.0001,
+  "time_step_limit": [
+    0.0,
+    {
+      "__float__": "Infinity"
+    }
+  ],
+  "time_step_max": 0.1,
+  "time_step_min": 0.001,
+  "topk_group": 1,
+  "transformers_version": "5.24.1",
+  "use_bias": false,
+  "use_cache": true,
+  "use_conv_bias": true,
+  "use_mamba_kernels": true,
+  "vocab_size": 131072
+}
+
+2026-12-13 02:25:57,364 INFO Tokenizer vocab size: 131072
+2026-12-13 02:25:57,365 INFO Pad token: <|im_end|>
+2026-12-13 02:25:57,365 INFO EOS token: <|im_end|>
+2026-12-13 02:25:57,366 INFO Loading dataset from /tmp/halo-empty-me0mbl1k/halo/reference/measure/nemotron-3.5-lightning-data-processing-cpu16/sample/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet
+2026-12-13 02:25:57,567 INFO Loading dataset from local file: /tmp/halo-empty-me0mbl1k/halo/reference/measure/nemotron-3.5-lightning-data-processing-cpu16/sample/input/HuggingFaceFW--fineweb-edu-87f09149ef47-100000.parquet
+2026-12-13 02:25:58,338 INFO Decoded local text pages in parallel.
+2026-12-13 02:25:58,339 INFO Loaded local text Parquet through bounded Arrow input.
+2026-12-13 02:25:58,990 INFO   train: 100000 examples
+2026-12-13 02:25:58,991 INFO     columns: ['id', 'text']
+2026-12-13 02:25:58,991 INFO Processing dataset into /tmp/halo-empty-me0mbl1k/halo/reference/measure/nemotron-3.5-lightning-data-processing-cpu16/sample/output/prepared.halo-staging
+2026-12-13 02:25:59,528 INFO Tokenizing with the gigatoken backend (IDs verified against /tmp/halo-empty-me0mbl1k/hf/hub/models--nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/snapshots/a9904d24bcc1d289a1950fa9d2b978c47cf903b9).
+2026-12-13 02:26:01,789 INFO Tokenized train split (100000 examples) using Arrow text bake.
+2026-12-13 02:26:01,795 INFO [packing the train split] Main (rank 0)...
+packing the train split (num_proc=16):   0%|          | 0/100 [00:00<?, ? examples/s]packing the train split (num_proc=16):   1%|          | 1/100 [00:00<01:00,  1.63 examples/s]packing the train split (num_proc=16):  36%|███▌      | 36/100 [00:00<00:00, 67.41 examples/s]packing the train split (num_proc=16):  76%|███████▌  | 76/100 [00:00<00:00, 136.77 examples/s]packing the train split (num_proc=16): 100%|██████████| 100/100 [00:01<00:00, 91.44 examples/s]
+2026-12-13 02:26:02,921 INFO [packing the train split] Main (rank 0) completed
+Saving the dataset (0/1 shards):   0%|          | 0/22345 [00:00<?, ? examples/s]Saving the dataset (0/1 shards):  31%|███▏      | 7000/22345 [00:00<00:00, 63988.70 examples/s]Saving the dataset (0/1 shards):  67%|██████▋   | 15000/22345 [00:00<00:00, 72008.85 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 22345/22345 [00:00<00:00, 72008.85 examples/s]Saving the dataset (1/1 shards): 100%|██████████| 22345/22345 [00:00<00:00, 73127.49 examples/s]
+2026-12-13 02:26:03,372 INFO Saved metadata to /tmp/halo-empty-me0mbl1k/halo/reference/measure/nemotron-3.5-lightning-data-processing-cpu16/sample/output/prepared.halo-staging/metadata.json
+2026-12-13 02:26:03,429 INFO ============================================================
+2026-12-13 02:26:03,429 INFO Preprocessing Complete
+2026-12-13 02:26:03,429 INFO ============================================================
+2026-12-13 02:26:03,429 INFO Train examples: 22345
+2026-12-13 02:26:03,429 INFO Test examples: 0
+2026-12-13 02:26:03,429 INFO Num shards: 1
+2026-12-13 02:26:03,429 INFO Packed: True
+2026-12-13 02:26:03,430 INFO ============================================================
+2026-12-13 02:26:03,430 INFO Saved to /tmp/halo-empty-me0mbl1k/halo/reference/measure/nemotron-3.5-lightning-data-processing-cpu16/sample/output/prepared
+2026-12-13 02:26:03,430 INFO Done!
+2026-12-13 02:26:05,275 INFO Loading tokenizer from /tmp/halo-empty-me0mbl1k/hf/hub/models--nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/snapshots/a9904d24bcc1d289a1950fa9d2b978c47cf903b9
+[INFO|configuration_utils.py:1035] 2026-12-13 02:26:05,276 >> loading configuration file /tmp/halo-empty-me0mbl1k/hf/hub/models--nvidia--NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/snapshots/a9904d24bcc1d289a1950fa9d2b978c47cf903b9/config.json
+[INFO|configuration_utils.py:1109] 2026-12-13 02:26:05,278 >> Model config NemotronHConfig {
+  "architectures": [
+    "NemotronHForCausalLM"
+  ],
+  "attention_bias": false,
+  "attention_dropout": 0.0,
+  "bos_token_id": 1,
+  "chunk_size": 128,
+  "conv_kernel": 4,
+  "dtype": "bfloat16",
+  "eos_token_id": 2,
+  "expand": 2,
+  "head_dim": 128,
+  "hidden_dropout": 0.0,
+  "hidden_size": 2688,
+  "initializer_range": 0.02,
+  "intermediate_size": 1856,
+  "layer_norm_epsilon": 1e-05,
+  "layers_block_type": [
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "full_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe",
+    "linear_attention",
+    "moe"
+  ],
+  "mamba_head_dim": 64,
+  "mamba_hidden_act": "silu",
+  "mamba_num_heads": 64,
+  "mamba_proj_bias": false,
+  "mamba_ssm_cache_dtype": "float32",
+  "max_position_embeddings": 262144,
+  "mlp_bias": false,
+  "mlp_hidden_act": "relu2",
+  "model_type": "nemotron_h",
+  "moe_intermediate_size": 1856,
+  "moe_latent_size": null,
+  "moe_shared_expert_intermediate_size": 3712,
+  "moe_shared_expert_overlap": true,
+  "mtp_layers_block_type": [
+    "full_attention",
+    "moe"
+  ],
+  "n_group": 1,
+  "n_groups": 8,
+  "n_routed_experts": 128,
+  "n_shared_experts": 1,
+  "norm_eps": 1e-05,
+  "norm_topk_prob": true,
+  "num_attention_heads": 32,
+  "num_experts_per_tok": 6,
+  "num_key_value_heads": 2,
+  "num_logits_to_keep": 1,
+  "num_nextn_predict_layers": 1,
+  "output_router_logits": false,
+  "pad_token_id": 0,
+  "partial_rotary_factor": 1.0,
+  "rescale_prenorm_residual": true,
+  "residual_in_fp32": false,
+  "rope_theta": 10000,
+  "routed_scaling_factor": 2.5,
+  "sliding_window": null,
+  "ssm_state_size": 128,
+  "tie_word_embeddings": false,
+  "time_step_floor": 0.0001,
+  "time_step_limit": [
+    0.0,
+    {
+      "__float__": "Infinity"
+    }
+  ],
+  "time_step_max": 0.1,
+  "time_step_min": 0.001,
+  "topk_group": 1,
+  "transformers_version": "5.24.1",
+  "use_bias": false,
+  "use_cache": true,
+  "use_conv_bias": true,
+  "use_mamba_kernels": true,
+  "vocab_size": 131072
+}
+
+2026-12-13 02:26:06,079 INFO Tokenizer vocab size: 131072
+2026-12-13 02:26:06,080 INFO Pad token: <|im_end|>
+2026-12-13 02:26:06,081 INFO EOS token: <|im_end|>
+[preparation] RESULT {"input_rows_per_second": 14457.134595923088, "content_sha256": "5e066c2e6325bb9d74d66313037e484b999a13a1860f718d45a9566c72d66486", "workers": 16}

@@ -1,0 +1,38 @@
+{
+  "track": "opt-nemotron",
+  "reference_row": "nemotron-3.5-lightning-data-processing-cpu16",
+  "base": "db5cca3f2f529557a50dc9c76d116469dfbbdb32",
+  "measured": "035ed6b231c9781f8e5726cfb05edf48c8235305",
+  "previous": "fefe519a106847d9561b7046c487963d59ff6439",
+  "command": "HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 HALO_OVERLAP_TEXT=1 HALO_PARALLEL_PAGES=1 python scripts/benchmarks/reference/compare.py measure nemotron-3.5-lightning-data-processing-cpu16",
+  "model": {
+    "id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
+    "revision": "a9904d24bcc1d289a1950fa9d2b978c47cf903b9"
+  },
+  "data": {
+    "id": "HuggingFaceFW/fineweb-edu",
+    "config": "sample-10BT",
+    "split": "train",
+    "revision": "87f09149ef4734204d70ed1d046ddc9ca3f2b8f9",
+    "file": "sample/10BT/000_00000.parquet",
+    "rows": 100000,
+    "text_sha256": "387c4828c71b4461d730216b73216f3bd748445a3dada02bd49e5a1d554933c5"
+  },
+  "image": "public.ecr.aws/whitecircle/halo:hopper-1.3.0",
+  "image_digest": "cr.hf.co/whitecircle/halo@sha256:aaeab65bf047504335f83964f88e41575e0d7d4b7e3562392b68f297701425c5",
+  "hardware": "NVIDIA H100 PCIe",
+  "measurement": "CPU",
+  "cpu_count": 16,
+  "versions": {
+    "torch": "2.11.0+cu130",
+    "transformers": "5.24.1",
+    "tokenizers": "0.23.1",
+    "datasets": "5.0.1",
+    "pyarrow": "24.0.0",
+    "gigatoken": "0.9.0",
+    "python": "3.12.3"
+  },
+  "ordered_digest": "1886f67c7816a4b2c59c0b9a4d8ec9d408d0d742ffee60a6d7a32db85728d055",
+  "tests": "68 passed, 122 warnings in 46.92s",
+  "scope": "The files in sample use the competition baseline. The earlier folder is a separate comparison against our own previous implementation on the same machine. All results are team measurements."
+}
