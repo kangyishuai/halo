@@ -1,6 +1,6 @@
 # Cold-chain table QA with Ministral 3 14B
 
-Track: `ft-mistral`. Team lead: @kangyishuai. Candidate pending approval for the public fork branch `codex/halo-ft-mistral-independent`.
+Track: `ft-mistral`. Team lead: @kangyishuai. Public fork branch: `codex/halo-ft-mistral-independent`.
 
 When a user selects tables, the assistant should use the selected tables and decline a question if an essential table is excluded. We trained a rank-16 attention LoRA for 60 steps on 240 synthetic cold-chain ledger rows. The task covers lookups, sums, differences and range judgments.
 
@@ -27,7 +27,7 @@ done
 
 Each run prints a new output directory. To choose one, set `OUT` to a fresh absolute path outside the checkout for that invocation. Leave `ADAPTER` unset for the pinned downloads. The adapter run verifies both checkpoint files before generation.
 
-The evaluator pins the base model and checks the template SHA-256. The source model is the Apache-2.0 `mistralai/Ministral-3-14B-Instruct-2512-BF16`. The training data are synthetic. Public checkpoint, dataset, writeup and post links remain pending.
+The evaluator pins the base model and checks the template SHA-256. The source model is the Apache-2.0 `mistralai/Ministral-3-14B-Instruct-2512-BF16`. The training data are synthetic. The checkpoint, dataset, writeup and post URLs are in the submission manifest.
 
 ## Platforms used
 
