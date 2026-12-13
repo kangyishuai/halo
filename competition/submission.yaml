@@ -3,11 +3,12 @@ track: opt-gpt-oss
 partner_tracks:
 - modal
 title: GPT-OSS 20B packed data preparation with Arrow
-description: Read bounded local Parquet and append end tokens in one pass with checked offsets.
+description: Read bounded local Parquet and append end tokens in one pass with checked
+  offsets.
 base_commit: db5cca3f2f529557a50dc9c76d116469dfbbdb32
 run:
-  command: HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 python scripts/benchmarks/reference/compare.py measure
-    gpt-oss-20b-data-processing-cpu16
+  command: HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 python scripts/benchmarks/reference/compare.py
+    measure gpt-oss-20b-data-processing-cpu16
   config: scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml
   gpus: 1
   hardware: ''
@@ -18,15 +19,18 @@ result:
   repeats: 3
   baseline: 3054.3
   value: 15042.1
-  conditions: 'reference row gpt-oss-20b-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only,
-    16 map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side,
-    3 interleaved repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 4.9249 (+392.49%): the
-    geometric mean of the speedups of the 1 points both sides fit, a point within noise counted as 1.0 (none).
-    Not measured: none. Checks passed on every repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds
-    from launch to exit, the median base/head and the head''s warm-up launch: whole sample 47.4/21.5, 21.4. Seconds
-    the head''s median saves in the clock and from launch to exit: whole sample 26.1/25.9. The head''s warm-up
-    launch in the clock over its measured median: whole sample 0.97. CPU seconds in the clock per pinned CPU and
-    second, the median base/head: whole sample 0.72/0.13 by process tree, 0.72/0.13 by cgroup.'
+  conditions: 'reference row gpt-oss-20b-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml),
+    CPU only, 16 map workers on CPUs 0-15, a cold run of the whole sample per launch,
+    one discarded warm-up launch per side, 3 interleaved repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32,
+    gain 4.9249 (+392.49%): the geometric mean of the speedups of the 1 points both
+    sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks
+    passed on every repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds
+    from launch to exit, the median base/head and the head''s warm-up launch: whole
+    sample 47.4/21.5, 21.4. Seconds the head''s median saves in the clock and from
+    launch to exit: whole sample 26.1/25.9. The head''s warm-up launch in the clock
+    over its measured median: whole sample 0.97. CPU seconds in the clock per pinned
+    CPU and second, the median base/head: whole sample 0.72/0.13 by process tree,
+    0.72/0.13 by cgroup.'
   points:
   - label: whole sample
     baseline: 3054.3
@@ -49,15 +53,16 @@ finetune:
   eval_data: ''
   post: ''
 partner:
-  used: Earlier development used a Modal H100 node for three measured comparisons per version. The reported run
-    used a single NVIDIA Brev H100 PCIe instance on Hyperstack, with 16 pinned CPUs. It included one warm-up and
-    three timed launches per version. Two additional independent launches included downloads.
+  used: Earlier development used a Modal H100 node for three measured comparisons
+    per version. The reported run used a single NVIDIA Brev H100 PCIe instance on
+    Hyperstack, with 16 pinned CPUs. It included one warm-up and three timed launches
+    per version. Two additional independent launches included downloads.
   url: ''
   video: ''
-final_review: false
+final_review: true
 trajectories: []
 builds_on: []
-writeup: ''
+writeup: https://huggingface.co/spaces/kang0110/halo-gpt-oss-packed-arrow
 artifacts:
 - competition/results/opt-gpt-oss-dense/downloads/base/launch.json
 - competition/results/opt-gpt-oss-dense/downloads/base/launch.log
@@ -101,11 +106,13 @@ agents:
   model: GPT-6.2 Sol
 - name: DeepSeek Harness
   model: deepseek/deepseek-v4.1-flash
-notes: The public image was public.ecr.aws/whitecircle/halo:hopper-1.3.0. The empty-cache baseline and candidate
-  took 82.583 and 57.274 seconds. A separate three-pair run versus our previous implementation improved median
-  throughput by 7.2%, with launch times of 21.8 and 21.3 seconds.
-limitations: Only the fixed text workload was measured. Scratch storage and memory are required. Startup and public
-  download times vary. The data-processing clock does not measure model training.
+notes: The public image was public.ecr.aws/whitecircle/halo:hopper-1.3.0. The empty-cache
+  baseline and candidate took 82.583 and 57.274 seconds. A separate three-pair run
+  versus our previous implementation improved median throughput by 7.2%, with launch
+  times of 21.8 and 21.3 seconds.
+limitations: Only the fixed text workload was measured. Scratch storage and memory
+  are required. Startup and public download times vary. The data-processing clock
+  does not measure model training.
 extra:
   model: openai/gpt-oss-20b
   reference_row: gpt-oss-20b-data-processing-cpu16
