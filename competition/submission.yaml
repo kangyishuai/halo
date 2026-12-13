@@ -3,11 +3,12 @@ track: opt-nemotron
 partner_tracks:
 - modal
 title: Faster packed text preparation for Nemotron 3.5 Lightning
-description: Read eligible Parquet pages in parallel while preparing a verified encoder for packed text.
+description: Read eligible Parquet pages in parallel while preparing a verified encoder
+  for packed text.
 base_commit: db5cca3f2f529557a50dc9c76d116469dfbbdb32
 run:
-  command: HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 HALO_OVERLAP_TEXT=1 HALO_PARALLEL_PAGES=1 python scripts/benchmarks/reference/compare.py
-    measure nemotron-3.5-lightning-data-processing-cpu16
+  command: HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 HALO_OVERLAP_TEXT=1 HALO_PARALLEL_PAGES=1
+    python scripts/benchmarks/reference/compare.py measure nemotron-3.5-lightning-data-processing-cpu16
   config: scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml
   gpus: 1
   hardware: ''
@@ -19,14 +20,17 @@ result:
   baseline: 2956.2
   value: 18076.6
   conditions: 'reference row nemotron-3.5-lightning-data-processing-cpu16 (scripts/benchmarks/reference/rows.yaml),
-    CPU only, 16 map workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch
-    per side, 3 interleaved repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 6.1148 (+511.48%):
-    the geometric mean of the speedups of the 1 points both sides fit, a point within noise counted as 1.0 (none).
-    Not measured: none. Checks passed on every repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds
-    from launch to exit, the median base/head and the head''s warm-up launch: whole sample 53.0/25.3, 26.4. Seconds
-    the head''s median saves in the clock and from launch to exit: whole sample 28.3/27.7. The head''s warm-up
-    launch in the clock over its measured median: whole sample 1.08. CPU seconds in the clock per pinned CPU and
-    second, the median base/head: whole sample 0.73/0.15 by process tree, 0.73/0.15 by cgroup.'
+    CPU only, 16 map workers on CPUs 0-15, a cold run of the whole sample per launch,
+    one discarded warm-up launch per side, 3 interleaved repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32,
+    gain 6.1148 (+511.48%): the geometric mean of the speedups of the 1 points both
+    sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks
+    passed on every repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds
+    from launch to exit, the median base/head and the head''s warm-up launch: whole
+    sample 53.0/25.3, 26.4. Seconds the head''s median saves in the clock and from
+    launch to exit: whole sample 28.3/27.7. The head''s warm-up launch in the clock
+    over its measured median: whole sample 1.08. CPU seconds in the clock per pinned
+    CPU and second, the median base/head: whole sample 0.73/0.15 by process tree,
+    0.73/0.15 by cgroup.'
   points:
   - label: whole sample
     baseline: 2956.2
@@ -49,18 +53,20 @@ finetune:
   eval_data: ''
   post: ''
 partner:
-  used: Earlier development used a Modal H200 node for three measured comparisons per version. We measured the
-    reported result on 16 pinned CPUs on one NVIDIA Brev H100 PCIe host supplied by MASSEDCOMPUTE. On the same
-    host we ran a separate comparison against our earlier code and four independent commands with fresh downloads.
-    We also compared the two team implementations on a TAI A800 host with the inputs already present.
+  used: Earlier development used a Modal H200 node for three measured comparisons
+    per version. We measured the reported result on 16 pinned CPUs on one NVIDIA Brev
+    H100 PCIe host supplied by MASSEDCOMPUTE. On the same host we ran a separate comparison
+    against our earlier code and four independent commands with fresh downloads. We
+    also compared the two team implementations on a TAI A800 host with the inputs
+    already present.
   url: ''
   video: ''
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
 - https://huggingface.co/spaces/shiran-yu/halo-opt-nemotron/blob/2554275298e7613a585f99a5ddc9b7f52761446d/index.html
 - https://www.unicode.org/Public/17.0.0/ucd/DerivedAge.txt
-writeup: ''
+writeup: https://huggingface.co/spaces/kang0110/halo-nemotron-parallel-text
 artifacts:
 - competition/results/opt-nemotron-overlap/downloads/0-base/launch.json
 - competition/results/opt-nemotron-overlap/downloads/0-base/launch.log
@@ -139,16 +145,19 @@ agents:
   model: GPT-6.2 Sol
 - name: DeepSeek Harness
   model: deepseek/deepseek-v4.1-flash
-notes: The candidate commands took 79.50 and 83.27 seconds with downloads. The minutes field rounds up the slower
-  of these two. The four commands with local setup took 395.79 seconds after the VM and container image were ready.
-  In a separate comparison on this host, throughput was 18.85% above our earlier implementation. The median worker
-  times in that comparison were 27.2 and 26.1 seconds. The measured revision was 035ed6b231c9781f8e5726cfb05edf48c8235305.
-  We used public.ecr.aws/whitecircle/halo:hopper-1.3.0. Each launch processed 100,000 input rows, 22,345 packed
-  rows and 91,192,683 tokens in 88 blocks. Median stage times were 33.827 and 5.532 seconds.
-limitations: We measured one fixed text sample. The page reader supports a restricted local Parquet layout and
-  needs a C compiler. Unsupported inputs can take the slower path. Scratch memory, temporary storage and download
-  speed matter. We checked complete output on this sample. We did not measure model training, distributed input
-  or peak memory on this host.
+notes: The candidate commands took 79.50 and 83.27 seconds with downloads. The minutes
+  field rounds up the slower of these two. The four commands with local setup took
+  395.79 seconds after the VM and container image were ready. In a separate comparison
+  on this host, throughput was 18.85% above our earlier implementation. The median
+  worker times in that comparison were 27.2 and 26.1 seconds. The measured revision
+  was 035ed6b231c9781f8e5726cfb05edf48c8235305. We used public.ecr.aws/whitecircle/halo:hopper-1.3.0.
+  Each launch processed 100,000 input rows, 22,345 packed rows and 91,192,683 tokens
+  in 88 blocks. Median stage times were 33.827 and 5.532 seconds.
+limitations: We measured one fixed text sample. The page reader supports a restricted
+  local Parquet layout and needs a C compiler. Unsupported inputs can take the slower
+  path. Scratch memory, temporary storage and download speed matter. We checked complete
+  output on this sample. We did not measure model training, distributed input or peak
+  memory on this host.
 extra:
   model: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
   reference_row: nemotron-3.5-lightning-data-processing-cpu16
