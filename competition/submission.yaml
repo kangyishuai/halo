@@ -3,12 +3,12 @@ track: opt-inkling
 partner_tracks:
 - modal
 title: Inkling 2 Small tokenization with parallel Parquet reads
-description: Overlap encoder setup with local Parquet reads to reduce Inkling 2 Small tokenization time while preserving
-  every token ID and its position.
+description: Overlap encoder setup with local Parquet reads to reduce Inkling 2 Small
+  tokenization time while preserving every token ID and its position.
 base_commit: db5cca3f2f529557a50dc9c76d116469dfbbdb32
 run:
-  command: HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 HALO_OVERLAP_TEXT=1 HALO_PARALLEL_PAGES=1 python scripts/benchmarks/reference/compare.py
-    measure inkling2-small-tokenization-cpu16
+  command: HALO_ARROW_TEXT_BAKE=1 HALO_DIRECT_TEXT_PARQUET=1 HALO_OVERLAP_TEXT=1 HALO_PARALLEL_PAGES=1
+    python scripts/benchmarks/reference/compare.py measure inkling2-small-tokenization-cpu16
   config: scripts/benchmarks/reference/configs/preparation-fineweb-edu.yaml
   gpus: 1
   hardware: ''
@@ -19,15 +19,18 @@ result:
   repeats: 3
   baseline: 3223306.0
   value: 28697288.5
-  conditions: 'reference row inkling2-small-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml), CPU only, 16 map
-    workers on CPUs 0-15, a cold run of the whole sample per launch, one discarded warm-up launch per side, 3 interleaved
-    repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32, gain 8.9031 (+790.31%): the geometric mean of the speedups
-    of the 1 points both sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks passed on every
-    repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds from launch to exit, the median base/head and the
-    head''s warm-up launch: whole sample 54.4/22.7, 26.4. Seconds the head''s median saves in the clock and from launch to
-    exit: whole sample 30.4/31.7. The head''s warm-up launch in the clock over its measured median: whole sample 1.19. CPU
-    seconds in the clock per pinned CPU and second, the median base/head: whole sample 0.74/0.15 by process tree, 0.74/0.15
-    by cgroup.'
+  conditions: 'reference row inkling2-small-tokenization-cpu16 (scripts/benchmarks/reference/rows.yaml),
+    CPU only, 16 map workers on CPUs 0-15, a cold run of the whole sample per launch,
+    one discarded warm-up launch per side, 3 interleaved repeats per side, base db5cca3f2f529557a50dc9c76d116469dfbbdb32,
+    gain 8.9031 (+790.31%): the geometric mean of the speedups of the 1 points both
+    sides fit, a point within noise counted as 1.0 (none). Not measured: none. Checks
+    passed on every repeat: inputs, batch_digests, cold_launches, whole_launch. Seconds
+    from launch to exit, the median base/head and the head''s warm-up launch: whole
+    sample 54.4/22.7, 26.4. Seconds the head''s median saves in the clock and from
+    launch to exit: whole sample 30.4/31.7. The head''s warm-up launch in the clock
+    over its measured median: whole sample 1.19. CPU seconds in the clock per pinned
+    CPU and second, the median base/head: whole sample 0.74/0.15 by process tree,
+    0.74/0.15 by cgroup.'
   points:
   - label: whole sample
     baseline: 3223306.0
@@ -50,17 +53,18 @@ finetune:
   eval_data: ''
   post: ''
 partner:
-  used: Modal provided an H100 for earlier development with three measured comparisons per version. The reported
-    comparison used 16 pinned CPUs on one NVIDIA Brev H100 PCIe host supplied by MASSEDCOMPUTE. TAI hosted separate
-    x86 CPU checks on an A800 node.
+  used: Modal provided an H100 for earlier development with three measured comparisons
+    per version. The reported comparison used 16 pinned CPUs on one NVIDIA Brev H100
+    PCIe host supplied by MASSEDCOMPUTE. TAI hosted separate x86 CPU checks on an
+    A800 node.
   url: ''
   video: ''
-final_review: false
+final_review: true
 trajectories: []
 builds_on:
 - https://huggingface.co/spaces/josephmayo/halo-opt-hf-qwen3-preparation/blob/de6335202034d8ab96159e82427c0b01352a8416/qwen-90.md
 - https://github.com/josepha-mayo/halo/blob/opt-hf-tokenization-evidence/competition/evidence/qwen-90/verification.json
-writeup: ''
+writeup: https://huggingface.co/spaces/kang0110/halo-inkling-parallel-text
 artifacts:
 - competition/results/opt-inkling-parallel/cross-model.json
 - competition/results/opt-inkling-parallel/environment.json
@@ -101,18 +105,26 @@ agents:
   model: GPT-6.2 Sol
 - name: DeepSeek Harness
   model: zhinao/deepseek-v4.1-flash
-notes: Whole sample, 100,000 rows and 110,427,680 tokens. Median throughput rose from 3,223,306.0 to 28,697,288.5
-  text tokens/s (8.90×). Median time including tokenizer and sample loading fell from 34.259 to 3.848 s. Median
-  worker time from launch to exit fell from 54.4 to 22.7 s, saving 31.7 s. All 391 ordered token blocks matched
-  the reference in every launch. The entire comparison, including the two discarded warm-ups and three timed pairs,
-  took 387.4 s. We did not time the standalone measure command from an empty cache on the original H100 host. The
-  reported comparison runs several workers in one invocation. The ratio above compares our complete implementation
-  with the pinned Halo base on the same H100 host. On the separate TAI host, the gain over our own previous implementation
-  was 1.61× in three paired runs. With no C compiler available, the fallback reader produced the same token IDs.
-  On that second host the empty-cache reference and candidate commands took 593.8 and 1339.1 s through a proxy.
-  The first candidate invocation timed out at 720 s before the worker launch message. The public image was public.ecr.aws/whitecircle/halo:hopper-1.3.0.
-  The tokenization row uses CPU only.
-limitations: Only the fixed raw-text workload was timed. Startup and downloads can dominate a fresh run. The optional
-  reader requires a compatible file, memory for decoded pages and a C compiler. It falls back on unsupported input.
-  Training time was not measured.
-extra: {"model": "thinkingmachines/Inkling-2-Small", "reference_row": "inkling2-small-tokenization-cpu16", "model_revision": "885d78bfca61a7e9a498e33cfa7ad35850533b8c"}
+notes: Whole sample, 100,000 rows and 110,427,680 tokens. Median throughput rose from
+  3,223,306.0 to 28,697,288.5 text tokens/s (8.90×). Median time including tokenizer
+  and sample loading fell from 34.259 to 3.848 s. Median worker time from launch to
+  exit fell from 54.4 to 22.7 s, saving 31.7 s. All 391 ordered token blocks matched
+  the reference in every launch. The entire comparison, including the two discarded
+  warm-ups and three timed pairs, took 387.4 s. We did not time the standalone measure
+  command from an empty cache on the original H100 host. The reported comparison runs
+  several workers in one invocation. The ratio above compares our complete implementation
+  with the pinned Halo base on the same H100 host. On the separate TAI host, the gain
+  over our own previous implementation was 1.61× in three paired runs. With no C compiler
+  available, the fallback reader produced the same token IDs. On that second host
+  the empty-cache reference and candidate commands took 593.8 and 1339.1 s through
+  a proxy. The first candidate invocation timed out at 720 s before the worker launch
+  message. The public image was public.ecr.aws/whitecircle/halo:hopper-1.3.0. The
+  tokenization row uses CPU only.
+limitations: Only the fixed raw-text workload was timed. Startup and downloads can
+  dominate a fresh run. The optional reader requires a compatible file, memory for
+  decoded pages and a C compiler. It falls back on unsupported input. Training time
+  was not measured.
+extra:
+  model: thinkingmachines/Inkling-2-Small
+  reference_row: inkling2-small-tokenization-cpu16
+  model_revision: 885d78bfca61a7e9a498e33cfa7ad35850533b8c
